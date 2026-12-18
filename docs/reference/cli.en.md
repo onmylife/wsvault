@@ -132,7 +132,7 @@ Options:
 ### `read`
 
 ```text
-Rows of archives, JSONL or zstd files: Canonical Schema v1 records (trade, bbo, ticker, orderbook, derivative, candle) with exact decimals, or the original lines with --raw
+Rows of archives, JSONL or zstd files: Canonical Schema v1 records (trade, bbo, ticker, orderbook, derivative, candle, option_trade) with exact decimals, or the original lines with --raw
 
 Usage: wsvault read [OPTIONS] <FILES>...
 
@@ -141,7 +141,7 @@ Arguments:
 
 Options:
       --raw                      The original JSONL lines instead of records
-  -t, --type <TYPES>             Record types (repeat or comma-separate)
+  -t, --type <TYPES>             Record types (repeat or comma-separate): trade, bbo, ticker, orderbook, derivative, candle, option_trade
   -s, --symbol <SYMBOLS>         Symbols: canonical (BTC-KRW) or the exchange's (KRW-BTC); repeat or comma-separate
       --from <FROM>              Inclusive start of the receive time: epoch s/ms/us or YYYY-MM-DD[THH:MM[:SS]][Z] (UTC)
       --to <TO>                  Exclusive end

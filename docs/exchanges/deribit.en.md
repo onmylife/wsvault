@@ -1,19 +1,20 @@
 # Deribit
 
-Exchange name in archives and options: `deribit` · Markets: perps: inverse (`BTC-PERPETUAL`, USD) and linear (`BTC_USDC-PERPETUAL`)
+Exchange name in archives and options: `deribit` · Markets: perps: inverse (`BTC-PERPETUAL`, USD) and linear (`BTC_USDC-PERPETUAL`); option trades: inverse (`BTC-26FEB27-56000-C`, premium in BTC) and linear (`ETH_USDC-…`, USDC)
 
 ## Support matrix
 
 | Channel | Canonical record |
 |---|---|
-| `trades.INST.*` | trade |
+| `trades.INST.*` (perps) | trade |
+| `trades.option.CCY.*`, `trades.OPTION.*` | option_trade |
 | `quote.INST` | bbo |
 | `book.INST.*` (linear) | orderbook |
 | `ticker.INST.*` | ticker + derivative + open interest |
 | `chart.trades.INST.N` | candle |
 | `deribit_price_index.*` | derivative (index) |
 | `book` of inverse perps | unsupported (sizes in USD) |
-| `deribit_volatility_index`, option channels (`trades.option.*`) | unsupported |
+| `deribit_volatility_index`, option tickers and books, `trades.option_combo.*` | unsupported |
 | JSON-RPC replies | unsupported |
 
 Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
@@ -33,6 +34,18 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 | `amount` (linear) | base_qty |
 | `direction` / `trade_id` / `timestamp` | side / trade_id / event_ts_us |
 | `liquidation` present | is_liquidation true |
+
+**option_trade** (`trades.option.CCY.*`, `trades.OPTION.*`)
+
+| Exchange field | Canonical field |
+|---|---|
+| `instrument_name` | symbol (`BTC-26FEB27-56000-C` → `BTC-USD-270226-56000-C`), underlying, strike, option_type, expiry_ts_us (expiry date at 08:00 UTC), price_ccy (inverse: the coin; `_USDC`: USDC) |
+| `price` / `amount` / `contracts` | price (in price_ccy) / base_qty / raw_contracts; premium = price × base_qty |
+| `iv` | iv_pct (percent; 0 and ≥ 999 → null) |
+| `index_price` / `mark_price` | index_px / mark_px |
+| `block_trade_id`, `block_trade_leg_count` | block_trade_id, block_trade_leg_count |
+| `combo_id`, `combo_trade_id` | combo_id, combo_trade_id |
+| `direction` / `trade_id` / `timestamp` / `liquidation` | side / trade_id / event_ts_us / is_liquidation |
 
 **ticker**
 
@@ -56,7 +69,11 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 
 ## Known limits
 
-- Options are not covered.
+- Options: trades only ([`option_trade`](../spec/canonical.md#option_trade)). Option tickers and books and
+  combo instruments (`trades.option_combo.*`) are `rows_unsupported`. Each leg of a block or combo
+  trade is its own record, marked by `block_trade_id` / `combo_id`.
+- Block trades on perpetuals are ordinary `trade` records: the perpetual trade carries no block
+  marker in the schema (A1: 0–3 such rows an hour).
 - Inverse best quotes have no base quantity: `bid_qty` / `ask_qty` are null.
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
 
@@ -66,6 +83,7 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 wsvault pack deribit_deriv_20261216T140000Z_raw_run-1-1.jsonl.zst -o deribit.wsvault
 wsvault read --summary deribit.wsvault
 wsvault read deribit.wsvault -t trade --limit 5
+wsvault read deribit.wsvault -t option_trade --limit 5
 ```
 
 ```python

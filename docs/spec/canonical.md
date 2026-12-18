@@ -1,6 +1,6 @@
 # Canonical 스키마 (v1)
 
-`wsvault read`는 행을 공통 헤더 하나를 가진 여섯 종류의 레코드로 바꿉니다. 레코드는 파생된 보기일 뿐입니다.
+`wsvault read`는 행을 공통 헤더 하나를 가진 일곱 종류의 레코드로 바꿉니다. 레코드는 파생된 보기일 뿐입니다.
 먼저 행을 바이트 단위로 복원한 뒤 변환하며, 따로 저장하는 것은 없고 아카이브도 바뀌지 않습니다. 출력은 한
 줄에 레코드 하나인 JSON Lines이고 키 순서는 아래 표와 같습니다. Python과 Node.js도 같은 객체를 돌려줍니다.
 
@@ -22,9 +22,9 @@
 | 필드 | 타입 | null | 의미 |
 |---|---|---|---|
 | `schema_ver` | int | 아니오 | `1` |
-| `record_type` | string | 아니오 | `trade`, `bbo`, `ticker`, `orderbook`, `derivative`, `candle` |
+| `record_type` | string | 아니오 | `trade`, `bbo`, `ticker`, `orderbook`, `derivative`, `candle`, `option_trade` |
 | `exchange` | string | 아니오 | 거래소 이름([목록](../exchanges/index.md)) |
-| `market_type` | string | 아니오 | `spot`, `perp`, `futures` |
+| `market_type` | string | 아니오 | `spot`, `perp`, `futures`. `option`(`option_trade`에서만) |
 | `symbol` | string | 아니오 | 대문자 `BASE-QUOTE`(`BTC-USDT`, 만기 선물은 `BTC-USD-261225`) |
 | `raw_symbol` | string | 아니오 | 거래소가 보낸 그대로의 심볼 |
 | `recv_ts_ns` | int | 아니오 | 수신 시각([시각](#receive-and-exchange-time) 참고) |
@@ -108,6 +108,44 @@
 | `trade_count` | int | 예 | |
 | `is_closed` | bool | 예 | 거래소가 보낼 때만. 아직 열린 캔들의 업데이트도 포함 |
 
+## `option_trade`
+
+옵션 체결(Deribit)입니다. `trade`와 섞지 않는 별도 타입입니다. 옵션 가격은 프리미엄이고, 인버스 옵션은 코인
+자체로 표시되므로 `-t trade`가 현물·무기한 가격과 옵션 가격을 섞는 일이 없습니다. 헤더: `market_type`은
+`option`, `symbol`은 `기초자산-지수통화-YYMMDD-행사가-C|P`(`BTC-26FEB27-56000-C` → `BTC-USD-270226-56000-C`,
+`ETH_USDC-25DEC26-3000-P` → `ETH-USDC-261225-3000-P`. 거래소 행사가의 `d`는 소수점, `0d625` → `0.625`),
+`raw_symbol`은 보낸 그대로입니다.
+
+| 필드 | 타입 | null | 의미 |
+|---|---|---|---|
+| `trade_id` | string | 아니오 | 거래소 id |
+| `price` | decimal | 아니오 | 기초자산 1단위당 프리미엄, `price_ccy` 단위 |
+| `price_ccy` | string | 아니오 | 심볼에서 판별: 인버스 옵션(`BTC-…`, `ETH-…`)은 코인(`BTC`, `ETH`), 리니어 옵션(`…_USDC-…`)은 `USDC` |
+| `base_qty` | decimal | 예 | 기초자산 수량(계약 1개 = 기초자산 1단위. A1의 모든 체결에서 계약 수와 같음) |
+| `premium` | decimal | 예 | `price × base_qty`, `price_ccy` 단위 |
+| `side` | int | 아니오 | 테이커 방향 |
+| `is_liquidation` | bool | 예 | 체결에 `liquidation` 필드가 있으면 `true`, 없으면 null |
+| `raw_contracts` | decimal | 예 | 보낸 그대로의 계약 수 |
+| `underlying` | string | 아니오 | `BTC`, `ETH`, … |
+| `strike` | decimal | 아니오 | 지수 통화 단위: 인버스 옵션은 USD, 리니어 옵션은 USDC |
+| `option_type` | string | 아니오 | `C` 콜, `P` 풋 |
+| `expiry_ts_us` | int | 아니오 | 심볼 만기일의 **08:00 UTC**(Deribit 만기 시각) |
+| `iv_pct` | decimal | 예 | 내재변동성, **백분율 단위**(`"57.91"` = 57.91 %, 0.5791이 아님). 거래소가 `0` 또는 `999` 이상을 보내면(변동성을 풀지 못한 값) `null` |
+| `index_px` | decimal | 예 | 체결 시점 기초자산 지수 가격(USD / USDC) |
+| `mark_px` | decimal | 예 | 옵션 마크 가격, `price_ccy` 단위 |
+| `block_trade_id` | string | 예 | 이 레그가 속한 블록 체결. 호가창 체결은 null |
+| `block_trade_leg_count` | int | 예 | 그 블록 체결의 레그 수 |
+| `combo_id` | string | 예 | 이 레그가 속한 콤보 상품(`BTC-CS-18DEC26-44500_46000`) |
+| `combo_trade_id` | string | 예 | 콤보 체결 id |
+
+**블록·콤보 체결 처리 규칙:** 각 레그는 거래소가 보낸 그대로 자기 옵션, 자기 가격·수량·방향을 가진 별도
+레코드입니다. 레그를 합치거나 버리지 않고 표시만 합니다. 블록 체결(호가창 밖에서 협상된 체결)은
+`block_trade_id` + `block_trade_leg_count`, 콤보 레그는 `combo_id` + `combo_trade_id`로 표시합니다. 호가창
+체결만 쓰려면 `block_trade_id == null`만 남기고, 블록 체결을 다시 묶으려면 `block_trade_id`로, 콤보는
+`combo_trade_id`(또는 `combo_id`와 `event_ts_us`)로 묶습니다. 한 행의 레그는 `recv_seq`가 같고 `sub_idx`가
+다릅니다. 콤보 상품 자체(`trades.option_combo.*`), 옵션 티커와 옵션 호가창은 레코드를 만들지 않습니다
+(`rows_unsupported`).
+
 ## 추측하지 않는 매핑 {#no-guess-mapping}
 
 - **계약 수량**은 데이터로 확인된 계약 크기가 있을 때만 `base_qty`로 바꿉니다(예: 거래소 자체 티커에서
@@ -117,7 +155,8 @@
 - **인버스 계약**은 USD 단위로 셉니다. 체결은 `quote_qty`(와 `raw_contracts`)만 내고 `base_qty`는 내지 않습니다.
   수량이 USD인 호가창은 레코드를 만들지 않습니다(`rows_unsupported`): Deribit 인버스 무기한, OKX `-USD-SWAP`,
   Bybit `inverse`.
-- **옵션**은 지원하지 않습니다(`rows_unsupported`).
+- **옵션:** Deribit 옵션 체결은 [`option_trade`](#option_trade) 레코드입니다. 옵션 티커·호가창과 다른
+  거래소의 옵션은 레코드를 만들지 않습니다(`rows_unsupported`).
 - **티커 집계 구간**은 조정하지 않습니다. 시가·고가·저가가 거래일 기준인 거래소는 그대로 두고, 해당 거래소
   페이지에 그렇게 적어 둡니다.
 - **방향**은 테이커 기준입니다. 메이커 방향을 보내는 피드는 뒤집고, 데이터로 확정할 수 없으면 `0`입니다.
@@ -200,7 +239,7 @@ WebSocket 공백 뒤 REST 이력에서 복구한 체결(MEXC `"source":"rest-agg
 | `rows` | 읽은 행 수 |
 | `rows_with_records` | 레코드를 하나 이상 만든 행 수 |
 | `records` | 타입별 레코드 수 |
-| `rows_unsupported` | 파서가 알지만 Canonical 레코드가 없는 행(구독 응답, 하트비트, 인버스 호가창, 옵션, …) |
+| `rows_unsupported` | 파서가 알지만 Canonical 레코드가 없는 행(구독 응답, 하트비트, 인버스 호가창, 옵션 티커·호가창, …) |
 | `rows_unknown` | 파서가 모르는 형태의 행: 새 채널이나 봉투, 또는 연결 상태 누락 |
 | `rows_bad` | 아는 형태지만 필수 필드가 없거나 잘못된 행 |
 | `labels_from` | `options`, `metadata`, `file_name`(여럿을 합쳤으면 `+`로 연결) |

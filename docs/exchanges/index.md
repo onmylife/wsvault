@@ -7,7 +7,7 @@
 
 ## 정규화 (24)
 
-T trade · B bbo · K ticker · O orderbook · D derivative · C candle
+T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ 옵션은 체결만, `option_trade`로
 
 | 거래소 | 시장 | T | B | K | O | D | C |
 |---|---|---|---|---|---|---|---|
@@ -29,7 +29,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle
 | [Bitfinex](bitfinex.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
 | [Bitstamp](bitstamp.md) | spot | ✓ | | | ✓ | | |
 | [Crypto.com](cryptocom.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
-| [Deribit](deribit.md) | perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Deribit](deribit.md) | perp, option¹ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [BingX](bingx.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [dYdX v4](dydx.md) | perp | ✓ | | | ✓ | ✓ | ✓ |
 | [Gemini](gemini.md) | spot | ✓ | | | ✓ | | ✓ |
@@ -55,7 +55,8 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle
 
 ## 지원 범위 참고
 
-- **옵션**은 어느 거래소에서도 지원하지 않습니다.
+- **옵션:** Deribit 옵션 체결은 `trade`가 아닌 [`option_trade`](../spec/canonical.md#option_trade) 레코드입니다.
+  옵션 티커·호가창과 다른 거래소의 옵션은 레코드를 만들지 않습니다.
 - **인버스 계약**(수량이 USD)은 `quote_qty`가 있는 체결을 내고, 호가창은 레코드를 만들지 않습니다.
   [추측하지 않는 매핑](../spec/canonical.md#no-guess-mapping) 참고.
 - 행에 시장이 드러나는 거래소(OKX, Bybit, Bitget, Gate, KuCoin)는 여러 시장을 한 파일에 담을 수 있으며(파일

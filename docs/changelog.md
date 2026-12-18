@@ -20,6 +20,11 @@
 - `.wsvault-protect` 파일로 표시한 폴더 안에는 출력하지 않습니다.
 - Python과 Node.js: `pack`, `unpack`, `verify`, `inspect`, `scan`, `read`, `rows`, `events`, `explain`,
   `source_row` / `sourceRow`.
+- **`option_trade`:** Deribit 옵션 체결을 별도 레코드 타입으로 냅니다(`market_type` `option`, 심볼
+  `BTC-USD-270226-56000-C`). `trade`와 섞이지 않습니다. `price_ccy`는 심볼에서 판별(인버스 BTC / ETH, 리니어
+  USDC), `premium`, 행사가, 콜·풋, 만기 08:00 UTC, 백분율 단위 `iv_pct`(0과 999 → null), 지수·마크 가격,
+  블록·콤보 레그는 `block_trade_id` / `combo_id`로 표시합니다. 예전에는 `rows_unsupported`였습니다. 카탈로그의
+  파서 버전은 2입니다.
 - 제거: WSA2 쓰기, `search`와 `index`(SQLite 의존성 포함).
 
 ## 0.5.1 (2026-12-17)

@@ -24,6 +24,11 @@ older are read as before, and 0.5.1 reads 0.6.0 archives.
 - Output is refused inside folders marked with a `.wsvault-protect` file.
 - Python and Node.js: `pack`, `unpack`, `verify`, `inspect`, `scan`, `read`, `rows`, `events`,
   `explain`, `source_row` / `sourceRow`.
+- **`option_trade`:** Deribit option trades become a record type of their own (`market_type`
+  `option`, symbol `BTC-USD-270226-56000-C`), never `trade`: `price_ccy` from the symbol (inverse
+  BTC / ETH, linear USDC), `premium`, strike, call / put, expiry at 08:00 UTC, `iv_pct` in percent
+  (0 and 999 → null), index and mark price, block and combo legs marked by `block_trade_id` /
+  `combo_id`. They used to be `rows_unsupported`. The catalog's parser version is 2.
 - Removed: writing WSA2, `search` and `index` (with their SQLite dependency).
 
 ## 0.5.1 (2026-12-17)

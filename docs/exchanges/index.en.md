@@ -8,7 +8,7 @@ rows and the catalog their rows, times and coverage (`parser_version: 0`).
 
 ## Normalized (24)
 
-T trade · B bbo · K ticker · O orderbook · D derivative · C candle
+T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ option trades only, as `option_trade`
 
 | Exchange | Markets | T | B | K | O | D | C |
 |---|---|---|---|---|---|---|---|
@@ -30,7 +30,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle
 | [Bitfinex](bitfinex.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
 | [Bitstamp](bitstamp.md) | spot | ✓ | | | ✓ | | |
 | [Crypto.com](cryptocom.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
-| [Deribit](deribit.md) | perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Deribit](deribit.md) | perp, option¹ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [BingX](bingx.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [dYdX v4](dydx.md) | perp | ✓ | | | ✓ | ✓ | ✓ |
 | [Gemini](gemini.md) | spot | ✓ | | | ✓ | | ✓ |
@@ -56,7 +56,8 @@ records, and with `pack ARCHIVE -o NEW` (no `-l`) to refresh the catalog.
 
 ## Coverage notes
 
-- **Options** are not covered on any exchange.
+- **Options:** Deribit option trades are [`option_trade`](../spec/canonical.md#option_trade)
+  records, never `trade`. Option tickers and books, and other exchanges' options, give no record.
 - **Inverse contracts** (sizes in USD) give trades with `quote_qty`; their order books give no
   record. See [No-guess mapping](../spec/canonical.md#no-guess-mapping).
 - Exchanges whose rows carry the market (OKX, Bybit, Bitget, Gate, KuCoin) can share one file
