@@ -29,6 +29,10 @@ older are read as before, and 0.5.1 reads 0.6.0 archives.
   BTC / ETH, linear USDC), `premium`, strike, call / put, expiry at 08:00 UTC, `iv_pct` in percent
   (0 and 999 → null), index and mark price, block and combo legs marked by `block_trade_id` /
   `combo_id`. They used to be `rows_unsupported`. The catalog's parser version is 2.
+- `read --raw` reads plain JSONL and zstd JSONL (`.jsonl`, `.jsonl.zst`) like archives, one file or
+  folders mixed with archives, with the same filters (`--limit`, `--symbol`, `--from` / `--to`,
+  `--grep`, `--merge-ts`); so do Python and Node `rows`. `--member` on such a file is refused with
+  a clear message.
 - Removed: writing WSA2, `search` and `index` (with their SQLite dependency).
 
 ## 0.5.1 (2026-12-17)

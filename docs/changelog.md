@@ -25,6 +25,9 @@
   USDC), `premium`, 행사가, 콜·풋, 만기 08:00 UTC, 백분율 단위 `iv_pct`(0과 999 → null), 지수·마크 가격,
   블록·콤보 레그는 `block_trade_id` / `combo_id`로 표시합니다. 예전에는 `rows_unsupported`였습니다. 카탈로그의
   파서 버전은 2입니다.
+- `read --raw`가 일반 JSONL과 zstd JSONL(`.jsonl`, `.jsonl.zst`)도 아카이브처럼 읽습니다. 파일 하나든
+  아카이브와 섞인 폴더든 같은 필터(`--limit`, `--symbol`, `--from` / `--to`, `--grep`, `--merge-ts`)가 그대로
+  동작하며 Python·Node `rows`도 같습니다. 이런 파일에 `--member`를 주면 분명한 오류로 안내합니다.
 - 제거: WSA2 쓰기, `search`와 `index`(SQLite 의존성 포함).
 
 ## 0.5.1 (2026-12-17)
