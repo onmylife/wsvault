@@ -1,68 +1,68 @@
 # KuCoin
 
-Exchange name in archives and options: `kucoin` · Markets: spot, USDT-M perp
+아카이브와 옵션에서 쓰는 거래소 이름: `kucoin` · 시장: 현물, USDT-M 무기한
 
-## Support matrix
+## 지원 범위
 
-| Channel | Canonical record |
+| 채널 | Canonical 레코드 |
 |---|---|
 | `/market/match`, `/contractMarket/execution` | trade |
 | `/market/ticker`, `/contractMarket/tickerV2` | bbo |
-| `/spotMarket/level2Depth5`, `50`, `/contractMarket/level2Depth5`, `50` | orderbook (snapshot) |
-| `/market/level2`, `/contractMarket/level2` | orderbook (update) |
+| `/spotMarket/level2Depth5`, `50`, `/contractMarket/level2Depth5`, `50` | orderbook (스냅샷) |
+| `/market/level2`, `/contractMarket/level2` | orderbook (업데이트) |
 | `/market/snapshot`, `/contractMarket/snapshot` | ticker |
 | `/contract/instrument` (`mark.index.price`, `funding.rate`) | derivative |
 | `/market/candles`, `/contractMarket/limitCandle` | candle |
-| `welcome`, `ack`, `pong` | unsupported |
+| `welcome`, `ack`, `pong` | 미지원 |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+파서가 알지만 대응하는 Canonical 레코드가 없는 행은 `read --summary`에서 `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계됩니다.
 
-## Collection and envelope
+## 수집 파일과 봉투(envelope)
 
-- File name: `kucoin_spot_20261216T140000Z_raw_run-1-1.jsonl.zst` (see [Collector spec](../guide/collector-spec.md)).
-- `{"topic","type":"message","subject","data"}`; `/contract…` topics are perp. `XBTUSDTM` becomes `BTC-USDT`.
+- 파일 이름: `kucoin_spot_20261216T140000Z_raw_run-1-1.jsonl.zst` ([수집기 규격](../guide/collector-spec.md) 참고).
+- `{"topic","type":"message","subject","data"}`. `/contract…` 토픽은 무기한입니다. `XBTUSDTM`은 `BTC-USDT`가 됩니다.
 
-## Field mapping
+## 필드 매핑
 
 **trade**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `price` / `size` / `side` / `tradeId` | price / base_qty (perp: raw_contracts, × size) / side / trade_id |
+| `price` / `size` / `side` / `tradeId` | price / base_qty (무기한: raw_contracts, × 계약 크기) / side / trade_id |
 
 **bbo**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `bestBid` / `bestBidPrice`, `bestBidSize`, `bestAsk…`, `sequence` | bid / ask / update_id |
 
 **orderbook**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `bids` / `asks`, `changes`, `change` ("price,side,size") | levels |
+| `bids` / `asks`, `changes`, `change` ("price,side,size") | 호가 레벨 |
 | `sequence`, `sequenceStart` / `sequenceEnd` | seq_start / seq_end |
 
 **ticker**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| spot `lastTradedPrice`, `buy`, `sell`, `open`, `high`, `low`, `vol`, `volValue` | ticker fields |
-| perp `lastPrice`, `price24HoursBefore`, `highPrice`, `lowPrice`, `volume`, `turnover` | ticker fields |
+| 현물 `lastTradedPrice`, `buy`, `sell`, `open`, `high`, `low`, `vol`, `volValue` | ticker 필드 |
+| 무기한 `lastPrice`, `price24HoursBefore`, `highPrice`, `lowPrice`, `volume`, `turnover` | ticker 필드 |
 
 **candle**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| spot `[t, o, c, h, l, volume, turnover]` | OHLC, vol_base, turnover_quote |
+| 현물 `[t, o, c, h, l, volume, turnover]` | OHLC, vol_base, turnover_quote |
 | perp `[t, o, c, h, l, turnover, lots]` | vol_base = lots × size |
 
-## Known limits
+## 알려진 한계
 
-- Contract sizes used: `XBTUSDTM` 0.001, `ETHUSDTM` 0.01.
-- Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+- 사용하는 계약 크기: `XBTUSDTM` 0.001, `ETHUSDTM` 0.01.
+- 데이터로 확정할 수 없는 필드는 추측하지 않고 `null`로 둡니다. [Canonical 스키마](../spec/canonical.md) 참고.
 
-## Examples
+## 예제
 
 ```sh
 wsvault pack kucoin_spot_20261216T140000Z_raw_run-1-1.jsonl.zst -o kucoin.wsvault

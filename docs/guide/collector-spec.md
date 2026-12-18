@@ -1,35 +1,34 @@
-# Collector spec
+# 수집기 규격
 
-WSVault archives any line-based JSON, but labels, the catalog and canonical records depend on
-two conventions: the **file name** and the **row envelope**. They apply to exchanges with a
-parser and to those without one yet, so the data is ready when a parser is added.
+WSVault는 줄 단위 JSON이면 무엇이든 보관하지만, 라벨, 카탈로그, Canonical 레코드는 두 가지 약속에
+의존합니다. **파일 이름**과 **행 봉투**입니다. 파서가 있는 거래소뿐 아니라 아직 없는 거래소에도 똑같이
+적용되므로, 나중에 파서가 추가되면 데이터를 바로 쓸 수 있습니다.
 
-## File name
+## 파일 이름
 
 ```text
 {exchange}_{market}_{YYYYMMDD}T{HHMMSS}Z_{stream}_run-{run_id}.jsonl[.zst]
 okx_deriv_20261216T220000Z_raw_run-1797442218226-686816.jsonl.zst
 ```
 
-| Part | Rule |
+| 부분 | 규칙 |
 |---|---|
-| `exchange` | lower-case letters and digits only (no `_`, `.`, `-`); never change the spelling once chosen. The 24 names with a parser are listed in [Exchanges](../exchanges/index.md). The legacy `binancef` reads as Binance `perp`. |
-| `market` | `spot`, `perp` (perpetual), `futures` (dated), or `deriv` (several markets on one connection). Keep the same word for the same connection over time. |
-| time | the start of the UTC hour bucket, exactly 16 characters (`20261217T010000Z`). |
-| `stream` | one word without `_`: `raw`, `trade`, `orderbook`, `top`, `ticker`, `candle`, `liq`, `mark`, `backfill`, … |
+| `exchange` | 소문자와 숫자만 씁니다(`_`, `.`, `-` 금지). 한 번 정한 표기는 바꾸지 않습니다. 파서가 있는 24개 이름은 [거래소](../exchanges/index.md)에 있습니다. 예전 이름 `binancef`는 바이낸스 `perp`으로 읽습니다. |
+| `market` | `spot`, `perp`(무기한), `futures`(만기 선물), `deriv`(한 연결에 여러 시장). 같은 연결에는 계속 같은 단어를 씁니다. |
+| 시각 | UTC 시간 구간의 시작, 정확히 16자(`20261217T010000Z`). |
+| `stream` | `_` 없는 한 단어: `raw`, `trade`, `orderbook`, `top`, `ticker`, `candle`, `liq`, `mark`, `backfill`, … |
 
-- Names are read only when the first word is a known exchange or the whole name has this
-  pattern. Folder names are never used.
-- The market is taken from the second part only.
-- Write a file being filled as `<name>.tmp` and rename it when the hour closes; `*.tmp` files
-  are skipped by every command.
+- 첫 단어가 알려진 거래소이거나 이름 전체가 이 패턴일 때만 이름을 해석합니다. 폴더 이름은 쓰지 않습니다.
+- 시장은 두 번째 부분에서만 가져옵니다.
+- 채우는 중인 파일은 `<이름>.tmp`로 쓰고 시간이 끝나면 이름을 바꿉니다. `*.tmp` 파일은 모든 명령이
+  건너뜁니다.
 
-Labels may also be given explicitly (`pack --exchange okx --market perp --stream raw`). Once
-packed, they live inside the archive, so renaming the file does not lose them.
+라벨은 직접 지정할 수도 있습니다(`pack --exchange okx --market perp --stream raw`). 압축한 뒤에는 라벨이
+아카이브 안에 있으므로 파일 이름을 바꿔도 사라지지 않습니다.
 
-## Row envelope
+## 행 봉투 {#row-envelope}
 
-One WebSocket message per line, UTF-8 JSON, ending with `\n`. Three shapes are read:
+한 줄에 WebSocket 메시지 하나, UTF-8 JSON, `\n`으로 끝납니다. 다음 세 형태를 읽습니다.
 
 ```json
 {"r":1797458400279,"us":1797458400279265,"v":"deribit","c":"btc","m":{"...":"the message as received"}}
@@ -37,44 +36,42 @@ One WebSocket message per line, UTF-8 JSON, ending with `\n`. Three shapes are r
 {"t":1797466846106583,"v":"kucoin","s":"futures","p":"{\"topic\":\"...\"}"}
 ```
 
-| Key | Rule |
+| 키 | 규칙 |
 |---|---|
-| `r` | required: receive time, epoch milliseconds (UTC). |
-| `local_ts_us` / `us` | recommended: receive time in microseconds. Priority `local_ts_us` > `us` > `r`. |
-| `m` | required: the exchange message **as received** — an object or an array. Do not drop, rename or re-format fields (`"0.010"` stays `"0.010"`). Subscription replies, heartbeats and errors may stay; they count as `rows_unsupported`. |
-| `c` | required when one file mixes markets whose channel names collide. **Bybit needs `spot`, `linear` or `inverse`.** Other values are informational. |
-| `t`, `s`, `p` | the third shape: `t` receive time (µs), `s` as `c`, `p` the message as a JSON string, exactly as received. |
-| other keys | free (`recv_seq`, `session_id`, `conn_epoch`, `collector_id`, …). |
+| `r` | 필수: 수신 시각, epoch 밀리초(UTC). |
+| `local_ts_us` / `us` | 권장: 마이크로초 단위 수신 시각. 우선순위는 `local_ts_us` > `us` > `r`. |
+| `m` | 필수: **받은 그대로의** 거래소 메시지(객체 또는 배열). 필드를 빼거나 이름을 바꾸거나 형식을 바꾸지 마세요(`"0.010"`은 `"0.010"` 그대로). 구독 응답, 하트비트, 오류는 남아 있어도 되며 `rows_unsupported`로 집계됩니다. |
+| `c` | 한 파일에 채널 이름이 겹치는 여러 시장이 섞이면 필수. **Bybit은 `spot`, `linear`, `inverse` 중 하나가 필요합니다.** 그 밖의 값은 참고용입니다. |
+| `t`, `s`, `p` | 세 번째 형태: `t`는 수신 시각(µs), `s`는 `c`와 같은 뜻, `p`는 받은 그대로의 메시지를 JSON 문자열로. |
+| 그 밖의 키 | 자유(`recv_seq`, `session_id`, `conn_epoch`, `collector_id`, …). |
 
-Placement rules:
+배치 규칙:
 
-- Put `m` **last** in the envelope. Several parsers take the first `"m":{` of the line as the
-  payload.
-- Do not use the top-level keys `stream`, `raw`, `ts_utc` or `source`; they identify other row
-  formats (a Hyperliquid recorder layout and REST backfill rows).
-- Decompress text frames (gzip) before writing. Write binary frames (protobuf) as base64 inside
-  `m`: `{"protobufBase64":"..."}`.
-- **Channel numbers** (Bitfinex `chanId`): the meaning of a number is only in the connection's
-  `subscribed` replies. At the start of every hour file, write those replies again, with their
-  original receive time and text. They produce no records, so repeating them is harmless. Without
-  them, an hour can only be read right after the previous hour of the same run (the summary then
-  says `state_from_hour`).
-- Mark rows recovered from a REST history so they are not mistaken for live data
-  (`"source":"rest-agg"` for MEXC trades). They become trades with `is_backfill: true`.
+- `m`은 봉투의 **맨 마지막**에 두세요. 몇몇 파서는 줄에서 처음 나오는 `"m":{`를 페이로드로 봅니다.
+- 최상위 키로 `stream`, `raw`, `ts_utc`, `source`는 쓰지 마세요. 다른 행 형식(Hyperliquid 레코더
+  형식, REST 백필 행)을 구분하는 키입니다.
+- 텍스트 프레임(gzip)은 풀어서 쓰고, 바이너리 프레임(protobuf)은 `m` 안에 base64로 씁니다:
+  `{"protobufBase64":"..."}`.
+- **채널 번호**(Bitfinex `chanId`): 번호의 의미는 그 연결의 `subscribed` 응답에만 있습니다. 시간 파일을
+  시작할 때마다 그 응답들을 원래 수신 시각과 원문 그대로 다시 쓰세요. 레코드를 만들지 않으므로 반복해도
+  해가 없습니다. 이 응답이 없으면 그 시간은 같은 실행의 직전 시간 바로 뒤에서만 읽을 수 있습니다(요약에
+  `state_from_hour`로 표시됩니다).
+- REST 이력에서 복구한 행은 실시간 데이터로 오인되지 않도록 표시하세요(MEXC 체결은
+  `"source":"rest-agg"`). 이런 행은 `is_backfill: true`인 체결이 됩니다.
 
-## After packing
+## 압축한 뒤
 
 ```sh
-wsvault verify FILE.wsvault          # full restore and SHA-256 check
-wsvault read --summary FILE.wsvault  # rows_unknown and rows_bad should be 0
+wsvault verify FILE.wsvault          # 전체 복원과 SHA-256 확인
+wsvault read --summary FILE.wsvault  # rows_unknown과 rows_bad는 0이어야 함
 ```
 
-Delete the source only after `verify` passes.
+원본은 `verify`가 통과한 뒤에만 지우세요.
 
-## Adding an exchange or a channel
+## 거래소나 채널 추가하기
 
-1. Follow the name and envelope rules above.
-2. Collect at least one hour, better 12–24 hours. Parsers are written from collected data, never
-   from the documentation alone; a field the data cannot settle stays `null`.
-3. Note the exchange name and market word, the subscribed channels, the meaning of `c`, and for
-   contracts whether they are linear or inverse and their contract size.
+1. 위의 이름·봉투 규칙을 따릅니다.
+2. 최소 1시간, 가능하면 12–24시간을 수집합니다. 파서는 문서만 보고 쓰지 않고 항상 수집한 데이터로
+   만듭니다. 데이터로 확정할 수 없는 필드는 `null`로 남습니다.
+3. 거래소 이름과 시장 단어, 구독한 채널, `c`의 의미, 계약이라면 선형/인버스 여부와 계약 크기를 적어
+   둡니다.

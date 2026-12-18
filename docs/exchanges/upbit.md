@@ -1,31 +1,31 @@
 # Upbit
 
-Exchange name in archives and options: `upbit` · Markets: spot (KRW, BTC, USDT quotes)
+아카이브와 옵션에서 쓰는 거래소 이름: `upbit` · 시장: 현물 (KRW, BTC, USDT 마켓)
 
-## Support matrix
+## 지원 범위
 
-| Channel | Canonical record |
+| 채널 | Canonical 레코드 |
 |---|---|
 | `trade` (`ty`) | trade |
 | `ticker` | ticker |
-| `orderbook` | orderbook (snapshot) |
+| `orderbook` | orderbook (스냅샷) |
 | `candle.1s`, `candle.1m` | candle |
-| collector best-quote rows (`c`, `a`/`b`) | bbo |
-| other `ty` values | unsupported |
+| 수집기 최우선 호가 행 (`c`, `a`/`b`) | bbo |
+| other `ty` values | 미지원 |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+파서가 알지만 대응하는 Canonical 레코드가 없는 행은 `read --summary`에서 `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계됩니다.
 
-## Collection and envelope
+## 수집 파일과 봉투(envelope)
 
-- File name: `upbit_spot_20261217T050000Z_trade_run-1-1.jsonl.zst` (see [Collector spec](../guide/collector-spec.md)).
-- Rows are the collector envelope `{"r":ms,"m":{..}}` (or `us` / `local_ts_us`), with the abbreviated (`SIMPLE`) payload format: `ty`, `cd`, `tp`, `tv`, …
-- Symbols arrive as `KRW-BTC` and become `BTC-KRW`.
+- 파일 이름: `upbit_spot_20261217T050000Z_trade_run-1-1.jsonl.zst` ([수집기 규격](../guide/collector-spec.md) 참고).
+- 행은 수집기 봉투 `{"r":ms,"m":{..}}`(또는 `us` / `local_ts_us`)이며, 페이로드는 축약(`SIMPLE`) 형식 `ty`, `cd`, `tp`, `tv`, …입니다.
+- 심볼은 `KRW-BTC`로 들어와 `BTC-KRW`가 됩니다.
 
-## Field mapping
+## 필드 매핑
 
 **trade**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `cd` | symbol / raw_symbol |
 | `tp` | price |
@@ -37,36 +37,36 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 
 **ticker**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `tp` / `tv` | last_px / last_qty |
-| `op` / `hp` / `lp` | open_24h / high_24h / low_24h (see limits) |
+| `op` / `hp` / `lp` | open_24h / high_24h / low_24h (한계 참고) |
 | `atv24h` / `atp24h` | vol_24h_base / turnover_24h_quote |
 | `tms` | event_ts_us |
 
 **orderbook**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `obu[].bp` / `bs` | bids |
 | `obu[].ap` / `as` | asks |
-| count of `obu` | depth_limit |
+| `obu` 개수 | depth_limit |
 
 **candle**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `cdttmu` | open_ts_us |
 | `op` / `hp` / `lp` / `tp` | open / high / low / close |
 | `catv` / `catp` | vol_base / turnover_quote |
 
-## Known limits
+## 알려진 한계
 
-- `open_24h`, `high_24h`, `low_24h` are the exchange trading day from 00:00 UTC, not a rolling 24 hours; the volumes are rolling 24 hours. `window_type` is `rolling_24h`.
-- Order books are full snapshots; no sequence numbers are sent.
-- Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+- `open_24h`, `high_24h`, `low_24h`는 최근 24시간이 아니라 00:00 UTC에 시작하는 거래소 거래일 기준입니다. 거래량은 최근 24시간 기준이며, `window_type`은 `rolling_24h`입니다.
+- 호가창은 매번 전체 스냅샷이고 시퀀스 번호는 오지 않습니다.
+- 데이터로 확정할 수 없는 필드는 추측하지 않고 `null`로 둡니다. [Canonical 스키마](../spec/canonical.md) 참고.
 
-## Examples
+## 예제
 
 ```sh
 wsvault pack upbit_spot_20261217T050000Z_trade_run-1-1.jsonl.zst -o upbit.wsvault

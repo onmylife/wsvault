@@ -1,30 +1,30 @@
 # MEXC
 
-Exchange name in archives and options: `mexc` · Markets: spot
+아카이브와 옵션에서 쓰는 거래소 이름: `mexc` · 시장: 현물
 
-## Support matrix
+## 지원 범위
 
-| Channel | Canonical record |
+| 채널 | Canonical 레코드 |
 |---|---|
 | `spot@public.aggre.deals.v3.api.pb` (protobuf 314) | trade |
-| `spot@public.limit.depth.v3.api.pb@SYM@N` (303) | orderbook (snapshot) |
+| `spot@public.limit.depth.v3.api.pb@SYM@N` (303) | orderbook (스냅샷) |
 | `spot@public.miniTicker(s)` (309 / 310) | ticker |
-| REST backfill rows (`"source":"rest-agg"`) | trade with `is_backfill: true` (left out unless `--include-backfill`) |
-| collector best-quote rows | bbo |
+| REST 백필 행 (`"source":"rest-agg"`) | `is_backfill: true`인 trade (`--include-backfill` 없으면 제외) |
+| 수집기 최우선 호가 행 | bbo |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+파서가 알지만 대응하는 Canonical 레코드가 없는 행은 `read --summary`에서 `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계됩니다.
 
-## Collection and envelope
+## 수집 파일과 봉투(envelope)
 
-- File name: `mexc_spot_20261217T050000Z_trade_run-1-1.jsonl.zst` (see [Collector spec](../guide/collector-spec.md)).
-- The binary frame is kept as `{"protobufBase64":".."}` in the envelope and decoded on read.
-- Backfill rows: `{"r","event_ms","symbol","source":"rest-agg","m":{"p","q","T","m",..}}`.
+- 파일 이름: `mexc_spot_20261217T050000Z_trade_run-1-1.jsonl.zst` ([수집기 규격](../guide/collector-spec.md) 참고).
+- 바이너리 프레임은 봉투 안에 `{"protobufBase64":".."}`로 보관되고 읽을 때 디코딩됩니다.
+- 백필 행: `{"r","event_ms","symbol","source":"rest-agg","m":{"p","q","T","m",..}}`.
 
-## Field mapping
+## 필드 매핑
 
 **trade (deals)**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | field 1 / 2 | price / base_qty |
 | field 3 (1 buy, 2 sell) | side |
@@ -33,34 +33,34 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 
 **orderbook**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| field 1 / 2 levels | asks / bids |
+| 필드 1 / 2 레벨 | asks / bids |
 | field 4 (version) | seq_start / seq_end |
 
 **ticker**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| fields 2 / 5 / 6 | last_px / high_24h / low_24h |
-| fields 8 / 7 | vol_24h_base / turnover_24h_quote |
+| 필드 2 / 5 / 6 | last_px / high_24h / low_24h |
+| 필드 8 / 7 | vol_24h_base / turnover_24h_quote |
 
-**backfill trade**
+**백필 trade**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `p` / `q` | price / base_qty |
-| `m` (buyer is maker) | side |
-| `T` (cut to the second) | event_ts_us |
+| `m` (매수자가 메이커) | side |
+| `T` (초 단위로 절삭) | event_ts_us |
 | — | trade_id `bf_{event_ts_us}_{recv_seq}_{sub_idx}` |
 
-## Known limits
+## 알려진 한계
 
-- Backfill trades may repeat WebSocket trades of the same hour; they are left out by default (`backfill_excluded` in the summary).
-- Mini tickers send no open: `open_24h` is null.
-- Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+- 백필 체결은 같은 시간대의 WebSocket 체결과 겹칠 수 있어 기본으로 제외합니다(요약의 `backfill_excluded`).
+- 미니 티커는 시가를 보내지 않아 `open_24h`가 null입니다.
+- 데이터로 확정할 수 없는 필드는 추측하지 않고 `null`로 둡니다. [Canonical 스키마](../spec/canonical.md) 참고.
 
-## Examples
+## 예제
 
 ```sh
 wsvault pack mexc_spot_20261217T050000Z_trade_run-1-1.jsonl.zst -o mexc.wsvault

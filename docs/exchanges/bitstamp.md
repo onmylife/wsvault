@@ -1,28 +1,28 @@
 # Bitstamp
 
-Exchange name in archives and options: `bitstamp` · Markets: spot
+아카이브와 옵션에서 쓰는 거래소 이름: `bitstamp` · 시장: 현물
 
-## Support matrix
+## 지원 범위
 
-| Channel | Canonical record |
+| 채널 | Canonical 레코드 |
 |---|---|
 | `live_trades_*` `trade` | trade |
-| `order_book_*` `data` | orderbook (snapshot) |
-| `diff_order_book_*` `data` | orderbook (update) |
-| `bts:*` events | unsupported |
+| `order_book_*` `data` | orderbook (스냅샷) |
+| `diff_order_book_*` `data` | orderbook (업데이트) |
+| `bts:*` events | 미지원 |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+파서가 알지만 대응하는 Canonical 레코드가 없는 행은 `read --summary`에서 `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계됩니다.
 
-## Collection and envelope
+## 수집 파일과 봉투(envelope)
 
-- File name: `bitstamp_spot_20261216T140000Z_raw_run-1-1.jsonl.zst` (see [Collector spec](../guide/collector-spec.md)).
-- `{"event","channel","data"}`; the symbol is the channel suffix (`btcusd`).
+- 파일 이름: `bitstamp_spot_20261216T140000Z_raw_run-1-1.jsonl.zst` ([수집기 규격](../guide/collector-spec.md) 참고).
+- `{"event","channel","data"}`. 심볼은 채널 이름의 접미사(`btcusd`)입니다.
 
-## Field mapping
+## 필드 매핑
 
 **trade**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `price_str` / `amount_str` / `id` | price / base_qty / trade_id |
 | `type` (0 buy, 1 sell) | side |
@@ -30,16 +30,16 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 
 **orderbook**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `bids` / `asks` | levels |
+| `bids` / `asks` | 호가 레벨 |
 
-## Known limits
+## 알려진 한계
 
-- No sequence numbers.
-- Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+- 시퀀스 번호가 없습니다.
+- 데이터로 확정할 수 없는 필드는 추측하지 않고 `null`로 둡니다. [Canonical 스키마](../spec/canonical.md) 참고.
 
-## Examples
+## 예제
 
 ```sh
 wsvault pack bitstamp_spot_20261216T140000Z_raw_run-1-1.jsonl.zst -o bitstamp.wsvault

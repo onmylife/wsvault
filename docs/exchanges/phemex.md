@@ -1,54 +1,54 @@
 # Phemex
 
-Exchange name in archives and options: `phemex` · Markets: spot (scaled integers), USDT perps (real values, `_p` channels)
+아카이브와 옵션에서 쓰는 거래소 이름: `phemex` · 시장: 현물(스케일된 정수), USDT 무기한(실수 값, `_p` 채널)
 
-## Support matrix
+## 지원 범위
 
-| Channel | Canonical record |
+| 채널 | Canonical 레코드 |
 |---|---|
-| spot `trades`, perp `trades_p` | trade |
-| spot `book`, perp `orderbook_p` | orderbook |
-| spot `kline`, perp `kline_p` | candle |
+| 현물 `trades`, 무기한 `trades_p` | trade |
+| 현물 `book`, 무기한 `orderbook_p` | orderbook |
+| 현물 `kline`, 무기한 `kline_p` | candle |
 | `spot_market24h` | ticker |
 | `perp_market24h_pack_p` | ticker + derivative |
-| `tick_p` (`.M<SYM>`) | derivative (mark price) |
-| `result` / `error` replies | unsupported |
+| `tick_p` (`.M<SYM>`) | derivative (마크 가격) |
+| `result` / `error` replies | 미지원 |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+파서가 알지만 대응하는 Canonical 레코드가 없는 행은 `read --summary`에서 `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계됩니다.
 
-## Collection and envelope
+## 수집 파일과 봉투(envelope)
 
-- File name: `phemex_perp_20261216T140000Z_raw_run-1-1.jsonl.zst` (see [Collector spec](../guide/collector-spec.md)).
-- Spot values are scaled integers (`Ep`, `Ev`); the scale comes from the row (`priceScale`, `qtyScale`, `valueScale`) or a known symbol.
-- The 24-hour pack sends its field names only in its snapshot: reading must start at that row.
+- 파일 이름: `phemex_perp_20261216T140000Z_raw_run-1-1.jsonl.zst` ([수집기 규격](../guide/collector-spec.md) 참고).
+- 현물 값은 스케일된 정수(`Ep`, `Ev`)이며, 스케일은 행(`priceScale`, `qtyScale`, `valueScale`)이나 알려진 심볼 표에서 가져옵니다.
+- 24시간 팩은 필드 이름을 스냅샷에서만 보내므로, 읽기는 그 행부터 시작해야 합니다.
 
-## Field mapping
+## 필드 매핑
 
 **trade**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `[ts_ns, side, price, qty]` | event_ts_us, side, price, base_qty; trade_id `{ts_ns}_{i}` (none is sent) |
+| `[ts_ns, side, price, qty]` | event_ts_us, side, price, base_qty, trade_id는 `{ts_ns}_{i}` (거래소가 보내지 않음) |
 
-**ticker and derivative (pack)**
+**ticker와 derivative (팩)**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `lastRp`, `bidRp`, `askRp`, `openRp`, `highRp`, `lowRp`, `volumeRq`, `turnoverRv` | ticker fields |
-| `markRp`, `indexRp`, `fundingRateRr`, `predFundingRateRr` | derivative fields |
+| `lastRp`, `bidRp`, `askRp`, `openRp`, `highRp`, `lowRp`, `volumeRq`, `turnoverRv` | ticker 필드 |
+| `markRp`, `indexRp`, `fundingRateRr`, `predFundingRateRr` | derivative 필드 |
 
 **candle**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `[ts, interval, lastClose, open, high, low, close, volume, turnover]` | candle fields |
+| `[ts, interval, lastClose, open, high, low, close, volume, turnover]` | candle 필드 |
 
-## Known limits
+## 알려진 한계
 
-- Spot symbols without a scale in the row or in the known table (`sBTCUSDT`) give no record.
-- Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+- 행에도 알려진 표에도 스케일이 없는 현물 심볼(`sBTCUSDT`)은 레코드를 만들지 않습니다.
+- 데이터로 확정할 수 없는 필드는 추측하지 않고 `null`로 둡니다. [Canonical 스키마](../spec/canonical.md) 참고.
 
-## Examples
+## 예제
 
 ```sh
 wsvault pack phemex_perp_20261216T140000Z_raw_run-1-1.jsonl.zst -o phemex.wsvault

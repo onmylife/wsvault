@@ -1,22 +1,21 @@
-# Exchanges
+# 거래소
 
-Every exchange can be archived: `pack`, `unpack` and `verify` are lossless for any line-based
-JSON. **Normalized** exchanges also have a parser, so `read` gives
-[Canonical schema](../spec/canonical.md) records and the catalog lists their symbols and record
-kinds. **Archive-only** exchanges are packed and restored the same way; `read --raw` gives their
-rows and the catalog their rows, times and coverage (`parser_version: 0`).
+모든 거래소를 보관할 수 있습니다. 줄 단위 JSON이면 무엇이든 `pack`, `unpack`, `verify`가 무손실로 처리합니다.
+**정규화** 거래소에는 파서도 있어서 `read`가 [Canonical 스키마](../spec/canonical.md) 레코드를 내고, 카탈로그에
+심볼과 레코드 종류가 담깁니다. **보관 전용** 거래소도 똑같이 압축·복원되며, `read --raw`로 행을 읽을 수 있고
+카탈로그에는 행 수, 시각, 커버리지가 담깁니다(`parser_version: 0`).
 
-## Normalized (24)
+## 정규화 (24)
 
 T trade · B bbo · K ticker · O orderbook · D derivative · C candle
 
-| Exchange | Markets | T | B | K | O | D | C |
+| 거래소 | 시장 | T | B | K | O | D | C |
 |---|---|---|---|---|---|---|---|
-| [Upbit](upbit.md) | spot | ✓ | ✓ | ✓ | ✓ | | ✓ |
-| [Bithumb](bithumb.md) | spot | ✓ | ✓ | ✓ | ✓ | | |
-| [Binance](binance.md) | spot, perp, futures | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Coinone](coinone.md) | spot | ✓ | ✓ | ✓ | ✓ | | |
-| [Korbit](korbit.md) | spot | ✓ | ✓ | ✓ | ✓ | | |
+| [업비트 Upbit](upbit.md) | spot | ✓ | ✓ | ✓ | ✓ | | ✓ |
+| [빗썸 Bithumb](bithumb.md) | spot | ✓ | ✓ | ✓ | ✓ | | |
+| [바이낸스 Binance](binance.md) | spot, perp, futures | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [코인원 Coinone](coinone.md) | spot | ✓ | ✓ | ✓ | ✓ | | |
+| [코빗 Korbit](korbit.md) | spot | ✓ | ✓ | ✓ | ✓ | | |
 | [MEXC](mexc.md) | spot | ✓ | ✓ | ✓ | ✓ | | |
 | [Hyperliquid](hyperliquid.md) | perp, spot | ✓ | ✓ | | ✓ | ✓ | ✓ |
 | [OKX](okx.md) | spot, perp, futures | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -37,12 +36,12 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle
 | [Phemex](phemex.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
 | [WhiteBIT](whitebit.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | | |
 
-A ✓ means some channel of the exchange gives that record; each page lists the channels, the
-field mapping and the known limits.
+✓는 그 거래소의 어떤 채널이 해당 레코드를 만든다는 뜻입니다. 거래소별 페이지에 채널, 필드 매핑, 알려진
+한계가 있습니다.
 
-## Archive-only (19)
+## 보관 전용 (19)
 
-| Exchange | Exchange | Exchange | Exchange |
+| 거래소 | 거래소 | 거래소 | 거래소 |
 |---|---|---|---|
 | bitFlyer (`bitflyer`) | GMO Coin (`gmocoin`) | BitoPro (`bitopro`) | Bitkub (`bitkub`) |
 | Indodax (`indodax`) | BTC Markets (`btcmarkets`) | BtcTurk (`btcturk`) | Bitso (`bitso`) |
@@ -50,14 +49,14 @@ field mapping and the known limits.
 | Backpack (`backpack`) | Independent Reserve (`indepres`) | Tokocrypto (`tokocrypto`) | Lighter (`lighter`) |
 | BloFin (`blofin`) | bitbank (`bitbank`) | CoinDCX (`coindcx`) | |
 
-Collect them with the [Collector spec](../guide/collector-spec.md) file names and envelope, and
-their archives will be read as normalized once a parser is added — without re-packing for the
-records, and with `pack ARCHIVE -o NEW` (no `-l`) to refresh the catalog.
+[수집기 규격](../guide/collector-spec.md)의 파일 이름과 봉투로 수집해 두면, 파서가 추가되는 순간 그 아카이브를
+정규화 거래소처럼 읽을 수 있습니다. 레코드를 읽는 데는 다시 압축할 필요가 없고, 카탈로그를 갱신하려면
+`pack ARCHIVE -o NEW`(`-l` 없이)를 실행합니다.
 
-## Coverage notes
+## 지원 범위 참고
 
-- **Options** are not covered on any exchange.
-- **Inverse contracts** (sizes in USD) give trades with `quote_qty`; their order books give no
-  record. See [No-guess mapping](../spec/canonical.md#no-guess-mapping).
-- Exchanges whose rows carry the market (OKX, Bybit, Bitget, Gate, KuCoin) can share one file
-  across markets (`deriv` in the file name); each record has its own `market_type`.
+- **옵션**은 어느 거래소에서도 지원하지 않습니다.
+- **인버스 계약**(수량이 USD)은 `quote_qty`가 있는 체결을 내고, 호가창은 레코드를 만들지 않습니다.
+  [추측하지 않는 매핑](../spec/canonical.md#no-guess-mapping) 참고.
+- 행에 시장이 드러나는 거래소(OKX, Bybit, Bitget, Gate, KuCoin)는 여러 시장을 한 파일에 담을 수 있으며(파일
+  이름에 `deriv`), 레코드마다 자기 `market_type`을 가집니다.

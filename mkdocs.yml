@@ -1,9 +1,10 @@
 site_name: WSVault
-site_description: Lossless archives of WebSocket market data, with a catalog you can scan without decoding.
+site_description: WebSocket 시세 데이터를 무손실로 보관하는 아카이브와, 디코딩 없이 훑어볼 수 있는 카탈로그.
 docs_dir: docs
 strict: true
 theme:
   name: material
+  language: ko
   features:
     - navigation.sections
     - navigation.top
@@ -11,38 +12,86 @@ theme:
     - content.code.copy
   palette:
     - scheme: default
-      toggle: { icon: material/brightness-7, name: Dark mode }
+      toggle: { icon: material/brightness-7, name: 어두운 모드 }
     - scheme: slate
-      toggle: { icon: material/brightness-4, name: Light mode }
+      toggle: { icon: material/brightness-4, name: 밝은 모드 }
 markdown_extensions:
   - tables
   - admonition
-  - toc: { permalink: true }
+  - attr_list
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify { kwds: { case: lower } }
   - pymdownx.superfences
   - pymdownx.highlight
 validation:
   links:
     not_found: warn
     anchors: warn
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: false
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: ko
+          name: 한국어
+          default: true
+          build: true
+        - locale: en
+          name: English
+          build: true
+          site_description: Lossless archives of WebSocket market data, with a catalog you can scan without decoding.
+          theme:
+            palette:
+              - scheme: default
+                toggle: { icon: material/brightness-7, name: Dark mode }
+              - scheme: slate
+                toggle: { icon: material/brightness-4, name: Light mode }
+          nav_translations:
+            홈: Home
+            시작하기: Getting started
+            설치: Install
+            빠른 시작: Quick start
+            가이드: Guide
+            압축 레벨: Compression levels
+            수집기 규격: Collector spec
+            병합과 이전: Merging and migration
+            명세: Specification
+            컨테이너 (WSA4): Container (WSA4)
+            Canonical 스키마: Canonical schema
+            거래소: Exchanges
+            개요: Overview
+            업비트: Upbit
+            빗썸: Bithumb
+            바이낸스: Binance
+            코인원: Coinone
+            코빗: Korbit
+            레퍼런스: Reference
+            명령줄: Command line
+            벤치마크: Benchmarks
+            변경 이력: Changelog
 nav:
-  - Home: index.md
-  - Getting started:
-      - Install: getting-started/install.md
-      - Quick start: getting-started/quickstart.md
-  - Guide:
-      - Compression levels: guide/compression-levels.md
-      - Collector spec: guide/collector-spec.md
-      - Merging and migration: guide/merging-and-migration.md
-  - Specification:
-      - Container (WSA4): spec/container.md
-      - Canonical schema: spec/canonical.md
-  - Exchanges:
-      - Overview: exchanges/index.md
-      - Upbit: exchanges/upbit.md
-      - Bithumb: exchanges/bithumb.md
-      - Binance: exchanges/binance.md
-      - Coinone: exchanges/coinone.md
-      - Korbit: exchanges/korbit.md
+  - 홈: index.md
+  - 시작하기:
+      - 설치: getting-started/install.md
+      - 빠른 시작: getting-started/quickstart.md
+  - 가이드:
+      - 압축 레벨: guide/compression-levels.md
+      - 수집기 규격: guide/collector-spec.md
+      - 병합과 이전: guide/merging-and-migration.md
+  - 명세:
+      - 컨테이너 (WSA4): spec/container.md
+      - Canonical 스키마: spec/canonical.md
+  - 거래소:
+      - 개요: exchanges/index.md
+      - 업비트: exchanges/upbit.md
+      - 빗썸: exchanges/bithumb.md
+      - 바이낸스: exchanges/binance.md
+      - 코인원: exchanges/coinone.md
+      - 코빗: exchanges/korbit.md
       - MEXC: exchanges/mexc.md
       - Hyperliquid: exchanges/hyperliquid.md
       - OKX: exchanges/okx.md
@@ -62,9 +111,9 @@ nav:
       - Gemini: exchanges/gemini.md
       - Phemex: exchanges/phemex.md
       - WhiteBIT: exchanges/whitebit.md
-  - Reference:
-      - Command line: reference/cli.md
+  - 레퍼런스:
+      - 명령줄: reference/cli.md
       - Python: reference/python.md
       - Node.js: reference/nodejs.md
-      - Benchmarks: reference/benchmarks.md
-  - Changelog: changelog.md
+      - 벤치마크: reference/benchmarks.md
+  - 변경 이력: changelog.md

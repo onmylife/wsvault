@@ -1,188 +1,179 @@
-# Canonical schema (v1)
+# Canonical 스키마 (v1)
 
-`wsvault read` turns rows into records of six types with one header. Records are a derived view:
-the rows are restored byte for byte first, nothing is stored, and the archive is unchanged.
-Output is JSON Lines, one record per line, keys in the order below; Python and Node.js yield the
-same objects.
+`wsvault read`는 행을 공통 헤더 하나를 가진 여섯 종류의 레코드로 바꿉니다. 레코드는 파생된 보기일 뿐입니다.
+먼저 행을 바이트 단위로 복원한 뒤 변환하며, 따로 저장하는 것은 없고 아카이브도 바뀌지 않습니다. 출력은 한
+줄에 레코드 하나인 JSON Lines이고 키 순서는 아래 표와 같습니다. Python과 Node.js도 같은 객체를 돌려줍니다.
 
-**Rule:** a channel or field the collected data could not settle gives no record
-(`rows_unsupported`) or `null`. Nothing is mapped from exchange documentation alone, and no unit
-is guessed.
+**원칙:** 수집한 데이터로 확정할 수 없는 채널이나 필드는 레코드를 만들지 않거나(`rows_unsupported`) `null`이
+됩니다. 거래소 문서만 보고 매핑하는 것은 없고, 단위도 추측하지 않습니다.
 
-## Types
+## 타입
 
-- **Decimals** are JSON strings with the exchange's own digits (`"0.010"` stays `"0.010"`;
-  exponents are expanded by shifting digits). Computed values (`quote_qty`, `mid_px`, `spread`,
-  contract conversions) use exact fixed-point arithmetic and are `null` on overflow. No floating
-  point is involved anywhere.
-- **Times** are integers: `*_ts_ns` nanoseconds, `*_ts_us` microseconds since the Unix epoch, UTC.
-- **Side** is an integer: `1` buy, `-1` sell, `0` not settled by the data.
-- **Units:** `*_px` in the quote currency, `*_qty` / `*_base` in the base currency,
-  `*_quote` in the quote currency, `raw_contracts` in the exchange's contracts.
+- **소수**는 거래소가 보낸 자릿수 그대로의 JSON 문자열입니다(`"0.010"`은 `"0.010"` 그대로, 지수 표기는 자릿수를
+  옮겨 풀어 씀). 계산한 값(`quote_qty`, `mid_px`, `spread`, 계약 환산)은 정확한 고정소수점 연산으로 구하며,
+  넘치면 `null`입니다. 어디에서도 부동소수점을 쓰지 않습니다.
+- **시각**은 정수입니다. `*_ts_ns`는 나노초, `*_ts_us`는 마이크로초이며 Unix epoch 기준 UTC입니다.
+- **방향(side)**은 정수입니다. `1` 매수, `-1` 매도, `0`은 데이터로 확정할 수 없음.
+- **단위:** `*_px`는 견적 통화, `*_qty` / `*_base`는 기준 통화, `*_quote`는 견적 통화, `raw_contracts`는 거래소의
+  계약 수 단위입니다.
 
-## Header (every record)
+## 헤더 (모든 레코드)
 
-| Field | Type | Null | Meaning |
+| 필드 | 타입 | null | 의미 |
 |---|---|---|---|
-| `schema_ver` | int | no | `1` |
-| `record_type` | string | no | `trade`, `bbo`, `ticker`, `orderbook`, `derivative`, `candle` |
-| `exchange` | string | no | exchange name ([list](../exchanges/index.md)) |
-| `market_type` | string | no | `spot`, `perp`, `futures` |
-| `symbol` | string | no | `BASE-QUOTE`, upper case (`BTC-USDT`; dated futures `BTC-USD-261225`) |
-| `raw_symbol` | string | no | the symbol as the exchange sent it |
-| `recv_ts_ns` | int | no | receive time (see [Times](#receive-and-exchange-time)) |
-| `event_ts_us` | int | no | exchange time; the receive time where the row has none |
-| `recv_seq` | int | no | 0-based row of the input (`read --source-row N` prints it) |
-| `sub_idx` | int | no | 0-based event within the row |
+| `schema_ver` | int | 아니오 | `1` |
+| `record_type` | string | 아니오 | `trade`, `bbo`, `ticker`, `orderbook`, `derivative`, `candle` |
+| `exchange` | string | 아니오 | 거래소 이름([목록](../exchanges/index.md)) |
+| `market_type` | string | 아니오 | `spot`, `perp`, `futures` |
+| `symbol` | string | 아니오 | 대문자 `BASE-QUOTE`(`BTC-USDT`, 만기 선물은 `BTC-USD-261225`) |
+| `raw_symbol` | string | 아니오 | 거래소가 보낸 그대로의 심볼 |
+| `recv_ts_ns` | int | 아니오 | 수신 시각([시각](#receive-and-exchange-time) 참고) |
+| `event_ts_us` | int | 아니오 | 거래소 시각. 행에 없으면 수신 시각 |
+| `recv_seq` | int | 아니오 | 입력의 0부터 센 행 번호(`read --source-row N`이 그 행을 출력) |
+| `sub_idx` | int | 아니오 | 행 안에서 0부터 센 이벤트 번호 |
 
 ## `trade`
 
-| Field | Type | Null | Meaning |
+| 필드 | 타입 | null | 의미 |
 |---|---|---|---|
-| `trade_id` | string | no | exchange id; generated (`{event_ts_us}_{i}`) where none is sent |
-| `price` | decimal | no | |
-| `base_qty` | decimal | yes | base quantity; null for contracts without a confirmed size |
-| `quote_qty` | decimal | yes | `price × base_qty`, or the USD amount of inverse contracts |
-| `side` | int | no | taker side |
-| `is_snapshot` | bool | no | part of a recent-trades snapshot (may repeat earlier trades) |
-| `is_liquidation` | bool | yes | null where the feed does not say |
-| `raw_contracts` | decimal | yes | contract count as sent (contract markets) |
-| `is_backfill` | bool | — | present (and `true`) only on trades recovered from REST history |
+| `trade_id` | string | 아니오 | 거래소 id. 보내지 않으면 생성(`{event_ts_us}_{i}`) |
+| `price` | decimal | 아니오 | |
+| `base_qty` | decimal | 예 | 기준 수량. 계약 크기가 확인되지 않은 계약은 null |
+| `quote_qty` | decimal | 예 | `price × base_qty`, 인버스 계약은 USD 금액 |
+| `side` | int | 아니오 | 테이커 방향 |
+| `is_snapshot` | bool | 아니오 | 최근 체결 스냅샷의 일부(앞선 체결이 반복될 수 있음) |
+| `is_liquidation` | bool | 예 | 피드가 알려 주지 않으면 null |
+| `raw_contracts` | decimal | 예 | 보낸 그대로의 계약 수(계약 시장) |
+| `is_backfill` | bool | — | REST 이력에서 복구한 체결에만 있음(값은 `true`) |
 
 ## `bbo`
 
-| Field | Type | Null | Meaning |
+| 필드 | 타입 | null | 의미 |
 |---|---|---|---|
-| `bid_px`, `ask_px` | decimal | yes | best bid / ask |
-| `bid_qty`, `ask_qty` | decimal | yes | null where sizes are not in base units |
-| `mid_px`, `spread` | decimal | yes | computed when both sides are present |
-| `update_id` | int | yes | exchange update id |
+| `bid_px`, `ask_px` | decimal | 예 | 최우선 매수 / 매도 호가 |
+| `bid_qty`, `ask_qty` | decimal | 예 | 수량이 기준 통화 단위가 아니면 null |
+| `mid_px`, `spread` | decimal | 예 | 양쪽 호가가 다 있을 때 계산 |
+| `update_id` | int | 예 | 거래소 업데이트 id |
 
 ## `ticker`
 
-| Field | Type | Null | Meaning |
+| 필드 | 타입 | null | 의미 |
 |---|---|---|---|
-| `last_px`, `last_qty` | decimal | yes | last trade |
-| `bid_px`, `bid_qty`, `ask_px`, `ask_qty` | decimal | yes | best quotes |
-| `open_24h`, `high_24h`, `low_24h` | decimal | yes | as sent; see the venue page for the window |
-| `vol_24h_base` | decimal | yes | base volume |
-| `turnover_24h_quote` | decimal | yes | quote volume |
-| `window_type` | string | no | `rolling_24h` |
+| `last_px`, `last_qty` | decimal | 예 | 마지막 체결 |
+| `bid_px`, `bid_qty`, `ask_px`, `ask_qty` | decimal | 예 | 최우선 호가 |
+| `open_24h`, `high_24h`, `low_24h` | decimal | 예 | 보낸 그대로. 집계 구간은 거래소 페이지 참고 |
+| `vol_24h_base` | decimal | 예 | 기준 통화 거래량 |
+| `turnover_24h_quote` | decimal | 예 | 견적 통화 거래대금 |
+| `window_type` | string | 아니오 | `rolling_24h` |
 
-Prices of `0` (a day's first tick on some venues) are written as `null`.
+가격 `0`(일부 거래소에서 그날 첫 틱)은 `null`로 기록합니다.
 
 ## `orderbook`
 
-| Field | Type | Null | Meaning |
+| 필드 | 타입 | null | 의미 |
 |---|---|---|---|
-| `is_snapshot` | bool | no | `true`: the whole book (or its top N); `false`: changes |
-| `depth_limit` | int | yes | N of a top-N snapshot |
-| `seq_start`, `seq_end` | int | yes | first / last update id covered |
-| `seq_prev` | int | yes | id of the previous message, where sent |
-| `checksum` | int | yes | exchange checksum as sent (OKX `books`, Kraken spot, Bitget `books`) |
-| `bids`, `asks` | `[[px, qty], …]` | no | bids descending, asks ascending; in a change, `qty` `"0"` deletes the level |
+| `is_snapshot` | bool | 아니오 | `true`: 호가창 전체(또는 상위 N개), `false`: 변경분 |
+| `depth_limit` | int | 예 | 상위 N 스냅샷의 N |
+| `seq_start`, `seq_end` | int | 예 | 포함된 첫 / 마지막 업데이트 id |
+| `seq_prev` | int | 예 | 직전 메시지의 id(보내는 경우) |
+| `checksum` | int | 예 | 보낸 그대로의 거래소 체크섬(OKX `books`, Kraken 현물, Bitget `books`) |
+| `bids`, `asks` | `[[px, qty], …]` | 아니오 | 매수는 내림차순, 매도는 오름차순. 변경분에서 `qty`가 `"0"`이면 그 레벨 삭제 |
 
-Padding levels (price or quantity 0) in snapshots are dropped.
+스냅샷의 채움용 레벨(가격이나 수량이 0)은 버립니다.
 
 ## `derivative`
 
-| Field | Type | Null | Meaning |
+| 필드 | 타입 | null | 의미 |
 |---|---|---|---|
-| `sub_event` | string | no | `mark_funding`, `open_interest`, `liquidation` |
-| `mark_px`, `index_px` | decimal | yes | |
-| `funding_rate`, `next_funding_rate` | decimal | yes | per funding interval |
-| `funding_interval_sec` | int | yes | |
-| `next_funding_ts_us` | int | yes | |
-| `open_interest_base`, `open_interest_quote` | decimal | yes | |
-| `liq_side` | int | yes | the liquidation **order's** side: `1` sell (a long closed), `-1` buy |
-| `liq_px`, `liq_base_qty` | decimal | yes | |
+| `sub_event` | string | 아니오 | `mark_funding`, `open_interest`, `liquidation` |
+| `mark_px`, `index_px` | decimal | 예 | |
+| `funding_rate`, `next_funding_rate` | decimal | 예 | 펀딩 주기당 비율 |
+| `funding_interval_sec` | int | 예 | |
+| `next_funding_ts_us` | int | 예 | |
+| `open_interest_base`, `open_interest_quote` | decimal | 예 | |
+| `liq_side` | int | 예 | 청산 **주문**의 방향: `1` 매도(롱 청산), `-1` 매수 |
+| `liq_px`, `liq_base_qty` | decimal | 예 | |
 
-Fields that do not belong to the `sub_event` are `null`.
+`sub_event`에 속하지 않는 필드는 `null`입니다.
 
 ## `candle`
 
-| Field | Type | Null | Meaning |
+| 필드 | 타입 | null | 의미 |
 |---|---|---|---|
-| `interval` | string | no | as sent (`1m`, `1h`, …) |
-| `interval_sec` | int | yes | null for calendar intervals (months) |
-| `open_ts_us` | int | no | start of the candle |
-| `open`, `high`, `low`, `close` | decimal | no | |
-| `vol_base`, `turnover_quote` | decimal | yes | |
-| `trade_count` | int | yes | |
-| `is_closed` | bool | yes | only where the exchange sends it; updates of the open candle are included |
+| `interval` | string | 아니오 | 보낸 그대로(`1m`, `1h`, …) |
+| `interval_sec` | int | 예 | 달력 단위 간격(월)은 null |
+| `open_ts_us` | int | 아니오 | 캔들 시작 시각 |
+| `open`, `high`, `low`, `close` | decimal | 아니오 | |
+| `vol_base`, `turnover_quote` | decimal | 예 | |
+| `trade_count` | int | 예 | |
+| `is_closed` | bool | 예 | 거래소가 보낼 때만. 아직 열린 캔들의 업데이트도 포함 |
 
-## No-guess mapping
+## 추측하지 않는 매핑 {#no-guess-mapping}
 
-- **Contracts** become `base_qty` only with a contract size the data confirms (for example by
-  `volume × size = base volume` in the exchange's own tickers). The count stays in
-  `raw_contracts`. Confirmed sizes: OKX `BTC-USDT-SWAP` 0.01, `ETH-USDT-SWAP` 0.1; Gate `BTC_USDT`
-  0.0001, `ETH_USDT` 0.01; KuCoin `XBTUSDTM` 0.001, `ETHUSDTM` 0.01; HTX `BTC-USDT` 0.001,
-  `ETH-USDT` 0.01. Other contracts have `base_qty: null`.
-- **Inverse contracts** count in USD: their trades give `quote_qty` (and `raw_contracts`), never
-  `base_qty`. Their order books, whose sizes are USD, give no record (`rows_unsupported`):
-  Deribit inverse perpetuals, OKX `-USD-SWAP`, Bybit `inverse`.
-- **Options** are not covered (`rows_unsupported`).
-- **Ticker windows** are not adjusted: a venue whose open / high / low are per trading day keeps
-  them, and its page says so.
-- **Sides** are the taker's; feeds that send the maker's side are inverted; where the data does
-  not settle it, `0`.
+- **계약 수량**은 데이터로 확인된 계약 크기가 있을 때만 `base_qty`로 바꿉니다(예: 거래소 자체 티커에서
+  `거래량 × 크기 = 기준 통화 거래량`이 성립). 계약 수는 `raw_contracts`에 남습니다. 확인된 크기: OKX
+  `BTC-USDT-SWAP` 0.01, `ETH-USDT-SWAP` 0.1, Gate `BTC_USDT` 0.0001, `ETH_USDT` 0.01, KuCoin `XBTUSDTM`
+  0.001, `ETHUSDTM` 0.01, HTX `BTC-USDT` 0.001, `ETH-USDT` 0.01. 그 밖의 계약은 `base_qty: null`입니다.
+- **인버스 계약**은 USD 단위로 셉니다. 체결은 `quote_qty`(와 `raw_contracts`)만 내고 `base_qty`는 내지 않습니다.
+  수량이 USD인 호가창은 레코드를 만들지 않습니다(`rows_unsupported`): Deribit 인버스 무기한, OKX `-USD-SWAP`,
+  Bybit `inverse`.
+- **옵션**은 지원하지 않습니다(`rows_unsupported`).
+- **티커 집계 구간**은 조정하지 않습니다. 시가·고가·저가가 거래일 기준인 거래소는 그대로 두고, 해당 거래소
+  페이지에 그렇게 적어 둡니다.
+- **방향**은 테이커 기준입니다. 메이커 방향을 보내는 피드는 뒤집고, 데이터로 확정할 수 없으면 `0`입니다.
 
-## Receive and exchange time
+## 수신 시각과 거래소 시각 {#receive-and-exchange-time}
 
-`recv_ts_ns` is the collector's receive time, from the envelope, in this order:
+`recv_ts_ns`는 수집기의 수신 시각이며, 봉투에서 다음 순서로 가져옵니다.
 
 1. `local_ts_us` × 1000
 2. `us` × 1000
-3. `r` (milliseconds) × 10⁶
-4. the third envelope shape's `t` (µs), or a recorder's `ts_utc` (ISO 8601, to the nanosecond)
+3. `r`(밀리초) × 10⁶
+4. 세 번째 봉투 형태의 `t`(µs), 또는 레코더의 `ts_utc`(ISO 8601, 나노초까지)
 
-`event_ts_us` is the exchange's time as sent (its unit detected by magnitude: s, ms, µs or ns).
-Exchange times are never adjusted or corrected against the receive time. Where a row has no
-exchange time, `event_ts_us` is the receive time. Filters (`--from`, `--to`) select by receive
-time.
+`event_ts_us`는 거래소가 보낸 시각입니다(크기로 단위를 판별: s, ms, µs, ns). 거래소 시각을 수신 시각에 맞춰
+조정하거나 보정하지 않습니다. 행에 거래소 시각이 없으면 `event_ts_us`는 수신 시각입니다. 필터(`--from`,
+`--to`)는 수신 시각으로 고릅니다.
 
-## Labels
+## 라벨 {#labels}
 
-The exchange and market of an input are resolved in three steps, and `labels_from` in the summary
-names the one used:
+입력의 거래소와 시장은 세 단계로 정하며, 요약의 `labels_from`이 어느 단계를 썼는지 알려 줍니다.
 
-1. `--exchange` / `--market` options (`options`);
-2. the labels inside a WSA4 archive (`metadata`; a `deriv` label reads as `perp`);
-3. the collector file name (`file_name`; see [Collector spec](../guide/collector-spec.md)).
+1. `--exchange` / `--market` 옵션(`options`)
+2. WSA4 아카이브 안의 라벨(`metadata`, `deriv` 라벨은 `perp`으로 읽음)
+3. 수집기 파일 이름(`file_name`, [수집기 규격](../guide/collector-spec.md) 참고)
 
-Exchanges whose rows name the market (OKX `-SWAP`, Bitget `instType`, Gate `futures.*`, KuCoin
-`/contract*`, Bybit's envelope `c`) set it per record.
+행에 시장이 드러나는 거래소(OKX `-SWAP`, Bitget `instType`, Gate `futures.*`, KuCoin `/contract*`, Bybit 봉투의
+`c`)는 레코드마다 시장을 정합니다.
 
-With no label, `read` stops and names the exchanges whose parsers recognise the first 400 rows:
-`exchange unknown …; its first rows look like okx (100% recognised): --exchange okx`. This is a
-hint, never a label.
+라벨이 하나도 없으면 `read`는 멈추고, 처음 400행을 알아보는 파서의 거래소 이름을 알려 줍니다:
+`exchange unknown …; its first rows look like okx (100% recognised): --exchange okx`. 이것은 힌트일 뿐
+라벨로 쓰이지 않습니다.
 
-When the labels come from the archive or the file name, they are checked at the end of each
-input. A `label_warning` is added to the summary when:
+라벨이 아카이브나 파일 이름에서 왔다면 입력마다 끝에서 확인합니다. 다음 경우 요약에 `label_warning`이
+붙습니다.
 
-- more than half the rows are of no shape the labelled exchange sends, and its parser is not
-  among those that recognise them (`rows_look_like` names those that do); or
-- a `spot` label meets rows only a derivatives connection sends (`perp_rows`).
+- 행의 절반 넘게가 라벨의 거래소가 보내는 형태가 아니고, 그 거래소의 파서가 그 행들을 알아보는 파서에 들지
+  않을 때(`rows_look_like`에 알아보는 파서가 나옴)
+- `spot` 라벨인데 파생상품 연결에서만 오는 행이 있을 때(`perp_rows`)
 
-## Connection state across hours
+## 시간 파일을 넘는 연결 상태
 
-Some feeds need the connection's earlier messages: Bitfinex channel numbers, Bybit ticker
-snapshots, Phemex field names. When an input directly follows an earlier hour of the same run
-(same file name but for the hour stamp, same exchange), `read` continues with that hour's state
-and the summary says `state_from_hour`. Read alone, such an hour gives `rows_unknown`. Collectors
-should repeat the subscription replies at the start of every hour file instead
-([Collector spec](../guide/collector-spec.md#row-envelope)).
+어떤 피드는 그 연결의 앞선 메시지가 있어야 읽힙니다. Bitfinex 채널 번호, Bybit 티커 스냅샷, Phemex 필드
+이름이 그렇습니다. 입력이 같은 실행의 앞 시간 바로 다음이면(시각 부분만 다른 같은 파일 이름, 같은 거래소)
+`read`는 그 시간의 상태를 이어받고 요약에 `state_from_hour`를 표시합니다. 그런 시간을 단독으로 읽으면
+`rows_unknown`이 됩니다. 수집기는 대신 시간 파일마다 시작 부분에 구독 응답을 반복해 쓰는 것이 좋습니다
+([수집기 규격](../guide/collector-spec.md#row-envelope)).
 
-## REST backfill
+## REST 백필
 
-Trades recovered from a REST history after a WebSocket gap (MEXC `"source":"rest-agg"` rows)
-carry `"is_backfill": true`. They may repeat WebSocket trades of the same hour, so they are left
-out unless `--include-backfill` (`include_backfill=True`, `includeBackfill: true`) is given; the
-summary then reports `backfill_records_excluded`.
+WebSocket 공백 뒤 REST 이력에서 복구한 체결(MEXC `"source":"rest-agg"` 행)에는 `"is_backfill": true`가
+붙습니다. 같은 시간대의 WebSocket 체결과 겹칠 수 있으므로 `--include-backfill`(`include_backfill=True`,
+`includeBackfill: true`)을 주지 않으면 제외하고, 요약에 `backfill_records_excluded`를 표시합니다.
 
-## Audit counters
+## 감사 카운터 {#audit-counters}
 
-`read --summary` prints one JSON document, with an entry per input, instead of the records:
+`read --summary`는 레코드 대신 입력마다 항목이 하나씩 있는 JSON 문서 하나를 출력합니다.
 
 ```json
 {
@@ -204,22 +195,22 @@ summary then reports `backfill_records_excluded`.
 }
 ```
 
-| Field | Meaning |
+| 필드 | 의미 |
 |---|---|
-| `rows` | rows read |
-| `rows_with_records` | rows that gave one or more records |
-| `records` | records per type |
-| `rows_unsupported` | rows the parser knows but that have no canonical record (subscription replies, heartbeats, inverse books, options, …) |
-| `rows_unknown` | rows of no shape the parser knows: a new channel or envelope, or a missing connection state |
-| `rows_bad` | rows of a known shape with a required field missing or malformed |
-| `labels_from` | `options`, `metadata`, `file_name` (joined by `+` when they were combined) |
-| `label_warning` | present when the labels look wrong (see [Labels](#labels)) |
-| `state_from_hour` | present when the connection state came from the previous hour |
-| `backfill_records_excluded` | present when backfill trades were left out |
+| `rows` | 읽은 행 수 |
+| `rows_with_records` | 레코드를 하나 이상 만든 행 수 |
+| `records` | 타입별 레코드 수 |
+| `rows_unsupported` | 파서가 알지만 Canonical 레코드가 없는 행(구독 응답, 하트비트, 인버스 호가창, 옵션, …) |
+| `rows_unknown` | 파서가 모르는 형태의 행: 새 채널이나 봉투, 또는 연결 상태 누락 |
+| `rows_bad` | 아는 형태지만 필수 필드가 없거나 잘못된 행 |
+| `labels_from` | `options`, `metadata`, `file_name`(여럿을 합쳤으면 `+`로 연결) |
+| `label_warning` | 라벨이 틀려 보일 때만 있음([라벨](#labels) 참고) |
+| `state_from_hour` | 연결 상태를 앞 시간에서 가져왔을 때만 있음 |
+| `backfill_records_excluded` | 백필 체결을 제외했을 때만 있음 |
 
-`rows_unknown` and `rows_bad` should be 0 on data a collector writes as specified.
+수집기가 규격대로 쓴 데이터라면 `rows_unknown`과 `rows_bad`는 0이어야 합니다.
 
-## Roadmap
+## 로드맵
 
-- `qty_unit` on records, so contract quantities can be given with their unit instead of `null`.
-- A record for volatility indexes (Deribit DVOL), now `rows_unsupported`.
+- 레코드에 `qty_unit`을 추가해, 계약 수량을 `null` 대신 단위와 함께 제공.
+- 변동성 지수(Deribit DVOL)용 레코드. 지금은 `rows_unsupported`.

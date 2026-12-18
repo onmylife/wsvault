@@ -1,62 +1,62 @@
 # Coinbase
 
-Exchange name in archives and options: `coinbase` · Markets: spot (Exchange feed and Advanced Trade)
+아카이브와 옵션에서 쓰는 거래소 이름: `coinbase` · 시장: 현물 (Exchange 피드와 Advanced Trade)
 
-## Support matrix
+## 지원 범위
 
-| Channel | Canonical record |
+| 채널 | Canonical 레코드 |
 |---|---|
-| Exchange feed `match`, `last_match` | trade |
-| Exchange feed `ticker` | ticker |
-| Exchange feed `snapshot` / `l2update` | orderbook (snapshot / update) |
+| Exchange 피드 `match`, `last_match` | trade |
+| Exchange 피드 `ticker` | ticker |
+| Exchange 피드 `snapshot` / `l2update` | orderbook (스냅샷 / 업데이트) |
 | Advanced Trade `market_trades` | trade |
 | Advanced Trade `ticker`, `ticker_batch` | ticker |
 | Advanced Trade `l2_data` | orderbook |
-| Advanced Trade `candles` | candle (5 minutes) |
-| `heartbeat(s)`, `subscriptions` | unsupported |
+| Advanced Trade `candles` | candle (5분) |
+| `heartbeat(s)`, `subscriptions` | 미지원 |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+파서가 알지만 대응하는 Canonical 레코드가 없는 행은 `read --summary`에서 `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계됩니다.
 
-## Collection and envelope
+## 수집 파일과 봉투(envelope)
 
-- File name: `coinbase_spot_20261216T140000Z_raw_run-1-1.jsonl.zst` (see [Collector spec](../guide/collector-spec.md)).
-- Exchange feed rows `{"type",..}`; Advanced Trade rows `{"channel","timestamp","events":[..]}`. Times are ISO 8601, kept to the microsecond.
+- 파일 이름: `coinbase_spot_20261216T140000Z_raw_run-1-1.jsonl.zst` ([수집기 규격](../guide/collector-spec.md) 참고).
+- Exchange 피드 행은 `{"type",..}`, Advanced Trade 행은 `{"channel","timestamp","events":[..]}`입니다. 시각은 ISO 8601이며 마이크로초까지 보존합니다.
 
-## Field mapping
+## 필드 매핑
 
 **trade**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `price` / `size` / `trade_id` / `time` | price / base_qty / trade_id / event_ts_us |
-| `side` (the maker order) | side is the opposite (the taker) |
+| `side` (메이커 주문) | side는 그 반대 (테이커) |
 
 **ticker**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `price`, `last_size`, `best_bid` `_size`, `best_ask` `_size` | ticker fields |
-| `open_24h` / `high_24h` / `low_24h` / `volume_24h` | 24h fields (turnover null) |
+| `price`, `last_size`, `best_bid` `_size`, `best_ask` `_size` | ticker 필드 |
+| `open_24h` / `high_24h` / `low_24h` / `volume_24h` | 24시간 필드 (turnover는 null) |
 
 **orderbook**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `changes` `[side, price, size]`, `updates[]` | levels |
+| `changes` `[side, price, size]`, `updates[]` | 호가 레벨 |
 
 **candle**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `start` / OHLC / `volume` | open_ts_us / OHLC / vol_base |
 
-## Known limits
+## 알려진 한계
 
-- Order books carry no sequence numbers in these channels.
-- Advanced Trade tickers send no open.
-- Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+- 이 채널들의 호가창에는 시퀀스 번호가 없습니다.
+- Advanced Trade 티커는 시가를 보내지 않습니다.
+- 데이터로 확정할 수 없는 필드는 추측하지 않고 `null`로 둡니다. [Canonical 스키마](../spec/canonical.md) 참고.
 
-## Examples
+## 예제
 
 ```sh
 wsvault pack coinbase_spot_20261216T140000Z_raw_run-1-1.jsonl.zst -o coinbase.wsvault

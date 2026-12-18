@@ -1,0 +1,63 @@
+# Exchanges
+
+Every exchange can be archived: `pack`, `unpack` and `verify` are lossless for any line-based
+JSON. **Normalized** exchanges also have a parser, so `read` gives
+[Canonical schema](../spec/canonical.md) records and the catalog lists their symbols and record
+kinds. **Archive-only** exchanges are packed and restored the same way; `read --raw` gives their
+rows and the catalog their rows, times and coverage (`parser_version: 0`).
+
+## Normalized (24)
+
+T trade · B bbo · K ticker · O orderbook · D derivative · C candle
+
+| Exchange | Markets | T | B | K | O | D | C |
+|---|---|---|---|---|---|---|---|
+| [Upbit](upbit.md) | spot | ✓ | ✓ | ✓ | ✓ | | ✓ |
+| [Bithumb](bithumb.md) | spot | ✓ | ✓ | ✓ | ✓ | | |
+| [Binance](binance.md) | spot, perp, futures | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Coinone](coinone.md) | spot | ✓ | ✓ | ✓ | ✓ | | |
+| [Korbit](korbit.md) | spot | ✓ | ✓ | ✓ | ✓ | | |
+| [MEXC](mexc.md) | spot | ✓ | ✓ | ✓ | ✓ | | |
+| [Hyperliquid](hyperliquid.md) | perp, spot | ✓ | ✓ | | ✓ | ✓ | ✓ |
+| [OKX](okx.md) | spot, perp, futures | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Bybit](bybit.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Bitget](bitget.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Gate](gate.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Coinbase](coinbase.md) | spot | ✓ | | ✓ | ✓ | | ✓ |
+| [Kraken](kraken.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
+| [KuCoin](kucoin.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [HTX](htx.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Bitfinex](bitfinex.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
+| [Bitstamp](bitstamp.md) | spot | ✓ | | | ✓ | | |
+| [Crypto.com](cryptocom.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
+| [Deribit](deribit.md) | perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [BingX](bingx.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [dYdX v4](dydx.md) | perp | ✓ | | | ✓ | ✓ | ✓ |
+| [Gemini](gemini.md) | spot | ✓ | | | ✓ | | ✓ |
+| [Phemex](phemex.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
+| [WhiteBIT](whitebit.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | | |
+
+A ✓ means some channel of the exchange gives that record; each page lists the channels, the
+field mapping and the known limits.
+
+## Archive-only (19)
+
+| Exchange | Exchange | Exchange | Exchange |
+|---|---|---|---|
+| bitFlyer (`bitflyer`) | GMO Coin (`gmocoin`) | BitoPro (`bitopro`) | Bitkub (`bitkub`) |
+| Indodax (`indodax`) | BTC Markets (`btcmarkets`) | BtcTurk (`btcturk`) | Bitso (`bitso`) |
+| Bitvavo (`bitvavo`) | Foxbit (`foxbit`) | MAX (`max`) | Coincheck (`coincheck`) |
+| Backpack (`backpack`) | Independent Reserve (`indepres`) | Tokocrypto (`tokocrypto`) | Lighter (`lighter`) |
+| BloFin (`blofin`) | bitbank (`bitbank`) | CoinDCX (`coindcx`) | |
+
+Collect them with the [Collector spec](../guide/collector-spec.md) file names and envelope, and
+their archives will be read as normalized once a parser is added — without re-packing for the
+records, and with `pack ARCHIVE -o NEW` (no `-l`) to refresh the catalog.
+
+## Coverage notes
+
+- **Options** are not covered on any exchange.
+- **Inverse contracts** (sizes in USD) give trades with `quote_qty`; their order books give no
+  record. See [No-guess mapping](../spec/canonical.md#no-guess-mapping).
+- Exchanges whose rows carry the market (OKX, Bybit, Bitget, Gate, KuCoin) can share one file
+  across markets (`deriv` in the file name); each record has its own `market_type`.

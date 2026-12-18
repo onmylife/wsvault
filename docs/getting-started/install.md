@@ -1,19 +1,19 @@
-# Install
+# 설치
 
-WSVault is one executable, `wsvault`, plus optional Python and Node.js packages that run it and
-read archives in process. Release builds are published for:
+WSVault는 실행 파일 `wsvault` 하나와, 그것을 실행하고 프로세스 안에서 아카이브를 읽는 Python·Node.js
+패키지(선택)로 이루어져 있습니다. 릴리스 빌드는 다음 대상으로 나옵니다.
 
-| Target | File |
+| 대상 | 파일 |
 |---|---|
-| Windows x64 | `wsvault-<version>-windows-x64.zip` (`wsvault.exe`), Python wheel, npm package, desktop app setup |
+| Windows x64 | `wsvault-<version>-windows-x64.zip` (`wsvault.exe`), Python wheel, npm 패키지, 데스크톱 앱 설치 파일 |
 | Linux ARM64 | `wsvault-<version>-linux-arm64.tar.gz` |
-| WASI (`wasm32-wasip1`) | `wsvault-decode.wasm`, the independent restorer |
+| WASI (`wasm32-wasip1`) | `wsvault-decode.wasm` (독립 복원기) |
 
-Each release carries `SHA256SUMS`; check a download against it before use.
+릴리스마다 `SHA256SUMS`가 들어 있으니 내려받은 파일을 쓰기 전에 대조하세요.
 
-## Command line
+## 명령줄
 
-Unpack the archive and put `wsvault` (`wsvault.exe`) on your `PATH`:
+압축을 풀고 `wsvault`(`wsvault.exe`)를 `PATH`에 둡니다.
 
 ```sh
 wsvault --version
@@ -26,8 +26,8 @@ wsvault --help
 pip install wsvault-<version>-py3-none-win_amd64.whl
 ```
 
-The wheel contains the executable and a native extension for in-process reading
-(`wsvault.native_available()` tells whether it loaded). See [Python](../reference/python.md).
+wheel에는 실행 파일과 프로세스 안에서 읽기 위한 네이티브 확장이 들어 있습니다
+(`wsvault.native_available()`로 로드 여부를 확인합니다). [Python](../reference/python.md) 참고.
 
 ## Node.js
 
@@ -35,13 +35,14 @@ The wheel contains the executable and a native extension for in-process reading
 npm install ./wsvault-<version>.tgz
 ```
 
-The package runs the bundled executable (override with `WSVAULT_BIN` or `setBinary()`) and uses
-an optional native addon for reading. Typings are included. See [Node.js](../reference/nodejs.md).
+패키지는 함께 들어 있는 실행 파일을 실행하고(`WSVAULT_BIN`이나 `setBinary()`로 바꿀 수 있음),
+읽기에는 선택적인 네이티브 애드온을 씁니다. 타입 정의가 포함되어 있습니다.
+[Node.js](../reference/nodejs.md) 참고.
 
-## WASI restorer
+## WASI 복원기
 
-`wsvault-decode.wasm` restores archives with no C code and no dependency on the CLI. Run it with
-any WASI runtime, granting access to the folders it needs:
+`wsvault-decode.wasm`은 C 코드 없이, CLI에 의존하지 않고 아카이브를 복원합니다. 아무 WASI 런타임으로
+실행하되 필요한 폴더 접근을 허용합니다.
 
 ```sh
 wasmtime run --dir . wsvault-decode.wasm restore archive.wsvault archive.jsonl
@@ -49,10 +50,10 @@ wasmtime run --dir . wsvault-decode.wasm unbundle bundle.wsvault out/
 wasmtime run --dir . wsvault-decode.wasm verify archive.wsvault
 ```
 
-It reads every container the CLI writes (WSA3 and WSA4 with or without a catalog). Keep a copy
-next to long-term archives.
+CLI가 쓰는 모든 컨테이너(카탈로그가 있거나 없는 WSA3, WSA4)를 읽습니다. 장기 보관 아카이브 옆에
+한 부 함께 두세요.
 
-## Building from source
+## 소스에서 빌드
 
-The source is not public. Builds use the stable Rust toolchain:
+소스는 공개하지 않습니다. 빌드는 stable Rust 툴체인으로 합니다:
 `cargo build --release --locked`.

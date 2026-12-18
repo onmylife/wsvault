@@ -1,57 +1,57 @@
 # WhiteBIT
 
-Exchange name in archives and options: `whitebit` · Markets: spot, perps (`_PERP`, settled in USDT)
+아카이브와 옵션에서 쓰는 거래소 이름: `whitebit` · 시장: 현물, 무기한(`_PERP`, USDT 정산)
 
-## Support matrix
+## 지원 범위
 
-| Channel | Canonical record |
+| 채널 | Canonical 레코드 |
 |---|---|
 | `trades_update` | trade |
 | `market_update` (period 86400) | ticker |
 | `bookTicker_update` | bbo |
-| `depth_update` | orderbook (snapshot on a full reload) |
-| `candles_update` | unsupported (no interval in the row) |
-| replies | unsupported |
+| `depth_update` | orderbook (전체 재전송이면 스냅샷) |
+| `candles_update` | 미지원 (행에 간격 정보 없음) |
+| replies | 미지원 |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+파서가 알지만 대응하는 Canonical 레코드가 없는 행은 `read --summary`에서 `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계됩니다.
 
-## Collection and envelope
+## 수집 파일과 봉투(envelope)
 
-- File name: `whitebit_spot_20261216T140000Z_raw_run-1-1.jsonl.zst` (see [Collector spec](../guide/collector-spec.md)).
+- 파일 이름: `whitebit_spot_20261216T140000Z_raw_run-1-1.jsonl.zst` ([수집기 규격](../guide/collector-spec.md) 참고).
 - JSON-RPC `{"method":"…_update","params":[..]}`.
 
-## Field mapping
+## 필드 매핑
 
 **trade**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `price` / `amount` / `type` / `id` / `time` | price / base_qty / side / trade_id / event_ts_us |
 
 **ticker**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `last`, `open`, `high`, `low`, `volume`, `deal` | ticker fields |
+| `last`, `open`, `high`, `low`, `volume`, `deal` | ticker 필드 |
 
 **bbo**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `[time, msg time, market, update id, bid, bid qty, ask, ask qty]` | bbo fields |
+| `[time, msg time, market, update id, bid, bid qty, ask, ask qty]` | bbo 필드 |
 
 **orderbook**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `update_id` / `past_update_id` | seq_start, seq_end / seq_prev |
 
-## Known limits
+## 알려진 한계
 
-- Candles give no record.
-- Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+- 캔들은 레코드를 만들지 않습니다.
+- 데이터로 확정할 수 없는 필드는 추측하지 않고 `null`로 둡니다. [Canonical 스키마](../spec/canonical.md) 참고.
 
-## Examples
+## 예제
 
 ```sh
 wsvault pack whitebit_spot_20261216T140000Z_raw_run-1-1.jsonl.zst -o whitebit.wsvault

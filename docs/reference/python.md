@@ -4,14 +4,14 @@
 import wsvault
 ```
 
-The package runs the bundled `wsvault` executable for archive commands and, when its native
-extension is loaded (`wsvault.native_available()`), reads in process. Both paths give the same
-output as the CLI. Errors raise `wsvault.ArchiveError` with the CLI's message.
+패키지는 아카이브 명령에는 함께 들어 있는 `wsvault` 실행 파일을 쓰고, 네이티브 확장이 로드되면
+(`wsvault.native_available()`) 프로세스 안에서 읽습니다. 두 경로 모두 CLI와 같은 결과를 냅니다. 오류는 CLI의
+메시지를 담은 `wsvault.ArchiveError`로 발생합니다.
 
-Times (`start` inclusive, `end` exclusive) are epoch seconds, milliseconds or microseconds, or a
-string such as `"2026-12-17T05:00:00Z"`. `paths` is a file or folder, or a list of them.
+시각(`start`는 포함, `end`는 제외)은 epoch 초, 밀리초, 마이크로초 또는 `"2026-12-17T05:00:00Z"` 같은 문자열입니다.
+`paths`는 파일이나 폴더, 또는 그 목록입니다.
 
-## Records
+## 레코드
 
 ```python
 for rec in wsvault.read("archive/", types="trade", symbols="BTC-KRW",
@@ -22,38 +22,37 @@ for rec in wsvault.read("archive/", types="trade", symbols="BTC-KRW",
 `read(paths, *, types=None, symbols=None, start=None, end=None, limit=None, exchange=None,
 market=None, threads=1, batch=4096, raw=False, include_backfill=False) -> Records`
 
-- Records are `dict`s of the [Canonical schema](../spec/canonical.md); decimals stay `str`.
-  `raw=True` yields the JSON lines as `bytes`, byte-identical to `wsvault read`.
-- `types`: a record type or a list (`wsvault.RECORD_TYPES`). `symbols`: canonical (`"BTC-KRW"`)
-  or exchange (`"KRW-BTC"`) symbols. `limit`: records.
-- `exchange` / `market`: labels for every input, overriding the archive's and the file name's.
-- `include_backfill`: also yield trades recovered from REST history.
-- `Records.next_batch(n)` returns up to `n` records (an empty list at the end).
-  `Records.summary()` returns the `read --summary` document for what was read so far (native
-  extension only, else `None`).
+- 레코드는 [Canonical 스키마](../spec/canonical.md)의 `dict`이며 소수는 `str` 그대로입니다. `raw=True`면 JSON 줄을
+  `bytes`로 돌려주며, `wsvault read`와 바이트 단위로 같습니다.
+- `types`: 레코드 타입 하나 또는 목록(`wsvault.RECORD_TYPES`). `symbols`: Canonical 심볼(`"BTC-KRW"`) 또는
+  거래소 심볼(`"KRW-BTC"`). `limit`: 레코드 수.
+- `exchange` / `market`: 모든 입력에 적용할 라벨. 아카이브와 파일 이름의 라벨보다 우선합니다.
+- `include_backfill`: REST 이력에서 복구한 체결도 돌려줍니다.
+- `Records.next_batch(n)`은 레코드를 최대 `n`개 돌려줍니다(끝이면 빈 목록). `Records.summary()`는 지금까지 읽은
+  것에 대한 `read --summary` 문서를 돌려줍니다(네이티브 확장일 때만, 아니면 `None`).
 
-`source_row(path, n) -> bytes` — the original line of row `n` (a record's `recv_seq`).
+`source_row(path, n) -> bytes`: `n`번 행(레코드의 `recv_seq`)의 원래 줄.
 
-## Raw rows
+## 원본 행
 
 `rows(paths, *, symbols=None, start=None, end=None, member=None, grep=None, limit=None,
-merge_ts=False, no_index=False, batch=4096, threads=1)` iterates the original lines (`bytes`,
-newline included), as `wsvault read --raw`. Blocks that cannot match are skipped undecoded.
-`member`: bundle member name part; `merge_ts`: merge inputs by receive time.
+merge_ts=False, no_index=False, batch=4096, threads=1)`는 `wsvault read --raw`처럼 원래 줄(`bytes`, 줄바꿈 포함)을
+차례로 돌려줍니다. 조건에 맞을 수 없는 블록은 디코딩하지 않고 건너뜁니다. `member`: 번들 멤버 이름의 일부,
+`merge_ts`: 여러 입력을 수신 시각순으로 병합.
 
-## Archives
+## 아카이브
 
-| Function | CLI | Returns |
+| 함수 | CLI | 반환 |
 |---|---|---|
-| `pack(inputs, dest=None, *, level=None, append=False, copy=False, replace=False, in_place=False, fast=False, group_by=None, max_bundle_size=None, threads=1, catalog=None, canonical=False, exchange=None, market=None, stream=None, meta=None, adapter=None, codec=None, block_mib=None)` | `pack` | report `dict` |
-| `unpack(archive, dest=None, *, members=None, start=None, end=None, threads=1)` | `unpack` | report `dict` |
-| `verify(source, *, threads=1)` | `verify` | report `dict` (`ok`) |
-| `inspect(source, *, members=False)` | `inspect FILE` | `dict` with `catalog` |
-| `scan(paths, *, exchange=None, market=None, stream=None, symbols=None, types=None, start=None, end=None, cache=None, threads=None)` | `inspect --json` | `dict` with `groups` and `files` |
+| `pack(inputs, dest=None, *, level=None, append=False, copy=False, replace=False, in_place=False, fast=False, group_by=None, max_bundle_size=None, threads=1, catalog=None, canonical=False, exchange=None, market=None, stream=None, meta=None, adapter=None, codec=None, block_mib=None)` | `pack` | 보고서 `dict` |
+| `unpack(archive, dest=None, *, members=None, start=None, end=None, threads=1)` | `unpack` | 보고서 `dict` |
+| `verify(source, *, threads=1)` | `verify` | 보고서 `dict` (`ok`) |
+| `inspect(source, *, members=False)` | `inspect FILE` | `catalog`가 든 `dict` |
+| `scan(paths, *, exchange=None, market=None, stream=None, symbols=None, types=None, start=None, end=None, cache=None, threads=None)` | `inspect --json` | `groups`와 `files`가 든 `dict` |
 | `explain(source, *, deep=False)` | `explain` | `dict` |
 
-`meta` is a `dict` of further labels (`{"host": "edge1"}`); `group_by` is `"day"`, `"month"` or
-`"year"`; `max_bundle_size` a size such as `"2G"`.
+`meta`는 추가 라벨 `dict`(`{"host": "edge1"}`), `group_by`는 `"day"`, `"month"`, `"year"`, `max_bundle_size`는
+`"2G"` 같은 크기입니다.
 
 ```python
 wsvault.pack("hour.jsonl.zst", level=3)
@@ -64,8 +63,8 @@ wsvault.unpack("archive/upbit_spot_20261217_trade.wsvault", "out", members="T05"
 assert wsvault.verify("archive/upbit_spot_20261217_trade.wsvault")["ok"]
 ```
 
-## Diagnosis
+## 진단
 
-`events(paths, …, exact=False)` yields `(kind, ts_us, recv_us, symbol, price, qty, side, bid0,
-bid0_qty, ask0, ask0_qty)` tuples (`wsvault.EVENT_FIELDS`) without JSON parsing; numbers are
-`float`, or exact `str` with `exact=True`.
+`events(paths, …, exact=False)`는 JSON 파싱 없이 `(kind, ts_us, recv_us, symbol, price, qty, side, bid0,
+bid0_qty, ask0, ask0_qty)` 튜플(`wsvault.EVENT_FIELDS`)을 돌려줍니다. 숫자는 `float`이며, `exact=True`면 정확한
+`str`입니다.

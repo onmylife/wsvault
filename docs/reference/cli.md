@@ -1,33 +1,33 @@
-# Command line
+# 명령줄
 
-`wsvault` has five commands for data and three for diagnosis. Every command reads every container
-(WSA1–WSA4, told apart by their first bytes) and prints JSON on stdout unless it writes data there
-(`read`, `events`); `inspect` of a folder prints a table unless `--json` is given.
+`wsvault`에는 데이터용 명령 다섯 개와 진단용 명령 세 개가 있습니다. 모든 명령이 모든 컨테이너(첫 바이트로
+구분하는 WSA1–WSA4)를 읽으며, 표준 출력으로 데이터를 쓰는 경우(`read`, `events`)가 아니면 JSON을 출력합니다.
+폴더에 대한 `inspect`는 `--json`을 주지 않으면 표를 출력합니다.
 
-| Command | Does |
+| 명령 | 하는 일 |
 |---|---|
-| `pack` | compress files, folders or archives; change the level; merge into bundles (`--append`, `--group-by`) |
-| `unpack` | restore the original bytes (a bundle: one file per member) |
-| `read` | Canonical Schema records, or the original lines with `--raw` |
-| `verify` | restore to nowhere and check every SHA-256 |
-| `inspect` | what an archive or a folder holds, from the file ends |
-| `events`, `explain`, `diff` | diagnosis, for developing the format |
+| `pack` | 파일, 폴더, 아카이브 압축. 레벨 변경. 번들로 병합(`--append`, `--group-by`) |
+| `unpack` | 원본 바이트 복원(번들은 멤버마다 파일 하나) |
+| `read` | Canonical 스키마 레코드, `--raw`면 원래 행 |
+| `verify` | 버리면서 복원해 모든 SHA-256 확인 |
+| `inspect` | 아카이브나 폴더에 무엇이 있는지, 파일 끝만 읽고 알려 줌 |
+| `events`, `explain`, `diff` | 형식 개발용 진단 |
 
-**Times** (`--from`, `--to`) are epoch seconds, milliseconds or microseconds, or
-`YYYY-MM-DD[THH:MM[:SS]][Z]` in UTC; `--from` is inclusive and `--to` exclusive. They select by
-receive time.
+**시각**(`--from`, `--to`)은 epoch 초, 밀리초, 마이크로초 또는 UTC `YYYY-MM-DD[THH:MM[:SS]][Z]`입니다.
+`--from`은 포함, `--to`는 제외이며, 수신 시각으로 고릅니다.
 
-**Threads** (`-j N`): output is byte-identical for any N.
+**스레드**(`-j N`): N과 관계없이 출력은 바이트 단위로 같습니다.
 
-**Exit codes:** `0` success; `1` an error (the message is on stderr; `verify` fails when any file
-fails); `2` a usage error (unknown option, missing argument).
+**종료 코드:** `0` 성공, `1` 오류(메시지는 stderr, `verify`는 파일 하나라도 실패하면 실패), `2` 사용법
+오류(모르는 옵션, 인자 누락).
 
-**Protected folders:** output is refused inside any folder that contains a file named
-`.wsvault-protect` (or under such a folder), so managed copies are never written to by accident.
+**보호 폴더:** `.wsvault-protect`라는 파일이 있는 폴더(와 그 아래)에는 출력하지 않으므로, 관리되는 사본에 실수로
+쓰는 일이 없습니다.
 
-This page is generated from `wsvault <command> --help` (`scripts/docs_cli.py`).
+이 페이지는 `wsvault <command> --help`로 생성합니다(`scripts/docs_cli.py`). 아래 도움말은 프로그램이 출력하는
+그대로(영어)입니다.
 
-## Data commands
+## 데이터 명령
 
 ### `pack`
 
@@ -200,7 +200,7 @@ Options:
   -h, --help                 Print help
 ```
 
-## Diagnosis
+## 진단
 
 ### `events`
 

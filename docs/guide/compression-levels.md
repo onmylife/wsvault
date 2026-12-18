@@ -1,66 +1,66 @@
-# Compression levels
+# 압축 레벨
 
-`pack -l N` picks one of five levels. Every level is lossless; they trade CPU for size.
+`pack -l N`으로 다섯 레벨 중 하나를 고릅니다. 모든 레벨이 무손실이며, CPU를 더 쓸수록 더 작아집니다.
 
-| `-l` | Name | Layout | Codec | Use |
+| `-l` | 이름 | 배치 | 코덱 | 용도 |
 |---|---|---|---|---|
-| 1 | raw | rows as they are | none | inspection, debugging |
-| 2 | fast | rows as they are | zstd 3 | throughput first |
-| 3 | edge | exchange columns | zstd 3 | the collector machine (low CPU) |
-| 4 | archive (default) | exchange columns | LZMA2 or brotli, chosen per file | long-term storage |
-| 5 | cold | exchange columns | LZMA2 or brotli, chosen per lane | smallest; slowest to write |
+| 1 | raw | 행 그대로 | 없음 | 점검, 디버깅 |
+| 2 | fast | 행 그대로 | zstd 3 | 처리량 우선 |
+| 3 | edge | 거래소 컬럼 | zstd 3 | 수집기 서버 (낮은 CPU) |
+| 4 | archive (기본) | 거래소 컬럼 | 파일마다 LZMA2 또는 brotli 선택 | 장기 보관 |
+| 5 | cold | 거래소 컬럼 | 레인마다 LZMA2 또는 brotli 선택 | 가장 작음, 쓰기가 가장 느림 |
 
-**Exchange columns** means the rows of each exchange and stream are split into typed lanes
-(symbols, prices, quantities, times, the JSON skeleton) with stream-specific transforms such as
-order-book differences, before the codec runs. Restoring rebuilds every byte of every row.
+**거래소 컬럼**은 코덱을 돌리기 전에 거래소·스트림별 행을 타입별 레인(심볼, 가격, 수량, 시각, JSON
+골격)으로 나누고, 호가창 차분 같은 스트림 전용 변환을 적용한다는 뜻입니다. 복원하면 모든 행의 모든
+바이트가 다시 만들어집니다.
 
-## The two-step pipeline
+## 두 단계 파이프라인
 
-Write at level 3 where the data arrives, and re-pack at level 4 or 5 where it is stored:
+데이터가 들어오는 곳에서는 레벨 3으로 쓰고, 보관하는 곳에서 레벨 4나 5로 다시 압축합니다.
 
 ```sh
-# collector, each closed hour
+# 수집기, 시간 파일이 닫힐 때마다
 wsvault pack HOUR.jsonl.zst -l 3
-# storage, later
+# 보관 서버, 나중에
 wsvault pack incoming/ -o archive/ --group-by day --append -l 4
 ```
 
-Level 3 costs little CPU and already removes most of the size; level 4 takes another 12–45% off (see the table below and [Benchmarks](../reference/benchmarks.md)).
+레벨 3은 CPU를 적게 쓰면서 크기 대부분을 이미 줄이고, 레벨 4는 거기서 12–45%를 더 줄입니다(아래 표와
+[벤치마크](../reference/benchmarks.md) 참고).
 
-## Changing the level of an archive
+## 아카이브의 레벨 바꾸기
 
 ```sh
-wsvault pack old.wsvault -o new.wsvault -l 5          # full re-encode from the rows
-wsvault pack old.wsvault -o new.wsvault -l 4 --fast   # re-code the lanes only
-wsvault pack old.wsvault --in-place -l 4              # replace after a round-trip check
-wsvault pack old.wsvault -o new.wsvault               # no -l: keep the blocks, rewrite labels and catalog
+wsvault pack old.wsvault -o new.wsvault -l 5          # 행부터 전부 다시 인코딩
+wsvault pack old.wsvault -o new.wsvault -l 4 --fast   # 레인만 다시 압축
+wsvault pack old.wsvault --in-place -l 4              # 왕복 확인 뒤 교체
+wsvault pack old.wsvault -o new.wsvault               # -l 없음: 블록은 그대로, 라벨과 카탈로그만 다시 씀
 ```
 
-`--fast` keeps the column layout and re-compresses each lane with the new codec. From a level-3
-archive it gives the same size as a full re-encode in a fraction of the time. From a level 1–2
-archive (rows as they are) it keeps that layout and is much larger; `pack` reports a `warning`
-then. Measured on one hour each (one thread per file):
+`--fast`는 컬럼 배치를 유지한 채 레인마다 새 코덱으로 다시 압축합니다. 레벨 3 아카이브에서는 전체
+재인코딩과 같은 크기를 훨씬 짧은 시간에 얻습니다. 레벨 1–2 아카이브(행 그대로)에서는 그 배치를
+그대로 유지하므로 훨씬 커지고, 이때 `pack`이 `warning`을 출력합니다. 각 1시간 파일로 측정한
+결과입니다(파일당 스레드 1개).
 
-| Stream | Level | Re-encode | Time | `--fast` | Time | Size |
+| 스트림 | 레벨 | 재인코딩 | 시간 | `--fast` | 시간 | 크기 차이 |
 |---|---|---|---|---|---|---|
-| Upbit best quotes | 3→4 | 10.76 MB | 21.3 s | 10.76 MB | 5.1 s | -0.0% |
-| Bithumb order book | 3→4 | 2.80 MB | 16.7 s | 2.80 MB | 4.2 s | -0.0% |
-| MEXC trades | 3→4 | 4.71 MB | 21.0 s | 4.71 MB | 6.2 s | +0.0% |
-| Upbit best quotes | 3→5 | 10.64 MB | 63.9 s | 10.63 MB | 56.3 s | -0.1% |
-| MEXC trades | 3→5 | 4.66 MB | 104.8 s | 4.66 MB | 63.0 s | -0.0% |
-| Upbit best quotes | 2→4 | 10.76 MB | 16.5 s | 17.63 MB | 71.2 s | +63.8% |
-| Bithumb order book | 2→4 | 2.80 MB | 12.5 s | 7.86 MB | 44.5 s | +180.4% |
+| 업비트 최우선 호가 | 3→4 | 10.76 MB | 21.3 s | 10.76 MB | 5.1 s | -0.0% |
+| 빗썸 호가창 | 3→4 | 2.80 MB | 16.7 s | 2.80 MB | 4.2 s | -0.0% |
+| MEXC 체결 | 3→4 | 4.71 MB | 21.0 s | 4.71 MB | 6.2 s | +0.0% |
+| 업비트 최우선 호가 | 3→5 | 10.64 MB | 63.9 s | 10.63 MB | 56.3 s | -0.1% |
+| MEXC 체결 | 3→5 | 4.66 MB | 104.8 s | 4.66 MB | 63.0 s | -0.0% |
+| 업비트 최우선 호가 | 2→4 | 10.76 MB | 16.5 s | 17.63 MB | 71.2 s | +63.8% |
+| 빗썸 호가창 | 2→4 | 2.80 MB | 12.5 s | 7.86 MB | 44.5 s | +180.4% |
 
-The full table is in [Benchmarks](../reference/benchmarks.md#re-encoding-or-re-coding).
+전체 표는 [벤치마크](../reference/benchmarks.md#re-encoding-or-re-coding)에 있습니다.
 
-## Threads
+## 스레드
 
-`pack -j N` encodes N blocks at once and `unpack` / `read` / `verify -j N` decode ahead. The
-output is byte-identical for any N.
+`pack -j N`은 블록 N개를 동시에 인코딩하고, `unpack` / `read` / `verify -j N`은 미리 디코딩합니다.
+N과 관계없이 출력은 바이트 단위로 같습니다.
 
-## Catalog
+## 카탈로그
 
-Every archive written by `pack` carries a catalog (`--catalog full`, the default): symbols and
-record kinds from the exchange parser, receive and event time ranges, and minute coverage.
-`--catalog basic` keeps only rows and receive times, for exchanges whose rows should not be parsed
-at write time.
+`pack`이 쓰는 모든 아카이브에는 카탈로그가 들어 있습니다(`--catalog full`, 기본값). 거래소 파서가 찾은
+심볼과 레코드 종류, 수신·이벤트 시각 범위, 분 단위 커버리지가 담깁니다. `--catalog basic`은 행 수와 수신
+시각만 남기며, 쓰는 시점에 행을 파싱하면 안 되는 거래소에 씁니다.

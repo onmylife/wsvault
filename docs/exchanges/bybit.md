@@ -1,76 +1,76 @@
 # Bybit
 
-Exchange name in archives and options: `bybit` · Markets: spot, linear perp (USDT), inverse perp (USD)
+아카이브와 옵션에서 쓰는 거래소 이름: `bybit` · 시장: 현물, 선형 무기한(USDT), 인버스 무기한(USD)
 
-## Support matrix
+## 지원 범위
 
-| Channel | Canonical record |
+| 채널 | Canonical 레코드 |
 |---|---|
 | `publicTrade` | trade |
 | `orderbook.1` | bbo |
-| `orderbook.N` (N > 1) | orderbook (snapshot / update) |
-| `tickers` | ticker (+ derivative on perps) |
+| `orderbook.N` (N > 1) | orderbook (스냅샷 / 업데이트) |
+| `tickers` | ticker (무기한은 derivative 추가) |
 | `kline.*` | candle |
 | `allLiquidation` | derivative (liquidation) |
-| `op` / `success` replies | unsupported |
-| inverse books and liquidations | unsupported (sizes in USD) |
+| `op` / `success` replies | 미지원 |
+| 인버스 호가창과 청산 | 미지원 (수량이 USD 단위) |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+파서가 알지만 대응하는 Canonical 레코드가 없는 행은 `read --summary`에서 `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계됩니다.
 
-## Collection and envelope
+## 수집 파일과 봉투(envelope)
 
-- File name: `bybit_deriv_20261216T230000Z_raw_run-1-1.jsonl.zst` (see [Collector spec](../guide/collector-spec.md)).
-- `{"topic","type","ts","data"}`. The collector envelope field `c` names the category of the row (`spot`, `linear`, `inverse`); one file may hold all three. Without it the file name gives the market.
-- Linear tickers send a snapshot and then deltas of changed fields: the reader keeps the merged state per symbol, so reading must start at the snapshot of the connection.
+- 파일 이름: `bybit_deriv_20261216T230000Z_raw_run-1-1.jsonl.zst` ([수집기 규격](../guide/collector-spec.md) 참고).
+- `{"topic","type","ts","data"}`. 수집기 봉투의 `c` 필드가 행의 카테고리(`spot`, `linear`, `inverse`)를 알려 주므로 한 파일에 세 가지가 섞여도 됩니다. `c`가 없으면 파일 이름으로 시장을 정합니다.
+- 선형 티커는 스냅샷 뒤에 바뀐 필드만 델타로 보냅니다. 리더가 심볼별로 합친 상태를 유지하므로, 읽기는 그 연결의 스냅샷부터 시작해야 합니다.
 
-## Field mapping
+## 필드 매핑
 
 **trade**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `p` / `v` | price / base_qty (inverse: `v` is quote_qty and raw_contracts) |
+| `p` / `v` | price / base_qty (인버스: `v`는 quote_qty와 raw_contracts) |
 | `S` | side |
 | `i` / `T` | trade_id / event_ts_us |
 
 **orderbook**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `b` / `a` | levels |
+| `b` / `a` | 호가 레벨 |
 | `u` | seq_start / seq_end |
 | `cts`, else `ts` | event_ts_us |
 
 **ticker**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `lastPrice`, `bid1Price` `bid1Size`, `ask1Price` `ask1Size` | last, bid, ask |
-| `prevPrice24h` / `highPrice24h` / `lowPrice24h` | 24h fields |
-| `volume24h` / `turnover24h` | vol_24h_base / turnover_24h_quote (inverse: swapped) |
+| `lastPrice`, `bid1Price` `bid1Size`, `ask1Price` `ask1Size` | 최종가, 매수 호가, 매도 호가 |
+| `prevPrice24h` / `highPrice24h` / `lowPrice24h` | 24시간 필드 |
+| `volume24h` / `turnover24h` | vol_24h_base / turnover_24h_quote (인버스는 서로 바뀜) |
 
 **derivative**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `markPrice` / `indexPrice` / `fundingRate` | mark_px / index_px / funding_rate |
 | `nextFundingTime` / `fundingIntervalHour` | next_funding_ts_us / funding_interval_sec |
-| `openInterest` / `openInterestValue` | open_interest_base / _quote (inverse: swapped) |
+| `openInterest` / `openInterestValue` | open_interest_base / _quote (인버스는 서로 바뀜) |
 | `allLiquidation` `S`, `p`, `v` | liq_side, liq_px, liq_base_qty |
 
 **candle**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `start` / OHLC / `volume` / `turnover` / `confirm` | open_ts_us / OHLC / vol_base / turnover_quote / is_closed |
 
-## Known limits
+## 알려진 한계
 
-- Inverse contracts count in USD; inverse books give no record.
-- Monthly klines have no fixed interval: `interval_sec` null.
-- Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+- 인버스 계약은 USD 단위로 세므로, 인버스 호가창은 레코드를 만들지 않습니다.
+- 월봉은 간격이 고정되지 않아 `interval_sec`가 null입니다.
+- 데이터로 확정할 수 없는 필드는 추측하지 않고 `null`로 둡니다. [Canonical 스키마](../spec/canonical.md) 참고.
 
-## Examples
+## 예제
 
 ```sh
 wsvault pack bybit_deriv_20261216T230000Z_raw_run-1-1.jsonl.zst -o bybit.wsvault

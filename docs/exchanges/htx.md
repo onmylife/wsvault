@@ -1,32 +1,32 @@
 # HTX
 
-Exchange name in archives and options: `htx` · Markets: spot, USDT linear swaps
+아카이브와 옵션에서 쓰는 거래소 이름: `htx` · 시장: 현물, USDT 선형 스왑
 
-## Support matrix
+## 지원 범위
 
-| Channel | Canonical record |
+| 채널 | Canonical 레코드 |
 |---|---|
 | `market.*.trade.detail` | trade |
 | `market.*.bbo` | bbo |
-| `market.*.depth.*`, `market.*.mbp.refresh.N` | orderbook (snapshot) |
+| `market.*.depth.*`, `market.*.mbp.refresh.N` | orderbook (스냅샷) |
 | `market.*.ticker` (spot), `market.*.detail` | ticker |
 | `market.*.kline.*` | candle |
-| `market.*.mark_price.*`, `market.*.index.*` | derivative (the close is the current value) |
+| `market.*.mark_price.*`, `market.*.index.*` | derivative (종가가 현재 값) |
 | notify `funding_rate`, `liquidation_orders` | derivative |
-| `ping`, `subbed`, `op` replies | unsupported |
+| `ping`, `subbed`, `op` replies | 미지원 |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+파서가 알지만 대응하는 Canonical 레코드가 없는 행은 `read --summary`에서 `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계됩니다.
 
-## Collection and envelope
+## 수집 파일과 봉투(envelope)
 
-- File name: `htx_perp_20261216T140000Z_raw_run-1-1.jsonl.zst` (see [Collector spec](../guide/collector-spec.md)).
-- The collector stores the gunzipped JSON. `{"ch","ts","tick"}`; swap notifications `{"op":"notify","topic","data"}`. A symbol with a hyphen (`BTC-USDT`) is a swap.
+- 파일 이름: `htx_perp_20261216T140000Z_raw_run-1-1.jsonl.zst` ([수집기 규격](../guide/collector-spec.md) 참고).
+- 수집기는 gzip을 푼 JSON을 저장합니다. 형태는 `{"ch","ts","tick"}`, 스왑 알림은 `{"op":"notify","topic","data"}`입니다. 하이픈이 있는 심볼(`BTC-USDT`)은 스왑입니다.
 
-## Field mapping
+## 필드 매핑
 
 **trade**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | spot `amount` / `tradeId` | base_qty / trade_id |
 | swap `quantity` / `amount` / `id` | base_qty / raw_contracts / trade_id |
@@ -34,30 +34,30 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 
 **ticker**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `lastPrice` or `close`, `bid`, `ask`, `open`, `high`, `low` | ticker fields |
+| `lastPrice` 또는 `close`, `bid`, `ask`, `open`, `high`, `low` | ticker 필드 |
 | `amount` / `vol` (swap: `trade_turnover`) | vol_24h_base / turnover_24h_quote |
 
 **derivative**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `funding_rate` / `estimated_rate` / `settlement_time` | funding_rate / next_funding_rate / next_funding_ts_us |
-| `direction`, `price`, `amount` | liq_side (sell closes a long), liq_px, liq_base_qty |
+| `direction`, `price`, `amount` | liq_side (sell은 롱 청산), liq_px, liq_base_qty |
 
 **candle**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `id` / OHLC / `amount` / `vol` / `count` | open_ts_us / OHLC / vol_base / turnover_quote / trade_count |
 
-## Known limits
+## 알려진 한계
 
-- Contract sizes used: `BTC-USDT` 0.001, `ETH-USDT` 0.01; other swaps give no record on channels that need the size.
-- Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+- 사용하는 계약 크기: `BTC-USDT` 0.001, `ETH-USDT` 0.01. 그 밖의 스왑은 계약 크기가 필요한 채널에서 레코드를 만들지 않습니다.
+- 데이터로 확정할 수 없는 필드는 추측하지 않고 `null`로 둡니다. [Canonical 스키마](../spec/canonical.md) 참고.
 
-## Examples
+## 예제
 
 ```sh
 wsvault pack htx_perp_20261216T140000Z_raw_run-1-1.jsonl.zst -o htx.wsvault

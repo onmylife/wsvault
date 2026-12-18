@@ -1,38 +1,38 @@
 # Coinone
 
-Exchange name in archives and options: `coinone` · Markets: spot (KRW)
+아카이브와 옵션에서 쓰는 거래소 이름: `coinone` · 시장: 현물 (KRW)
 
-## Support matrix
+## 지원 범위
 
-| Channel | Canonical record |
+| 채널 | Canonical 레코드 |
 |---|---|
 | `TRADE` | trade |
 | `TICKER` | ticker |
-| `ORDERBOOK` | orderbook (snapshot) |
-| collector best-quote rows | bbo |
-| subscription replies, pongs | unsupported |
+| `ORDERBOOK` | orderbook (스냅샷) |
+| 수집기 최우선 호가 행 | bbo |
+| subscription replies, pongs | 미지원 |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+파서가 알지만 대응하는 Canonical 레코드가 없는 행은 `read --summary`에서 `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계됩니다.
 
-## Collection and envelope
+## 수집 파일과 봉투(envelope)
 
-- File name: `coinone_spot_20261217T050000Z_trade_run-1-1.jsonl.zst` (see [Collector spec](../guide/collector-spec.md)).
-- Payload `{"channel":..,"data":{..}}` in the collector envelope; the symbol is `target_currency`-`quote_currency`.
+- 파일 이름: `coinone_spot_20261217T050000Z_trade_run-1-1.jsonl.zst` ([수집기 규격](../guide/collector-spec.md) 참고).
+- 수집기 봉투 안의 페이로드 `{"channel":..,"data":{..}}`. 심볼은 `target_currency`-`quote_currency`입니다.
 
-## Field mapping
+## 필드 매핑
 
 **trade**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `price` / `qty` | price / base_qty |
-| `is_seller_maker` | side 1 when true, -1 when false |
+| `is_seller_maker` | true면 side 1, false면 -1 |
 | `id` | trade_id |
 | `timestamp` | event_ts_us |
 
 **ticker**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `last` / `first` / `high` / `low` | last_px / open_24h / high_24h / low_24h |
 | `bid_best_price` `_qty`, `ask_best_price` `_qty` | bid / ask |
@@ -40,18 +40,18 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 
 **orderbook**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `bids[]` / `asks[]` `price`, `qty` | levels |
+| `bids[]` / `asks[]` `price`, `qty` | 호가 레벨 |
 | `id` | seq_start / seq_end |
 
-## Known limits
+## 알려진 한계
 
-- The collector's best-quote rows carry the target currency only (`BTC`): the quote is taken as KRW.
-- Order books carry no sequence numbers beyond the message `id`.
-- Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+- 수집기의 최우선 호가 행에는 대상 통화(`BTC`)만 있어 기준 통화는 KRW로 봅니다.
+- 호가창에는 메시지 `id` 외에 시퀀스 번호가 없습니다.
+- 데이터로 확정할 수 없는 필드는 추측하지 않고 `null`로 둡니다. [Canonical 스키마](../spec/canonical.md) 참고.
 
-## Examples
+## 예제
 
 ```sh
 wsvault pack coinone_spot_20261217T050000Z_trade_run-1-1.jsonl.zst -o coinone.wsvault

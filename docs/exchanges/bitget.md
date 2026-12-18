@@ -1,68 +1,68 @@
 # Bitget
 
-Exchange name in archives and options: `bitget` · Markets: spot, USDT-M perp
+아카이브와 옵션에서 쓰는 거래소 이름: `bitget` · 시장: 현물, USDT-M 무기한
 
-## Support matrix
+## 지원 범위
 
-| Channel | Canonical record |
+| 채널 | Canonical 레코드 |
 |---|---|
 | `trade` | trade |
 | `books1` | bbo |
-| `books5`, `books15` | orderbook (snapshot) |
-| `books` | orderbook (snapshot / update) |
-| `ticker` | ticker (+ derivative and open interest on perps) |
+| `books5`, `books15` | orderbook (스냅샷) |
+| `books` | orderbook (스냅샷 / 업데이트) |
+| `ticker` | ticker (무기한은 derivative와 미결제약정 추가) |
 | `candle*` | candle |
-| subscription replies, `pong` | unsupported |
+| subscription replies, `pong` | 미지원 |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+파서가 알지만 대응하는 Canonical 레코드가 없는 행은 `read --summary`에서 `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계됩니다.
 
-## Collection and envelope
+## 수집 파일과 봉투(envelope)
 
-- File name: `bitget_perp_20261216T140000Z_raw_run-1-1.jsonl.zst` (see [Collector spec](../guide/collector-spec.md)).
-- `{"action","arg":{"instType","channel","instId"},"data":[..],"ts"}`; `instType` `SPOT` is spot, anything else perp.
+- 파일 이름: `bitget_perp_20261216T140000Z_raw_run-1-1.jsonl.zst` ([수집기 규격](../guide/collector-spec.md) 참고).
+- `{"action","arg":{"instType","channel","instId"},"data":[..],"ts"}`. `instType`이 `SPOT`이면 현물, 그 외는 무기한입니다.
 
-## Field mapping
+## 필드 매핑
 
 **trade**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `price` / `size` / `side` / `tradeId` / `ts` | price / base_qty / side / trade_id / event_ts_us |
 
 **orderbook**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `bids` / `asks` | levels |
+| `bids` / `asks` | 호가 레벨 |
 | `seq` / `pseq` | seq_start, seq_end / seq_prev |
-| `checksum` (`books` only) | checksum |
+| `checksum` (`books`만) | checksum |
 
 **ticker**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `lastPr`, `bidPr` `bidSz`, `askPr` `askSz`, `open24h`, `high24h`, `low24h` | ticker fields |
+| `lastPr`, `bidPr` `bidSz`, `askPr` `askSz`, `open24h`, `high24h`, `low24h` | ticker 필드 |
 | `baseVolume` / `quoteVolume` | vol_24h_base / turnover_24h_quote |
 
 **derivative**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `markPrice` / `indexPrice` / `fundingRate` / `nextFundingTime` | mark_funding fields |
+| `markPrice` / `indexPrice` / `fundingRate` / `nextFundingTime` | mark_funding 필드 |
 | `holdingAmount` | open_interest_base |
 
 **candle**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `[ts, o, h, l, c, baseVol, quoteVol]` | open_ts_us, OHLC, vol_base, turnover_quote |
 
-## Known limits
+## 알려진 한계
 
-- Coin-margined (`BTCUSD`) contracts are not covered.
-- Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+- 코인 마진(`BTCUSD`) 계약은 지원하지 않습니다.
+- 데이터로 확정할 수 없는 필드는 추측하지 않고 `null`로 둡니다. [Canonical 스키마](../spec/canonical.md) 참고.
 
-## Examples
+## 예제
 
 ```sh
 wsvault pack bitget_perp_20261216T140000Z_raw_run-1-1.jsonl.zst -o bitget.wsvault

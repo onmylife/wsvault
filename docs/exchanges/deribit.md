@@ -1,66 +1,66 @@
 # Deribit
 
-Exchange name in archives and options: `deribit` · Markets: perps: inverse (`BTC-PERPETUAL`, USD) and linear (`BTC_USDC-PERPETUAL`)
+아카이브와 옵션에서 쓰는 거래소 이름: `deribit` · 시장: 무기한: 인버스(`BTC-PERPETUAL`, USD)와 선형(`BTC_USDC-PERPETUAL`)
 
-## Support matrix
+## 지원 범위
 
-| Channel | Canonical record |
+| 채널 | Canonical 레코드 |
 |---|---|
 | `trades.INST.*` | trade |
 | `quote.INST` | bbo |
 | `book.INST.*` (linear) | orderbook |
-| `ticker.INST.*` | ticker + derivative + open interest |
+| `ticker.INST.*` | ticker + derivative + 미결제약정 |
 | `chart.trades.INST.N` | candle |
 | `deribit_price_index.*` | derivative (index) |
-| `book` of inverse perps | unsupported (sizes in USD) |
-| `deribit_volatility_index`, option channels (`trades.option.*`) | unsupported |
-| JSON-RPC replies | unsupported |
+| 인버스 무기한의 `book` | 미지원 (수량이 USD 단위) |
+| `deribit_volatility_index`, option channels (`trades.option.*`) | 미지원 |
+| JSON-RPC replies | 미지원 |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+파서가 알지만 대응하는 Canonical 레코드가 없는 행은 `read --summary`에서 `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계됩니다.
 
-## Collection and envelope
+## 수집 파일과 봉투(envelope)
 
-- File name: `deribit_deriv_20261216T140000Z_raw_run-1-1.jsonl.zst` (see [Collector spec](../guide/collector-spec.md)).
+- 파일 이름: `deribit_deriv_20261216T140000Z_raw_run-1-1.jsonl.zst` ([수집기 규격](../guide/collector-spec.md) 참고).
 - `{"method":"subscription","params":{"channel","data"}}`.
 
-## Field mapping
+## 필드 매핑
 
 **trade**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `amount` (inverse) | quote_qty; `contracts` → raw_contracts |
 | `amount` (linear) | base_qty |
 | `direction` / `trade_id` / `timestamp` | side / trade_id / event_ts_us |
-| `liquidation` present | is_liquidation true |
+| `liquidation` 있음 | is_liquidation true |
 
 **ticker**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
-| `last_price`, `best_bid_price`, `best_ask_price` (amounts on linear only) | ticker fields |
-| `stats.high` / `low` / `volume` / `volume_usd` | 24h fields |
+| `last_price`, `best_bid_price`, `best_ask_price` (수량은 선형만) | ticker 필드 |
+| `stats.high` / `low` / `volume` / `volume_usd` | 24시간 필드 |
 
 **derivative**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `mark_price` / `index_price` / `funding_8h` | mark_px / index_px / funding_rate (interval 28,800 s) |
 | `open_interest` | open_interest_quote (inverse) / open_interest_base (linear) |
 
 **candle**
 
-| Exchange field | Canonical field |
+| 거래소 필드 | Canonical 필드 |
 |---|---|
 | `tick` / OHLC / `volume` / `cost` | open_ts_us / OHLC / vol_base / turnover_quote |
 
-## Known limits
+## 알려진 한계
 
-- Options are not covered.
-- Inverse best quotes have no base quantity: `bid_qty` / `ask_qty` are null.
-- Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+- 옵션은 지원하지 않습니다.
+- 인버스 최우선 호가에는 기준 수량이 없어 `bid_qty` / `ask_qty`가 null입니다.
+- 데이터로 확정할 수 없는 필드는 추측하지 않고 `null`로 둡니다. [Canonical 스키마](../spec/canonical.md) 참고.
 
-## Examples
+## 예제
 
 ```sh
 wsvault pack deribit_deriv_20261216T140000Z_raw_run-1-1.jsonl.zst -o deribit.wsvault

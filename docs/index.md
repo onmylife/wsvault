@@ -1,41 +1,41 @@
 # WSVault
 
-**Lossless archives of WebSocket market data (JSONL), with a catalog you can scan without decoding.**
+**WebSocket 시세 데이터(JSONL)를 무손실로 보관하는 아카이브. 디코딩 없이 훑어볼 수 있는 카탈로그가 들어 있습니다.**
 
-A market-data collector writes one JSON row per WebSocket message, with its receive time, into
-hourly files. WSVault keeps those files for years at a few percent of their size and gives them
-back byte for byte:
+시세 수집기는 WebSocket 메시지 하나당 JSON 한 행을 수신 시각과 함께 시간 단위 파일에 씁니다.
+WSVault는 이 파일들을 원래 크기의 몇 퍼센트로 줄여 몇 년이고 보관하고, 필요할 때 바이트 하나
+다르지 않게 되돌려 줍니다.
 
-- **`pack`** turns files into `.wsvault` archives: column blocks per exchange and stream, about
-  1–5% of the JSONL at the default level for busy streams (see the table below).
-- **`unpack`** restores the original bytes. Every block, member and file is checked by SHA-256.
-- **`read`** streams [Canonical Schema](spec/canonical.md) records — trades, best quotes,
-  tickers, order books, derivatives and candles — for [24 exchanges](exchanges/index.md), with
-  the exchange's own decimal digits.
-- **`inspect`** tells what a folder of archives holds (exchanges, symbols, record kinds, time
-  range, minute coverage) from the last few kilobytes of each file.
+- **`pack`**: 파일을 `.wsvault` 아카이브로 만듭니다. 거래소·스트림별 컬럼 블록으로 저장하며,
+  거래가 많은 스트림은 기본 레벨에서 JSONL의 약 1–5%가 됩니다(아래 표 참고).
+- **`unpack`**: 원본 바이트를 복원합니다. 블록·멤버·파일마다 SHA-256으로 확인합니다.
+- **`read`**: [24개 거래소](exchanges/index.md)의 데이터를 [Canonical 스키마](spec/canonical.md)
+  레코드(체결, 최우선 호가, 티커, 호가창, 파생상품, 캔들)로 내보냅니다. 소수 자릿수는 거래소가
+  보낸 그대로입니다.
+- **`inspect`**: 아카이브 폴더에 무엇이 들어 있는지(거래소, 심볼, 레코드 종류, 시간 범위, 분 단위
+  커버리지) 각 파일 끝의 몇 KB만 읽고 알려 줍니다.
 
-## Lossless by construction
+## 설계부터 무손실
 
-An archive keeps key order, number spelling and whitespace. Nothing goes through floating point.
-SHA-256 is checked per block, per member and per file, and the catalog is tied to its footer by a
-digest. A pure-Rust WASI restorer, built separately from the CLI, restores the same bytes, so an
-archive can be checked by an independent implementation.
+아카이브는 키 순서, 숫자 표기, 공백까지 그대로 보존합니다. 부동소수점을 거치는 값은 없습니다.
+SHA-256은 블록, 멤버, 파일 단위로 확인하고, 카탈로그는 다이제스트로 푸터에 묶여 있습니다.
+CLI와 별도로 빌드한 순수 Rust WASI 복원기가 같은 바이트를 복원하므로, 독립된 구현으로
+아카이브를 검증할 수 있습니다.
 
-## How small
+## 얼마나 작아지나
 
-| Stream (one hour, 2026-12) | JSONL | Level 3 (collector) | Level 4 (default) | Level 5 |
+| 스트림 (1시간, 2026-12) | JSONL | 레벨 3 (수집기) | 레벨 4 (기본) | 레벨 5 |
 |---|---|---|---|---|
-| Upbit best quotes | 235.9 MB | 12.18 MB (5.2%) | 10.76 MB (4.6%) | 10.63 MB (4.5%) |
-| Bithumb order book | 233.1 MB | 3.33 MB (1.4%) | 2.80 MB (1.2%) | 2.74 MB (1.2%) |
-| MEXC trades | 162.9 MB | 6.52 MB (4.0%) | 4.71 MB (2.9%) | 4.66 MB (2.9%) |
-| OKX mixed derivatives | 59.8 MB | 5.16 MB (8.6%) | 2.84 MB (4.7%) | 2.84 MB (4.7%) |
-| Binance tickers | 4.4 MB | 0.71 MB (16.1%) | 0.45 MB (10.2%) | 0.45 MB (10.2%) |
+| 업비트 최우선 호가 | 235.9 MB | 12.18 MB (5.2%) | 10.76 MB (4.6%) | 10.63 MB (4.5%) |
+| 빗썸 호가창 | 233.1 MB | 3.33 MB (1.4%) | 2.80 MB (1.2%) | 2.74 MB (1.2%) |
+| MEXC 체결 | 162.9 MB | 6.52 MB (4.0%) | 4.71 MB (2.9%) | 4.66 MB (2.9%) |
+| OKX 파생상품 혼합 | 59.8 MB | 5.16 MB (8.6%) | 2.84 MB (4.7%) | 2.84 MB (4.7%) |
+| 바이낸스 티커 | 4.4 MB | 0.71 MB (16.1%) | 0.45 MB (10.2%) | 0.45 MB (10.2%) |
 
-More in [Benchmarks](reference/benchmarks.md).
+자세한 수치는 [벤치마크](reference/benchmarks.md)에 있습니다.
 
-## Where to start
+## 어디서 시작할까
 
-- [Install](getting-started/install.md) the CLI, the Python or Node.js package, or the WASI restorer.
-- [Quick start](getting-started/quickstart.md): pack at the edge, re-pack for storage, read.
-- [Collector spec](guide/collector-spec.md): file names and row envelope a collector should write.
+- [설치](getting-started/install.md): CLI, Python·Node.js 패키지, WASI 복원기.
+- [빠른 시작](getting-started/quickstart.md): 수집기에서 압축하고, 보관용으로 다시 압축하고, 읽기.
+- [수집기 규격](guide/collector-spec.md): 수집기가 써야 할 파일 이름과 행 봉투.
