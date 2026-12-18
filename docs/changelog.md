@@ -13,6 +13,11 @@
   `--copy`와 `--replace`는 대신 검증된 사본을 씁니다.
 - `pack DIR -o OUT --group-by day|month|year [--max-bundle-size 2G]`: 거래소·시장·스트림·기간마다 번들 하나,
   이름과 SHA-256으로 중복 제거.
+- **원천 증명:** 멤버마다 자기를 만든 입력 파일(`source_name`, 같은 읽기에서 계산한 파일 자체 바이트의
+  `source_sha256`·`source_size`)과 그 앞의 파일들(`source_chain`)을 기록하며, 새 입력 없이 다시 쓸 때는
+  그대로 둡니다. `pack`은 입력 멤버마다 영수증을 `entries`로 보고합니다(출처, 실제 파트까지의 `bundle_path`,
+  `member_name`, `orig_sha256`, `status`). `inspect --members`가 이 키를 보여 주고 `--json`에서는
+  `member_list`로 보여 줍니다. [원천 증명과 영수증](guide/merging-and-migration.md#source-provenance) 참고.
 - **카탈로그:** 모든 아카이브의 블록과 푸터 사이에 내용 요약(심볼, 레코드 종류, 종류별 행 수, 시각 범위, 분 단위
   커버리지)이 들어갑니다. `inspect DIR`은 파일 끝만 병렬로 읽으며 필터와 선택적 캐시를 지원합니다.
 - `unpack --member / --from / --to`는 번들의 일부만 해당 블록만 디코딩해 복원합니다.

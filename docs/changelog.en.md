@@ -15,6 +15,13 @@ older are read as before, and 0.5.1 reads 0.6.0 archives.
   run cut short; `--copy` and `--replace` write a verified copy instead.
 - `pack DIR -o OUT --group-by day|month|year [--max-bundle-size 2G]`: one bundle per exchange,
   market, stream and period, deduplicated by name and SHA-256.
+- **Source provenance:** each member records the input file it was packed from
+  (`source_name`, `source_sha256` and `source_size` of the file's own bytes, hashed in the same
+  read) and the files before it (`source_chain`), kept when an archive is rewritten without a new
+  input. `pack` reports one receipt per input member in `entries` (source, `bundle_path` with the
+  exact part, `member_name`, `orig_sha256`, `status`); `inspect --members` shows the keys, with
+  `--json` as `member_list`. See [source provenance and
+  receipts](guide/merging-and-migration.md#source-provenance).
 - **Catalog:** every archive carries a summary of what it holds (symbols, record kinds, rows per
   kind, time ranges, minute coverage) between its blocks and its footer. `inspect DIR` reads only
   file ends, in parallel, with filters and an optional cache.

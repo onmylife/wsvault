@@ -45,11 +45,11 @@ newline included), as `wsvault read --raw`. Blocks that cannot match are skipped
 
 | Function | CLI | Returns |
 |---|---|---|
-| `pack(inputs, dest=None, *, level=None, append=False, copy=False, replace=False, in_place=False, fast=False, group_by=None, max_bundle_size=None, threads=1, catalog=None, canonical=False, exchange=None, market=None, stream=None, meta=None, adapter=None, codec=None, block_mib=None)` | `pack` | report `dict` |
+| `pack(inputs, dest=None, *, level=None, append=False, copy=False, replace=False, in_place=False, fast=False, group_by=None, max_bundle_size=None, threads=1, catalog=None, canonical=False, exchange=None, market=None, stream=None, meta=None, adapter=None, codec=None, block_mib=None)` | `pack` | report `dict` (`entries`: a list of `PackEntry`) |
 | `unpack(archive, dest=None, *, members=None, start=None, end=None, threads=1)` | `unpack` | report `dict` |
 | `verify(source, *, threads=1)` | `verify` | report `dict` (`ok`) |
-| `inspect(source, *, members=False)` | `inspect FILE` | `dict` with `catalog` |
-| `scan(paths, *, exchange=None, market=None, stream=None, symbols=None, types=None, start=None, end=None, cache=None, threads=None)` | `inspect --json` | `dict` with `groups` and `files` |
+| `inspect(source, *, members=False)` | `inspect FILE` | `dict` with `catalog` (`members`: a list of `CatalogMember`) |
+| `scan(paths, *, exchange=None, market=None, stream=None, symbols=None, types=None, start=None, end=None, cache=None, threads=None, members=False)` | `inspect --json` | `dict` with `groups` and `files` (`members=True`: `member_list` per file) |
 | `explain(source, *, deep=False)` | `explain` | `dict` |
 
 `meta` is a `dict` of further labels (`{"host": "edge1"}`); `group_by` is `"day"`, `"month"` or
@@ -61,6 +61,9 @@ wsvault.pack("incoming", "archive", group_by="day", append=True)
 info = wsvault.inspect("archive/upbit_spot_20261217_trade.wsvault", members=True)
 hits = wsvault.scan("archive", symbols="BTC-KRW", types="trade", start="2026-12-17")
 wsvault.unpack("archive/upbit_spot_20261217_trade.wsvault", "out", members="T05")
+receipt = wsvault.pack("incoming", "archive", group_by="month", append=True)
+for e in receipt["entries"]:   # PackEntry: source_path, source_sha256, bundle_path, member_name, status ...
+    print(e["source_path"], e["source_sha256"], e["bundle_path"], e["status"])
 assert wsvault.verify("archive/upbit_spot_20261217_trade.wsvault")["ok"]
 ```
 

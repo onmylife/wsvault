@@ -47,6 +47,57 @@ wsvault pack archive/ -o yearly/ --group-by year --append -l 5
   같은 명령을 다시 실행하면 됩니다.
 - 입력은 JSONL, zstd JSONL, 아카이브(번들 포함) 모두 됩니다. 출력은 멤버 이름순으로 정렬됩니다.
 
+## 원천 증명과 영수증 {#source-provenance}
+
+`pack`은 입력 파일을 읽는 그 한 번의 읽기 안에서 **파일 자체 바이트**(압축을 풀기 전)의 SHA-256과 크기를
+계산해, 그 파일에서 나온 멤버마다 목차에 남깁니다. 압축을 풀어 복원되는 행의 해시(`sha256`, `verify`가
+확인하는 값)와는 별개입니다.
+
+| 멤버 키 | 뜻 |
+|---|---|
+| `source_name` | 입력 파일 이름(폴더 경로 제외) |
+| `source_sha256`, `source_size` | 입력 파일 자체 바이트의 SHA-256과 크기 |
+| `source_chain` | 그 입력보다 앞선 파일들, 오래된 것부터: `[{name, sha256, size}]` |
+
+- **다시 압축할 때 이력이 이어집니다.** 아카이브를 다시 `pack`하면(레벨 올리기, 월간 번들로 합치기) 그
+  아카이브 파일이 새 `source_*`가 되고, 거기 기록돼 있던 source는 `source_chain` 끝에 붙습니다.
+  `.jsonl.zst` → L3 `.wsvault` → 월간 L4 번들이면 L4 멤버의 `source_*`는 L3 파일,
+  `source_chain[0]`은 처음의 `.jsonl.zst`입니다.
+- **새 입력 없이 다시 쓰면 그대로입니다.** `--append`의 기존 멤버(제자리든 `--copy`든), 레벨 없이 아카이브
+  하나를 다시 쓰는 라벨 변경, `--fast`(레인만 다시 코딩)는 기록된 값을 바꾸지 않습니다. `--replace`로 바뀐
+  멤버는 새 입력의 값을 받습니다.
+- 이 키가 없는 아카이브(이전 0.6.0 빌드로 쓴 것)도 그대로 읽힙니다. 키가 없으면 출처가 기록되지 않은
+  것입니다. 0.5.1과 WASI 복원기는 목차를 읽지 않으므로 영향이 없습니다.
+- WSA1·WSA2 입력은 예전 형식 리더가 파일을 직접 열기 때문에 해시를 위해 한 번 더 읽습니다.
+
+`pack`의 JSON 보고서에는 입력 멤버마다 영수증이 `entries`로 들어갑니다(`pack`은 늘 JSON을 출력하며,
+`--json`은 받아 두기만 합니다). 단일 파일, 여러 입력, 폴더, `--append`, `--group-by`(파트 분할 포함) 모두
+같습니다. 라벨 변경과 `--fast`는 입력을 새로 읽지 않으므로 `entries`가 없습니다.
+
+| 키 | 뜻 |
+|---|---|
+| `source_path` | 주어진 입력 파일 경로 |
+| `source_sha256`, `source_size`, `source_chain` | 위와 같음 |
+| `bundle_path` | 멤버가 들어 있는 아카이브. 분할되면 실제 파트 파일(`..._part02.wsvault`) |
+| `member_name` | 아카이브 안의 멤버 이름 |
+| `orig_sha256`, `orig_size` | 멤버 행(`unpack`이 복원하는 바이트)의 SHA-256과 크기 |
+| `status` | `added`, `skipped`(같은 행이 이미 있음), `replaced` |
+
+원본을 지우기 전 확인 예(별도 저널 없이):
+
+```sh
+wsvault pack incoming/ -o archive/ --group-by month --append --json > receipt.json
+```
+
+`entries`의 각 항목에서 ① `source_sha256`·`source_size`가 지우려는 파일과 같고, ② `bundle_path`의
+`inspect --members` 목록에 `member_name`이 같은 `sha256`(= `orig_sha256`)과 `source_sha256`으로 있으며,
+③ `wsvault verify bundle_path`가 `ok`이면, 그 파일의 내용(행)은 아카이브에서 그대로 복원됩니다. 다만
+복원되는 것은 행(`orig_sha256`)이지 압축 파일 자체의 바이트가 아닙니다. `source_sha256`은 어느 파일을
+읽었는지를 증명할 뿐, 그 압축 파일을 바이트 그대로 다시 만들 수 있다는 뜻은 아닙니다.
+
+`inspect FILE --members`는 멤버별 값을 보여 주고, `inspect 폴더 --json --members`는 아카이브마다
+`member_list`로 보여 줍니다.
+
 ## 예전 아카이브
 
 모든 명령이 WSA1, WSA2, WSA3, WSA4 아카이브를 읽습니다. 0.6.0 이전에 쓴 아카이브에는 카탈로그가

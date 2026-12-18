@@ -106,6 +106,9 @@ Options:
       --block-mib <BLOCK_MIB>
           Expert: block size in MiB instead of the stream's default
 
+      --json
+          The report is JSON either way (with `entries`: one receipt per input member); the flag is accepted for scripts that ask for it
+
   -h, --help
           Print help (see a summary with '-h')
 ```
@@ -187,7 +190,7 @@ Arguments:
 
 Options:
       --json                 The scan as JSON (groups and every file's entry), also for one file. Without it one file gives its full detail (JSON) and folders a table
-      --members              One archive: also list its members (from the catalog)
+      --members              Also list members from the catalog (name, hashes, rows, source provenance): one archive in its detail, with --json every archive's as `member_list`
       --exchange <EXCHANGE>  
       --market <MARKET>      
       --stream <STREAM>      

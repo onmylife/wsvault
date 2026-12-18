@@ -52,7 +52,7 @@ for await (const rec of w.read('archive/', { types: 'trade', symbols: 'BTC-KRW',
 | `unpack(archive, dest?, { members, from, to, threads })` | `unpack` |
 | `verify(source)` | `verify` |
 | `inspect(source, { members })` | `inspect FILE` |
-| `scan(paths, { exchange, market, stream, symbols, types, from, to, cache, threads })` | `inspect --json` |
+| `scan(paths, { exchange, market, stream, symbols, types, from, to, cache, threads, members })` | `inspect --json` |
 | `explain(source, { deep })` | `explain` |
 
 모두 CLI의 JSON 보고서를 담은 promise를 돌려줍니다.
@@ -62,4 +62,11 @@ await w.pack('hour.jsonl.zst', null, { level: 3 });
 await w.pack('incoming', 'archive', { groupBy: 'day', append: true });
 const hits = await w.scan('archive', { symbols: 'BTC-KRW', types: 'trade', from: '2026-12-17' });
 await w.unpack('archive/upbit_spot_20261217_trade.wsvault', 'out', { members: 'T05' });
+const { entries = [] } = await w.pack('incoming', 'archive', { groupBy: 'month', append: true });
+for (const e of entries) console.log(e.source_path, e.source_sha256, e.bundle_path, e.status);
 ```
+
+`pack`의 보고서(`PackReport`)는 입력 멤버마다 영수증 `entries: PackEntry[]`(`source_path`, `source_sha256`,
+`source_size`, `source_chain`, `bundle_path`, `member_name`, `orig_sha256`, `orig_size`, `status`)를 담고,
+`inspect(…, { members: true })`의 `members`는 `CatalogMember[]`(원천 증명 키 포함), `scan(…, { members: true })`는
+파일마다 `member_list`를 줍니다. [원천 증명과 영수증](../guide/merging-and-migration.md#source-provenance) 참고.

@@ -50,6 +50,60 @@ wsvault pack archive/ -o yearly/ --group-by year --append -l 5
 - Inputs may be JSONL, zstd JSONL or archives, including bundles. Outputs are sorted by member
   name.
 
+## Source provenance and receipts {#source-provenance}
+
+While `pack` reads an input file, in that same single read, it computes the SHA-256 and size of the
+**file's own bytes** (before decompression) and records them for every member that came from it.
+This is separate from the hash of the restored rows (`sha256`, which `verify` checks).
+
+| Member key | Meaning |
+|---|---|
+| `source_name` | the input file's name (no folders) |
+| `source_sha256`, `source_size` | SHA-256 and size of the input file's own bytes |
+| `source_chain` | the files before that input, oldest first: `[{name, sha256, size}]` |
+
+- **Packing again carries the history.** When an archive is packed again (a higher level, merged
+  into a monthly bundle), that archive file becomes the new `source_*` and the source recorded in
+  it moves to the end of `source_chain`. For `.jsonl.zst` → L3 `.wsvault` → monthly L4 bundle,
+  an L4 member's `source_*` is the L3 file and `source_chain[0]` the first `.jsonl.zst`.
+- **Rewriting without a new input keeps it.** The archive's own members in `--append` (in
+  place or `--copy`), a relabel (one archive, no level) and `--fast` (lanes re-coded only) leave
+  what is recorded. A member replaced with `--replace` takes the new input's values.
+- Archives without these keys (written by earlier 0.6.0 builds) read as before; no keys means no
+  source was recorded. 0.5.1 and the WASI restorer do not read the catalog and are unaffected.
+- WSA1 / WSA2 inputs are read once more for the hash, since the reader of those formats opens
+  the file itself.
+
+The JSON report of `pack` holds one receipt per input member in `entries` (`pack` always prints
+JSON; `--json` is accepted). The same holds for one file, several inputs, folders, `--append`
+and `--group-by` (with part roll-over). A relabel and `--fast` read no new input and have no
+`entries`.
+
+| Key | Meaning |
+|---|---|
+| `source_path` | the input file as given |
+| `source_sha256`, `source_size`, `source_chain` | as above |
+| `bundle_path` | the archive holding the member; after a roll-over the exact part (`..._part02.wsvault`) |
+| `member_name` | the member's name in the archive |
+| `orig_sha256`, `orig_size` | SHA-256 and size of the member's rows (the bytes `unpack` restores) |
+| `status` | `added`, `skipped` (the same rows are there already), `replaced` |
+
+Checking before deleting the originals, without a separate journal:
+
+```sh
+wsvault pack incoming/ -o archive/ --group-by month --append --json > receipt.json
+```
+
+For each item of `entries`: (1) `source_sha256` and `source_size` equal the file to delete;
+(2) `inspect --members` of `bundle_path` lists `member_name` with the same `sha256`
+(= `orig_sha256`) and `source_sha256`; (3) `wsvault verify bundle_path` is `ok`. Then that file's
+content (its rows) restores from the archive exactly. What restores is the rows
+(`orig_sha256`), not the compressed file's bytes: `source_sha256` proves which file was read, not
+that the compressed file can be recreated byte for byte.
+
+`inspect FILE --members` shows the values per member; `inspect FOLDER --json --members` shows
+them per archive as `member_list`.
+
 ## Older archives
 
 Every command reads WSA1, WSA2, WSA3 and WSA4 archives. Archives written before 0.6.0 have no

@@ -125,6 +125,12 @@ trailer: u64 summary_len | u64 detail_len | u32 CRC32C(summary) | u32 CRC32C(det
   coverage, symbol ids, first block and block count; per block the exact symbol ids; and
   `stream_sha`, the SHA-256 state of the whole restored stream, so an append extends the file
   SHA-256 without reading old blocks.
+- **Source provenance (optional keys, per member):** `source_name` (no folders),
+  `source_sha256` and `source_size` (the input file's own bytes, before decompression), and
+  `source_chain` (the files before it, oldest first, `[{name, sha256, size}]`). Absent means not
+  recorded; readers take a missing key as `null`. `catalog_ver` is unchanged and earlier readers
+  ignore keys they do not know. How they are filled: [source provenance and
+  receipts](../guide/merging-and-migration.md#source-provenance).
 - **Coverage** is by receive time. With q01 and q99 the 1st and 99th percentile of the rows'
   receive times and `m = max(q99 − q01, 60 min)`, minutes in `[q01 − m, q99 + m]` (clamped to the
   median ± 31 days) are set; rows outside are only counted (`recv_outliers`), so one bad clock

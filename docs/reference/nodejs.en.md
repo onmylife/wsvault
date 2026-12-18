@@ -53,7 +53,7 @@ skip and decode counts.
 | `unpack(archive, dest?, { members, from, to, threads })` | `unpack` |
 | `verify(source)` | `verify` |
 | `inspect(source, { members })` | `inspect FILE` |
-| `scan(paths, { exchange, market, stream, symbols, types, from, to, cache, threads })` | `inspect --json` |
+| `scan(paths, { exchange, market, stream, symbols, types, from, to, cache, threads, members })` | `inspect --json` |
 | `explain(source, { deep })` | `explain` |
 
 Each returns a promise of the CLI's JSON report.
@@ -63,4 +63,12 @@ await w.pack('hour.jsonl.zst', null, { level: 3 });
 await w.pack('incoming', 'archive', { groupBy: 'day', append: true });
 const hits = await w.scan('archive', { symbols: 'BTC-KRW', types: 'trade', from: '2026-12-17' });
 await w.unpack('archive/upbit_spot_20261217_trade.wsvault', 'out', { members: 'T05' });
+const { entries = [] } = await w.pack('incoming', 'archive', { groupBy: 'month', append: true });
+for (const e of entries) console.log(e.source_path, e.source_sha256, e.bundle_path, e.status);
 ```
+
+The report of `pack` (`PackReport`) holds one receipt per input member, `entries: PackEntry[]`
+(`source_path`, `source_sha256`, `source_size`, `source_chain`, `bundle_path`, `member_name`,
+`orig_sha256`, `orig_size`, `status`); `members` of `inspect(…, { members: true })` is
+`CatalogMember[]` (with the provenance keys) and `scan(…, { members: true })` gives `member_list` per
+file. See [source provenance and receipts](../guide/merging-and-migration.md#source-provenance).
