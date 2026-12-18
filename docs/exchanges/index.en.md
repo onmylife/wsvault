@@ -6,6 +6,11 @@ JSON. **Normalized** exchanges also have a parser, so `read` gives
 kinds. **Archive-only** exchanges are packed and restored the same way; `read --raw` gives their
 rows and the catalog their rows, times and coverage (`parser_version: 0`).
 
+!!! note "Nothing is left out of an archive"
+    On every exchange page, "not normalized" means only that `read` makes no canonical record of
+    those rows. `pack` stores every original message 100% losslessly, and `unpack` and `read --raw`
+    restore it byte for byte.
+
 ## Normalized (24)
 
 T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ option trades only, as `option_trade`
@@ -57,8 +62,8 @@ records, and with `pack ARCHIVE -o NEW` (no `-l`) to refresh the catalog.
 ## Coverage notes
 
 - **Options:** Deribit option trades are [`option_trade`](../spec/canonical.md#option_trade)
-  records, never `trade`. Option tickers and books, and other exchanges' options, give no record.
-- **Inverse contracts** (sizes in USD) give trades with `quote_qty`; their order books give no
-  record. See [No-guess mapping](../spec/canonical.md#no-guess-mapping).
+  records, never `trade`. Option tickers and books, and other exchanges' options, are not normalized (raw rows kept losslessly).
+- **Inverse contracts** (sizes in USD) give trades with `quote_qty`; their order books are not
+  normalized (raw rows kept losslessly). See [No-guess mapping](../spec/canonical.md#no-guess-mapping).
 - Exchanges whose rows carry the market (OKX, Bybit, Bitget, Gate, KuCoin) can share one file
   across markets (`deriv` in the file name); each record has its own `market_type`.

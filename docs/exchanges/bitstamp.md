@@ -4,14 +4,20 @@
 
 ## 지원 범위
 
-| 채널 | Canonical 레코드 |
+!!! note "모든 원본은 무손실로 보존됩니다. 이 표는 `read` 정규화 범위입니다"
+    표의 '정규화 미변환'은 `read` 표준 레코드 변환 대상이 아님을 뜻하며, 모든 원본 메시지는 `pack` 시 100%
+    무손실 압축·보존되어 `unpack`과 `read --raw`로 원본 그대로 복원됩니다. `read --summary`에서 이런 행은
+    `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계되며 두 경우 모두 원본은 그대로
+    저장됩니다.
+
+| 채널 | Canonical 레코드 (`read`) |
 |---|---|
 | `live_trades_*` `trade` | trade |
 | `order_book_*` `data` | orderbook (스냅샷) |
 | `diff_order_book_*` `data` | orderbook (업데이트) |
-| `bts:*` events | 미지원 |
+| `bts:*` 이벤트(구독 응답 등) | 정규화 미변환 (원본 무손실 저장) |
 
-파서가 알지만 대응하는 Canonical 레코드가 없는 행은 `read --summary`에서 `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계됩니다.
+A1 실측(2026-12-18 03:00 UTC, 파일마다 첫 40,000행): 정규화 미변환 0행.
 
 ## 수집 파일과 봉투(envelope)
 

@@ -4,7 +4,13 @@ Exchange name in archives and options: `bybit` · Markets: spot, linear perp (US
 
 ## Support matrix
 
-| Channel | Canonical record |
+!!! note "Every row is archived losslessly; this table is about `read` only"
+    "Not normalized" in this table means the row is not converted into a canonical record by `read`.
+    Every original message is still compressed 100% losslessly by `pack` and restored byte for byte by
+    `unpack` and `read --raw`. In `read --summary` such rows count as `rows_unsupported`; rows the
+    parser does not recognise count as `rows_unknown`. Both are archived just the same.
+
+| Channel | Canonical record (`read`) |
 |---|---|
 | `publicTrade` | trade |
 | `orderbook.1` | bbo |
@@ -12,10 +18,10 @@ Exchange name in archives and options: `bybit` · Markets: spot, linear perp (US
 | `tickers` | ticker (+ derivative on perps) |
 | `kline.*` | candle |
 | `allLiquidation` | derivative (liquidation) |
-| `op` / `success` replies | unsupported |
-| inverse books and liquidations | unsupported (sizes in USD) |
+| `op` / `success` replies | not normalized (raw kept losslessly) |
+| inverse books and liquidations | not normalized (raw kept losslessly) · sizes in USD |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 80,000 rows, 15,497 not normalized: inverse `orderbook.50` (sizes in USD) 15,432, `op: ping` replies 65.
 
 ## Collection and envelope
 
@@ -64,9 +70,18 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 |---|---|
 | `start` / OHLC / `volume` / `turnover` / `confirm` | open_ts_us / OHLC / vol_base / turnover_quote / is_closed |
 
+**bbo** (`orderbook.1`)
+
+| Exchange field | Canonical field |
+|---|---|
+| `data.s` | symbol |
+| `b[0]` / `a[0]` `[price, size]` | bid / ask; inverse: size in USD → qty `null` |
+| `u` | update_id |
+| `cts`, else `ts` | event_ts_us |
+
 ## Known limits
 
-- Inverse contracts count in USD; inverse books give no record.
+- Inverse contracts count in USD; inverse books are not normalized (raw rows kept losslessly).
 - Monthly klines have no fixed interval: `interval_sec` null.
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
 

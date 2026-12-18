@@ -4,7 +4,13 @@ Exchange name in archives and options: `mexc` · Markets: spot
 
 ## Support matrix
 
-| Channel | Canonical record |
+!!! note "Every row is archived losslessly; this table is about `read` only"
+    "Not normalized" in this table means the row is not converted into a canonical record by `read`.
+    Every original message is still compressed 100% losslessly by `pack` and restored byte for byte by
+    `unpack` and `read --raw`. In `read --summary` such rows count as `rows_unsupported`; rows the
+    parser does not recognise count as `rows_unknown`. Both are archived just the same.
+
+| Channel | Canonical record (`read`) |
 |---|---|
 | `spot@public.aggre.deals.v3.api.pb` (protobuf 314) | trade |
 | `spot@public.limit.depth.v3.api.pb@SYM@N` (303) | orderbook (snapshot) |
@@ -12,7 +18,7 @@ Exchange name in archives and options: `mexc` · Markets: spot
 | REST backfill rows (`"source":"rest-agg"`) | trade with `is_backfill: true` (left out unless `--include-backfill`) |
 | collector best-quote rows | bbo |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 0 rows not normalized.
 
 ## Collection and envelope
 
@@ -53,6 +59,17 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 | `m` (buyer is maker) | side |
 | `T` (cut to the second) | event_ts_us |
 | — | trade_id `bf_{event_ts_us}_{recv_seq}_{sub_idx}` |
+
+**bbo** (collector best-quote rows)
+
+| Exchange field | Canonical field |
+|---|---|
+| `c` | symbol / raw_symbol |
+| `b` / `bs` | bid_px / bid_qty (that side `null` when its price or size is 0) |
+| `a` / `as` | ask_px / ask_qty (likewise) |
+| (computed) | mid_px / spread, with both sides |
+| `t` | event_ts_us |
+| — | update_id `null` |
 
 ## Known limits
 

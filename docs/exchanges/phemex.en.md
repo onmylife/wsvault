@@ -4,7 +4,13 @@ Exchange name in archives and options: `phemex` · Markets: spot (scaled integer
 
 ## Support matrix
 
-| Channel | Canonical record |
+!!! note "Every row is archived losslessly; this table is about `read` only"
+    "Not normalized" in this table means the row is not converted into a canonical record by `read`.
+    Every original message is still compressed 100% losslessly by `pack` and restored byte for byte by
+    `unpack` and `read --raw`. In `read --summary` such rows count as `rows_unsupported`; rows the
+    parser does not recognise count as `rows_unknown`. Both are archived just the same.
+
+| Channel | Canonical record (`read`) |
 |---|---|
 | spot `trades`, perp `trades_p` | trade |
 | spot `book`, perp `orderbook_p` | orderbook |
@@ -12,9 +18,7 @@ Exchange name in archives and options: `phemex` · Markets: spot (scaled integer
 | `spot_market24h` | ticker |
 | `perp_market24h_pack_p` | ticker + derivative |
 | `tick_p` (`.M<SYM>`) | derivative (mark price) |
-| `result` / `error` replies | unsupported |
-
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+| `result` / `error` replies | not normalized (raw kept losslessly) |
 
 ## Collection and envelope
 
@@ -43,9 +47,19 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 |---|---|
 | `[ts, interval, lastClose, open, high, low, close, volume, turnover]` | candle fields |
 
+**orderbook**
+
+| Exchange field | Canonical field |
+|---|---|
+| spot `book` `bids` / `asks` `[priceEp, qtyEv]` | levels divided by `priceScale` / `qtyScale` |
+| perp `orderbook_p` `bids` / `asks` `[price, qty]` | levels (real values) |
+| `type` `snapshot` / `incremental`, `depth` | is_snapshot, depth_limit (snapshots) |
+| `sequence` | seq_start = seq_end |
+| `timestamp` | event_ts_us |
+
 ## Known limits
 
-- Spot symbols without a scale in the row or in the known table (`sBTCUSDT`) give no record.
+- Spot symbols without a scale in the row or in the known table (`sBTCUSDT`) are not normalized (raw rows kept losslessly).
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
 
 ## Examples

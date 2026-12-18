@@ -4,7 +4,13 @@ Exchange name in archives and options: `okx` · Markets: spot, USDT-margined swa
 
 ## Support matrix
 
-| Channel | Canonical record |
+!!! note "Every row is archived losslessly; this table is about `read` only"
+    "Not normalized" in this table means the row is not converted into a canonical record by `read`.
+    Every original message is still compressed 100% losslessly by `pack` and restored byte for byte by
+    `unpack` and `read --raw`. In `read --summary` such rows count as `rows_unsupported`; rows the
+    parser does not recognise count as `rows_unknown`. Both are archived just the same.
+
+| Channel | Canonical record (`read`) |
 |---|---|
 | `trades` | trade |
 | `bbo-tbt` | bbo |
@@ -14,10 +20,10 @@ Exchange name in archives and options: `okx` · Markets: spot, USDT-margined swa
 | `mark-price`, `index-tickers`, `funding-rate`, `open-interest` | derivative |
 | `liquidation-orders` | derivative (liquidation) |
 | `candle*` | candle |
-| `event` replies | unsupported |
-| books of coin-margined swaps | unsupported (sizes in USD contracts) |
+| `event` replies | not normalized (raw kept losslessly) |
+| books of coin-margined swaps | not normalized (raw kept losslessly) · sizes in USD contracts |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 80,000 rows, 4,854 not normalized: `books5` of coin-margined swaps (`-USD-SWAP`, sizes in USD contracts).
 
 ## Collection and envelope
 
@@ -63,6 +69,24 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 | `fundingTime`, `nextFundingTime` | next_funding_ts_us, funding_interval_sec |
 | `oiCcy` | open_interest_base |
 | `details[].side`, `bkPx`, `sz` | liq_side (sell closes a long), liq_px, liq_base_qty |
+
+**bbo** (`bbo-tbt`)
+
+| Exchange field | Canonical field |
+|---|---|
+| `bids[0]` / `asks[0]` `[px, sz, …]` | bid / ask; swap sizes are contracts × the confirmed size |
+| `seqId` | update_id |
+| `ts` | event_ts_us |
+
+**candle** (`candle1m`, `candle1H`, …)
+
+| Exchange field | Canonical field |
+|---|---|
+| channel name | interval / interval_sec |
+| `[ts, o, h, l, c, vol, volCcy, volCcyQuote, confirm]` | open_ts_us, open, high, low, close |
+| `vol` (spot) / `volCcy` (swaps) | vol_base |
+| `volCcyQuote` | turnover_quote |
+| `confirm` = `1` | is_closed |
 
 ## Known limits
 

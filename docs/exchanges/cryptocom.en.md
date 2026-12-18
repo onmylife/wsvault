@@ -4,16 +4,20 @@ Exchange name in archives and options: `cryptocom` · Markets: spot, perps (`-PE
 
 ## Support matrix
 
-| Channel | Canonical record |
+!!! note "Every row is archived losslessly; this table is about `read` only"
+    "Not normalized" in this table means the row is not converted into a canonical record by `read`.
+    Every original message is still compressed 100% losslessly by `pack` and restored byte for byte by
+    `unpack` and `read --raw`. In `read --summary` such rows count as `rows_unsupported`; rows the
+    parser does not recognise count as `rows_unknown`. Both are archived just the same.
+
+| Channel | Canonical record (`read`) |
 |---|---|
 | `trade` | trade |
 | `ticker` | ticker (+ open interest on perps) |
 | `book` | orderbook (snapshot) |
 | `candlestick` | candle |
 | `mark`, `index`, `funding`, `estimatedfunding` | derivative |
-| heartbeats, replies without `result.channel` | unsupported |
-
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+| heartbeats, replies without `result.channel` | not normalized (raw kept losslessly) |
 
 ## Collection and envelope
 
@@ -46,6 +50,16 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 | Exchange field | Canonical field |
 |---|---|
 | `v` | mark_px / index_px / funding_rate / next_funding_rate, by channel |
+
+**candle** (`candlestick`)
+
+| Exchange field | Canonical field |
+|---|---|
+| `interval` | interval / interval_sec |
+| `t` | open_ts_us |
+| `o` / `h` / `l` / `c` | open / high / low / close |
+| `v` | vol_base |
+| `ut` | event_ts_us |
 
 ## Known limits
 

@@ -4,7 +4,13 @@
 
 ## 지원 범위
 
-| 채널 | Canonical 레코드 |
+!!! note "모든 원본은 무손실로 보존됩니다. 이 표는 `read` 정규화 범위입니다"
+    표의 '정규화 미변환'은 `read` 표준 레코드 변환 대상이 아님을 뜻하며, 모든 원본 메시지는 `pack` 시 100%
+    무손실 압축·보존되어 `unpack`과 `read --raw`로 원본 그대로 복원됩니다. `read --summary`에서 이런 행은
+    `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계되며 두 경우 모두 원본은 그대로
+    저장됩니다.
+
+| 채널 | Canonical 레코드 (`read`) |
 |---|---|
 | `market.*.trade.detail` | trade |
 | `market.*.bbo` | bbo |
@@ -13,9 +19,9 @@
 | `market.*.kline.*` | candle |
 | `market.*.mark_price.*`, `market.*.index.*` | derivative (종가가 현재 값) |
 | notify `funding_rate`, `liquidation_orders` | derivative |
-| `ping`, `subbed`, `op` replies | 미지원 |
+| `ping`, `subbed`, `op` 응답 | 정규화 미변환 (원본 무손실 저장) |
 
-파서가 알지만 대응하는 Canonical 레코드가 없는 행은 `read --summary`에서 `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계됩니다.
+A1 실측(2026-12-18 03:00 UTC, 파일마다 첫 40,000행): 51,786행 중 8행 정규화 미변환: 구독 응답(`id`).
 
 ## 수집 파일과 봉투(envelope)
 
@@ -52,9 +58,27 @@
 |---|---|
 | `id` / OHLC / `amount` / `vol` / `count` | open_ts_us / OHLC / vol_base / turnover_quote / trade_count |
 
+**bbo** (`market.SYM.bbo`)
+
+| 거래소 필드 | Canonical 필드 |
+|---|---|
+| 현물 `bid` / `bidSize`, `ask` / `askSize` | bid / ask |
+| 무기한 `bid` / `ask` `[price, contracts]` | bid / ask. 계약 수 × 확인된 계약 크기 |
+| 현물 `seqId`, 무기한 `version` | update_id |
+| `quoteTime`, else `ts` | event_ts_us |
+
+**orderbook** (`depth.*`, `mbp.refresh.N`)
+
+| 거래소 필드 | Canonical 필드 |
+|---|---|
+| `tick.bids` / `tick.asks` `[price, qty]` | 스냅샷 단계(무기한: 계약 수 × 확인된 계약 크기) |
+| `mbp.refresh.N` | depth_limit N |
+| `seqNum`, else `version` | seq_start = seq_end |
+| `tick.ts`, else `ts` | event_ts_us |
+
 ## 알려진 한계
 
-- 사용하는 계약 크기: `BTC-USDT` 0.001, `ETH-USDT` 0.01. 그 밖의 스왑은 계약 크기가 필요한 채널에서 레코드를 만들지 않습니다.
+- 사용하는 계약 크기: `BTC-USDT` 0.001, `ETH-USDT` 0.01. 그 밖의 스왑은 계약 크기가 필요한 채널에서 레코드를 만들지 않습니다(`rows_bad`로 집계, 원본 무손실 저장).
 - 데이터로 확정할 수 없는 필드는 추측하지 않고 `null`로 둡니다. [Canonical 스키마](../spec/canonical.md) 참고.
 
 ## 예제

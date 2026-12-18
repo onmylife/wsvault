@@ -4,7 +4,13 @@ Exchange name in archives and options: `bingx` · Markets: spot, USDT-M perp
 
 ## Support matrix
 
-| Channel | Canonical record |
+!!! note "Every row is archived losslessly; this table is about `read` only"
+    "Not normalized" in this table means the row is not converted into a canonical record by `read`.
+    Every original message is still compressed 100% losslessly by `pack` and restored byte for byte by
+    `unpack` and `read --raw`. In `read --summary` such rows count as `rows_unsupported`; rows the
+    parser does not recognise count as `rows_unknown`. Both are archived just the same.
+
+| Channel | Canonical record (`read`) |
 |---|---|
 | `SYM@trade` | trade |
 | `SYM@bookTicker` | bbo |
@@ -12,9 +18,9 @@ Exchange name in archives and options: `bingx` · Markets: spot, USDT-M perp
 | `SYM@ticker` | ticker |
 | `SYM@markPrice` | derivative |
 | `SYM@kline_*` | candle |
-| `SYM@lastPrice`, `ping`, replies | unsupported |
+| `SYM@lastPrice`, `ping`, replies | not normalized (raw kept losslessly) |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 0 rows not normalized.
 
 ## Collection and envelope
 
@@ -41,6 +47,28 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 | Exchange field | Canonical field |
 |---|---|
 | perp `[{o,h,l,c,v,T}]`, spot `K{t,o,h,l,c,v,q,n}` | candle fields |
+
+**bbo** (`SYM@bookTicker`)
+
+| Exchange field | Canonical field |
+|---|---|
+| `b` / `B`, `a` / `A` | bid / ask |
+| `u` | update_id |
+| `T`, else `E` | event_ts_us |
+
+**orderbook** (`SYM@depthN`)
+
+| Exchange field | Canonical field |
+|---|---|
+| `bids` / `asks` `[price, qty]` | snapshot, depth_limit N |
+| `ts`, else `timestamp` | event_ts_us |
+
+**derivative** (`SYM@markPrice`)
+
+| Exchange field | Canonical field |
+|---|---|
+| `p` | mark_px |
+| `E` | event_ts_us |
 
 ## Known limits
 

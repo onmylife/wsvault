@@ -4,18 +4,24 @@ Exchange name in archives and options: `bitfinex` · Markets: spot, perps (`F0`)
 
 ## Support matrix
 
-| Channel | Canonical record |
+!!! note "Every row is archived losslessly; this table is about `read` only"
+    "Not normalized" in this table means the row is not converted into a canonical record by `read`.
+    Every original message is still compressed 100% losslessly by `pack` and restored byte for byte by
+    `unpack` and `read --raw`. In `read --summary` such rows count as `rows_unsupported`; rows the
+    parser does not recognise count as `rows_unknown`. Both are archived just the same.
+
+| Channel | Canonical record (`read`) |
 |---|---|
 | `trades` (`te`, snapshots) | trade |
-| `trades` `tu` | unsupported (the same trade again) |
+| `trades` `tu` | not normalized (raw kept losslessly) · the same trade again |
 | `ticker` | ticker |
 | `book` | orderbook (snapshot / update) |
 | `candles` | candle |
 | `status` `deriv:*` | derivative (mark price, open interest) |
 | `status` `liq:global` | derivative (liquidation) |
-| `hb`, `cs`, `event` rows | unsupported |
+| `hb`, `cs`, `event` rows | not normalized (raw kept losslessly) |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 80,000 rows, 1,233 not normalized: trade updates `tu` 713, heartbeats `hb` 453, `pong` 50, `subscribed` 17.
 
 ## Collection and envelope
 
@@ -49,6 +55,14 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 |---|---|
 | status `[14]` / `[7]` / `[17]` | mark_px / next_funding_ts_us / open_interest_base |
 | liquidation `[5]` / `[11]` | liq_side and liq_base_qty / liq_px |
+
+**candle** (`candles`, key `trade:1m:tBTCUSD`)
+
+| Exchange field | Canonical field |
+|---|---|
+| key `trade:INTERVAL:SYMBOL` | interval / interval_sec, symbol |
+| `[MTS, OPEN, CLOSE, HIGH, LOW, VOLUME]` | open_ts_us, open, close, high, low, vol_base |
+| — | turnover_quote, trade_count, is_closed `null`; a snapshot array gives one record per candle |
 
 ## Known limits
 

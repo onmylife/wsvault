@@ -5,9 +5,14 @@ the rows are restored byte for byte first, nothing is stored, and the archive is
 Output is JSON Lines, one record per line, keys in the order below; Python and Node.js yield the
 same objects.
 
-**Rule:** a channel or field the collected data could not settle gives no record
-(`rows_unsupported`) or `null`. Nothing is mapped from exchange documentation alone, and no unit
-is guessed.
+**Rule:** a channel the collected data could not settle is not normalized (`rows_unsupported`; its
+rows stay in the archive), and a field it could not settle is `null`. Nothing is mapped from
+exchange documentation alone, and no unit is guessed.
+
+!!! note "Not normalized is not \"not stored\""
+    `pack` keeps every row of every exchange, 100% losslessly; `unpack` and `read --raw` give them
+    back byte for byte. "Not normalized" (`rows_unsupported`) only means that `read` makes no
+    canonical record of the row.
 
 ## Types
 
@@ -149,7 +154,7 @@ off the book), `combo_id` + `combo_trade_id` for legs of a combo. For order-book
 keep `block_trade_id == null`; to put a block trade back together, group by `block_trade_id`;
 a combo by `combo_trade_id` (or `combo_id` and `event_ts_us`). The legs of one row share
 `recv_seq` and differ in `sub_idx`. Combo instruments themselves (`trades.option_combo.*`),
-option tickers and option order books give no record (`rows_unsupported`).
+option tickers and option order books are not normalized (`rows_unsupported`; raw rows kept losslessly).
 
 ## No-guess mapping
 
@@ -159,10 +164,10 @@ option tickers and option order books give no record (`rows_unsupported`).
   0.0001, `ETH_USDT` 0.01; KuCoin `XBTUSDTM` 0.001, `ETHUSDTM` 0.01; HTX `BTC-USDT` 0.001,
   `ETH-USDT` 0.01. Other contracts have `base_qty: null`.
 - **Inverse contracts** count in USD: their trades give `quote_qty` (and `raw_contracts`), never
-  `base_qty`. Their order books, whose sizes are USD, give no record (`rows_unsupported`):
+  `base_qty`. Their order books, whose sizes are USD, are not normalized (`rows_unsupported`; raw rows kept losslessly):
   Deribit inverse perpetuals, OKX `-USD-SWAP`, Bybit `inverse`.
 - **Options:** Deribit option trades are [`option_trade`](#option_trade) records. Option tickers,
-  books and other exchanges' options give no record (`rows_unsupported`).
+  books and other exchanges' options are not normalized (`rows_unsupported`; raw rows kept losslessly).
 - **Ticker windows** are not adjusted: a venue whose open / high / low are per trading day keeps
   them, and its page says so.
 - **Sides** are the taker's; feeds that send the maker's side are inverted; where the data does
@@ -250,8 +255,8 @@ summary then reports `backfill_records_excluded`.
 | `rows` | rows read |
 | `rows_with_records` | rows that gave one or more records |
 | `records` | records per type |
-| `rows_unsupported` | rows the parser knows but that have no canonical record (subscription replies, heartbeats, inverse books, option tickers and books, …) |
-| `rows_unknown` | rows of no shape the parser knows: a new channel or envelope, or a missing connection state |
+| `rows_unsupported` | rows the parser knows but does not normalize (subscription replies, heartbeats, inverse books, option tickers and books, …); stored losslessly like every row, `read --raw` gives them |
+| `rows_unknown` | rows of no shape the parser knows: a new channel or envelope, or a missing connection state (stored losslessly as well) |
 | `rows_bad` | rows of a known shape with a required field missing or malformed |
 | `labels_from` | `options`, `metadata`, `file_name` (joined by `+` when they were combined) |
 | `label_warning` | present when the labels look wrong (see [Labels](#labels)) |
@@ -263,4 +268,4 @@ summary then reports `backfill_records_excluded`.
 ## Roadmap
 
 - `qty_unit` on records, so contract quantities can be given with their unit instead of `null`.
-- A record for volatility indexes (Deribit DVOL), now `rows_unsupported`.
+- A record for volatility indexes (Deribit DVOL), now not normalized (`rows_unsupported`; the raw rows are archived).

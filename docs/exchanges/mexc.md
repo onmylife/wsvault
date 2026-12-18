@@ -4,7 +4,13 @@
 
 ## 지원 범위
 
-| 채널 | Canonical 레코드 |
+!!! note "모든 원본은 무손실로 보존됩니다. 이 표는 `read` 정규화 범위입니다"
+    표의 '정규화 미변환'은 `read` 표준 레코드 변환 대상이 아님을 뜻하며, 모든 원본 메시지는 `pack` 시 100%
+    무손실 압축·보존되어 `unpack`과 `read --raw`로 원본 그대로 복원됩니다. `read --summary`에서 이런 행은
+    `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계되며 두 경우 모두 원본은 그대로
+    저장됩니다.
+
+| 채널 | Canonical 레코드 (`read`) |
 |---|---|
 | `spot@public.aggre.deals.v3.api.pb` (protobuf 314) | trade |
 | `spot@public.limit.depth.v3.api.pb@SYM@N` (303) | orderbook (스냅샷) |
@@ -12,7 +18,7 @@
 | REST 백필 행 (`"source":"rest-agg"`) | `is_backfill: true`인 trade (`--include-backfill` 없으면 제외) |
 | 수집기 최우선 호가 행 | bbo |
 
-파서가 알지만 대응하는 Canonical 레코드가 없는 행은 `read --summary`에서 `rows_unsupported`로, 파서가 알아보지 못한 행은 `rows_unknown`으로 집계됩니다.
+A1 실측(2026-12-18 03:00 UTC, 파일마다 첫 40,000행): 정규화 미변환 0행.
 
 ## 수집 파일과 봉투(envelope)
 
@@ -53,6 +59,17 @@
 | `m` (매수자가 메이커) | side |
 | `T` (초 단위로 절삭) | event_ts_us |
 | — | trade_id `bf_{event_ts_us}_{recv_seq}_{sub_idx}` |
+
+**bbo** (수집기 최우선 호가 행)
+
+| 거래소 필드 | Canonical 필드 |
+|---|---|
+| `c` | symbol / raw_symbol |
+| `b` / `bs` | bid_px / bid_qty (가격이나 수량이 0이면 그쪽 `null`) |
+| `a` / `as` | ask_px / ask_qty (같음) |
+| (계산) | mid_px / spread, 양쪽이 있을 때 |
+| `t` | event_ts_us |
+| — | update_id `null` |
 
 ## 알려진 한계
 

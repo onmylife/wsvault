@@ -5,6 +5,10 @@
 심볼과 레코드 종류가 담깁니다. **보관 전용** 거래소도 똑같이 압축·복원되며, `read --raw`로 행을 읽을 수 있고
 카탈로그에는 행 수, 시각, 커버리지가 담깁니다(`parser_version: 0`).
 
+!!! note "아카이브에서 빠지는 행은 없습니다"
+    각 거래소 페이지의 '정규화 미변환'은 `read`가 그 행으로 표준 레코드를 만들지 않는다는 뜻일 뿐입니다. `pack`은
+    모든 원본 메시지를 100% 무손실로 저장하고, `unpack`과 `read --raw`가 바이트 단위로 그대로 복원합니다.
+
 ## 정규화 (24)
 
 T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ 옵션은 체결만, `option_trade`로
@@ -56,8 +60,8 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 ## 지원 범위 참고
 
 - **옵션:** Deribit 옵션 체결은 `trade`가 아닌 [`option_trade`](../spec/canonical.md#option_trade) 레코드입니다.
-  옵션 티커·호가창과 다른 거래소의 옵션은 레코드를 만들지 않습니다.
-- **인버스 계약**(수량이 USD)은 `quote_qty`가 있는 체결을 내고, 호가창은 레코드를 만들지 않습니다.
+  옵션 티커·호가창과 다른 거래소의 옵션은 정규화 미변환입니다(원본 무손실 저장).
+- **인버스 계약**(수량이 USD)은 `quote_qty`가 있는 체결을 내고, 호가창은 정규화 미변환입니다(원본 무손실 저장).
   [추측하지 않는 매핑](../spec/canonical.md#no-guess-mapping) 참고.
 - 행에 시장이 드러나는 거래소(OKX, Bybit, Bitget, Gate, KuCoin)는 여러 시장을 한 파일에 담을 수 있으며(파일
   이름에 `deriv`), 레코드마다 자기 `market_type`을 가집니다.

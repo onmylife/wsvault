@@ -4,7 +4,13 @@ Exchange name in archives and options: `bitget` · Markets: spot, USDT-M perp
 
 ## Support matrix
 
-| Channel | Canonical record |
+!!! note "Every row is archived losslessly; this table is about `read` only"
+    "Not normalized" in this table means the row is not converted into a canonical record by `read`.
+    Every original message is still compressed 100% losslessly by `pack` and restored byte for byte by
+    `unpack` and `read --raw`. In `read --summary` such rows count as `rows_unsupported`; rows the
+    parser does not recognise count as `rows_unknown`. Both are archived just the same.
+
+| Channel | Canonical record (`read`) |
 |---|---|
 | `trade` | trade |
 | `books1` | bbo |
@@ -12,9 +18,9 @@ Exchange name in archives and options: `bitget` · Markets: spot, USDT-M perp
 | `books` | orderbook (snapshot / update) |
 | `ticker` | ticker (+ derivative and open interest on perps) |
 | `candle*` | candle |
-| subscription replies, `pong` | unsupported |
+| subscription replies, `pong` | not normalized (raw kept losslessly) |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 0 rows not normalized.
 
 ## Collection and envelope
 
@@ -56,6 +62,14 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 | Exchange field | Canonical field |
 |---|---|
 | `[ts, o, h, l, c, baseVol, quoteVol]` | open_ts_us, OHLC, vol_base, turnover_quote |
+
+**bbo** (`books1`)
+
+| Exchange field | Canonical field |
+|---|---|
+| `bids[0]` / `asks[0]` `[price, size]` | bid / ask (0 → `null` side) |
+| `seq` | update_id |
+| `ts` | event_ts_us |
 
 ## Known limits
 

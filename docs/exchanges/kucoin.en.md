@@ -4,7 +4,13 @@ Exchange name in archives and options: `kucoin` · Markets: spot, USDT-M perp
 
 ## Support matrix
 
-| Channel | Canonical record |
+!!! note "Every row is archived losslessly; this table is about `read` only"
+    "Not normalized" in this table means the row is not converted into a canonical record by `read`.
+    Every original message is still compressed 100% losslessly by `pack` and restored byte for byte by
+    `unpack` and `read --raw`. In `read --summary` such rows count as `rows_unsupported`; rows the
+    parser does not recognise count as `rows_unknown`. Both are archived just the same.
+
+| Channel | Canonical record (`read`) |
 |---|---|
 | `/market/match`, `/contractMarket/execution` | trade |
 | `/market/ticker`, `/contractMarket/tickerV2` | bbo |
@@ -13,9 +19,9 @@ Exchange name in archives and options: `kucoin` · Markets: spot, USDT-M perp
 | `/market/snapshot`, `/contractMarket/snapshot` | ticker |
 | `/contract/instrument` (`mark.index.price`, `funding.rate`) | derivative |
 | `/market/candles`, `/contractMarket/limitCandle` | candle |
-| `welcome`, `ack`, `pong` | unsupported |
+| `welcome`, `ack`, `pong` | not normalized (raw kept losslessly) |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 80,000 rows, 169 not normalized: `pong`.
 
 ## Collection and envelope
 
@@ -56,6 +62,14 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 |---|---|
 | spot `[t, o, c, h, l, volume, turnover]` | OHLC, vol_base, turnover_quote |
 | perp `[t, o, c, h, l, turnover, lots]` | vol_base = lots × size |
+
+**derivative** (`/contract/instrument`)
+
+| Exchange field | Canonical field |
+|---|---|
+| subject `mark.index.price`: `markPrice` / `indexPrice` | mark_px / index_px |
+| subject `funding.rate`: `fundingRate` | funding_rate |
+| `timestamp` | event_ts_us |
 
 ## Known limits
 

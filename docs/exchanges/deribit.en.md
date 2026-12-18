@@ -4,7 +4,13 @@ Exchange name in archives and options: `deribit` · Markets: perps: inverse (`BT
 
 ## Support matrix
 
-| Channel | Canonical record |
+!!! note "Every row is archived losslessly; this table is about `read` only"
+    "Not normalized" in this table means the row is not converted into a canonical record by `read`.
+    Every original message is still compressed 100% losslessly by `pack` and restored byte for byte by
+    `unpack` and `read --raw`. In `read --summary` such rows count as `rows_unsupported`; rows the
+    parser does not recognise count as `rows_unknown`. Both are archived just the same.
+
+| Channel | Canonical record (`read`) |
 |---|---|
 | `trades.INST.*` (perps) | trade |
 | `trades.option.CCY.*`, `trades.OPTION.*` | option_trade |
@@ -13,11 +19,11 @@ Exchange name in archives and options: `deribit` · Markets: perps: inverse (`BT
 | `ticker.INST.*` | ticker + derivative + open interest |
 | `chart.trades.INST.N` | candle |
 | `deribit_price_index.*` | derivative (index) |
-| `book` of inverse perps | unsupported (sizes in USD) |
-| `deribit_volatility_index`, option tickers and books, `trades.option_combo.*` | unsupported |
-| JSON-RPC replies | unsupported |
+| `book` of inverse perps | not normalized (raw kept losslessly) · sizes in USD |
+| `deribit_volatility_index`, option tickers and books, `trades.option_combo.*` | not normalized (raw kept losslessly) |
+| JSON-RPC replies | not normalized (raw kept losslessly) |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 38,802 rows, 14,647 not normalized: inverse-perp `book.*` 10,872, `deribit_volatility_index` 3,596, JSON-RPC replies 179.
 
 ## Collection and envelope
 
@@ -66,6 +72,24 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 | Exchange field | Canonical field |
 |---|---|
 | `tick` / OHLC / `volume` / `cost` | open_ts_us / OHLC / vol_base / turnover_quote |
+
+**bbo** (`quote.INST`)
+
+| Exchange field | Canonical field |
+|---|---|
+| `best_bid_price` / `best_bid_amount` | bid_px / bid_qty (qty only on linear perps; inverse amounts are USD → `null`) |
+| `best_ask_price` / `best_ask_amount` | ask_px / ask_qty (likewise) |
+| `timestamp` | event_ts_us; update_id `null` |
+
+**orderbook** (`book.INST.*`, linear perps only)
+
+| Exchange field | Canonical field |
+|---|---|
+| `type` `snapshot` / `change` | is_snapshot |
+| `bids` / `asks` `[action, price, amount]` | levels; `delete` → quantity 0 |
+| `change_id` / `prev_change_id` | seq_start = seq_end / seq_prev |
+| grouped `book.INST.N.M` (no `type`) | snapshot of `[price, amount]` levels, depth_limit N |
+| `timestamp` | event_ts_us |
 
 ## Known limits
 

@@ -4,7 +4,13 @@ Exchange name in archives and options: `gate` · Markets: spot, USDT perp
 
 ## Support matrix
 
-| Channel | Canonical record |
+!!! note "Every row is archived losslessly; this table is about `read` only"
+    "Not normalized" in this table means the row is not converted into a canonical record by `read`.
+    Every original message is still compressed 100% losslessly by `pack` and restored byte for byte by
+    `unpack` and `read --raw`. In `read --summary` such rows count as `rows_unsupported`; rows the
+    parser does not recognise count as `rows_unknown`. Both are archived just the same.
+
+| Channel | Canonical record (`read`) |
 |---|---|
 | `spot.trades`, `futures.trades` | trade |
 | `*.book_ticker` | bbo |
@@ -14,9 +20,9 @@ Exchange name in archives and options: `gate` · Markets: spot, USDT perp
 | `futures.tickers` | ticker + derivative + open interest |
 | `*.candlesticks` | candle |
 | `futures.public_liquidates` | derivative (liquidation) |
-| `subscribe` replies, `*.pong` | unsupported |
+| `subscribe` replies, `*.pong` | not normalized (raw kept losslessly) |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 0 rows not normalized.
 
 ## Collection and envelope
 
@@ -62,6 +68,15 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 | spot `a` / `v` | vol_base / turnover_quote |
 | futures `v` / `a` | vol_base (× size) / turnover_quote |
 | `w` | is_closed |
+
+**bbo** (`*.book_ticker`)
+
+| Exchange field | Canonical field |
+|---|---|
+| `s` | symbol |
+| `b` / `B`, `a` / `A` | bid / ask; futures sizes are contracts × the confirmed size |
+| `u` | update_id |
+| `t` (ms) | event_ts_us |
 
 ## Known limits
 

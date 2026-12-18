@@ -4,8 +4,12 @@
 먼저 행을 바이트 단위로 복원한 뒤 변환하며, 따로 저장하는 것은 없고 아카이브도 바뀌지 않습니다. 출력은 한
 줄에 레코드 하나인 JSON Lines이고 키 순서는 아래 표와 같습니다. Python과 Node.js도 같은 객체를 돌려줍니다.
 
-**원칙:** 수집한 데이터로 확정할 수 없는 채널이나 필드는 레코드를 만들지 않거나(`rows_unsupported`) `null`이
-됩니다. 거래소 문서만 보고 매핑하는 것은 없고, 단위도 추측하지 않습니다.
+**원칙:** 수집한 데이터로 확정할 수 없는 채널은 정규화하지 않고(`rows_unsupported`, 원본 행은 아카이브에 그대로
+보존), 확정할 수 없는 필드는 `null`이 됩니다. 거래소 문서만 보고 매핑하는 것은 없고, 단위도 추측하지 않습니다.
+
+!!! note "정규화 미변환은 '저장 안 함'이 아닙니다"
+    `pack`은 모든 거래소의 모든 행을 100% 무손실로 보존하고, `unpack`과 `read --raw`가 바이트 단위로 그대로
+    돌려줍니다. '정규화 미변환'(`rows_unsupported`)은 `read`가 그 행으로 표준 레코드를 만들지 않는다는 뜻일 뿐입니다.
 
 ## 타입
 
@@ -143,8 +147,8 @@
 `block_trade_id` + `block_trade_leg_count`, 콤보 레그는 `combo_id` + `combo_trade_id`로 표시합니다. 호가창
 체결만 쓰려면 `block_trade_id == null`만 남기고, 블록 체결을 다시 묶으려면 `block_trade_id`로, 콤보는
 `combo_trade_id`(또는 `combo_id`와 `event_ts_us`)로 묶습니다. 한 행의 레그는 `recv_seq`가 같고 `sub_idx`가
-다릅니다. 콤보 상품 자체(`trades.option_combo.*`), 옵션 티커와 옵션 호가창은 레코드를 만들지 않습니다
-(`rows_unsupported`).
+다릅니다. 콤보 상품 자체(`trades.option_combo.*`), 옵션 티커와 옵션 호가창은 정규화 미변환입니다
+(`rows_unsupported`, 원본 무손실 저장).
 
 ## 추측하지 않는 매핑 {#no-guess-mapping}
 
@@ -153,10 +157,10 @@
   `BTC-USDT-SWAP` 0.01, `ETH-USDT-SWAP` 0.1, Gate `BTC_USDT` 0.0001, `ETH_USDT` 0.01, KuCoin `XBTUSDTM`
   0.001, `ETHUSDTM` 0.01, HTX `BTC-USDT` 0.001, `ETH-USDT` 0.01. 그 밖의 계약은 `base_qty: null`입니다.
 - **인버스 계약**은 USD 단위로 셉니다. 체결은 `quote_qty`(와 `raw_contracts`)만 내고 `base_qty`는 내지 않습니다.
-  수량이 USD인 호가창은 레코드를 만들지 않습니다(`rows_unsupported`): Deribit 인버스 무기한, OKX `-USD-SWAP`,
+  수량이 USD인 호가창은 정규화 미변환입니다(`rows_unsupported`, 원본 무손실 저장): Deribit 인버스 무기한, OKX `-USD-SWAP`,
   Bybit `inverse`.
 - **옵션:** Deribit 옵션 체결은 [`option_trade`](#option_trade) 레코드입니다. 옵션 티커·호가창과 다른
-  거래소의 옵션은 레코드를 만들지 않습니다(`rows_unsupported`).
+  거래소의 옵션은 정규화 미변환입니다(`rows_unsupported`, 원본 무손실 저장).
 - **티커 집계 구간**은 조정하지 않습니다. 시가·고가·저가가 거래일 기준인 거래소는 그대로 두고, 해당 거래소
   페이지에 그렇게 적어 둡니다.
 - **방향**은 테이커 기준입니다. 메이커 방향을 보내는 피드는 뒤집고, 데이터로 확정할 수 없으면 `0`입니다.
@@ -239,8 +243,8 @@ WebSocket 공백 뒤 REST 이력에서 복구한 체결(MEXC `"source":"rest-agg
 | `rows` | 읽은 행 수 |
 | `rows_with_records` | 레코드를 하나 이상 만든 행 수 |
 | `records` | 타입별 레코드 수 |
-| `rows_unsupported` | 파서가 알지만 Canonical 레코드가 없는 행(구독 응답, 하트비트, 인버스 호가창, 옵션 티커·호가창, …) |
-| `rows_unknown` | 파서가 모르는 형태의 행: 새 채널이나 봉투, 또는 연결 상태 누락 |
+| `rows_unsupported` | 파서가 알지만 정규화하지 않는 행(구독 응답, 하트비트, 인버스 호가창, 옵션 티커·호가창, …). 다른 행과 똑같이 무손실 저장되며 `read --raw`로 볼 수 있음 |
+| `rows_unknown` | 파서가 모르는 형태의 행: 새 채널이나 봉투, 또는 연결 상태 누락(역시 무손실 저장) |
 | `rows_bad` | 아는 형태지만 필수 필드가 없거나 잘못된 행 |
 | `labels_from` | `options`, `metadata`, `file_name`(여럿을 합쳤으면 `+`로 연결) |
 | `label_warning` | 라벨이 틀려 보일 때만 있음([라벨](#labels) 참고) |
@@ -252,4 +256,4 @@ WebSocket 공백 뒤 REST 이력에서 복구한 체결(MEXC `"source":"rest-agg
 ## 로드맵
 
 - 레코드에 `qty_unit`을 추가해, 계약 수량을 `null` 대신 단위와 함께 제공.
-- 변동성 지수(Deribit DVOL)용 레코드. 지금은 `rows_unsupported`.
+- 변동성 지수(Deribit DVOL)용 레코드. 지금은 정규화 미변환(`rows_unsupported`, 원본은 아카이브에 보존).

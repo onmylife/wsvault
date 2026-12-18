@@ -4,16 +4,20 @@ Exchange name in archives and options: `whitebit` · Markets: spot, perps (`_PER
 
 ## Support matrix
 
-| Channel | Canonical record |
+!!! note "Every row is archived losslessly; this table is about `read` only"
+    "Not normalized" in this table means the row is not converted into a canonical record by `read`.
+    Every original message is still compressed 100% losslessly by `pack` and restored byte for byte by
+    `unpack` and `read --raw`. In `read --summary` such rows count as `rows_unsupported`; rows the
+    parser does not recognise count as `rows_unknown`. Both are archived just the same.
+
+| Channel | Canonical record (`read`) |
 |---|---|
 | `trades_update` | trade |
 | `market_update` (period 86400) | ticker |
 | `bookTicker_update` | bbo |
 | `depth_update` | orderbook (snapshot on a full reload) |
-| `candles_update` | unsupported (no interval in the row) |
-| replies | unsupported |
-
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+| `candles_update` | not normalized (raw kept losslessly) · no interval in the row |
+| replies | not normalized (raw kept losslessly) |
 
 ## Collection and envelope
 
@@ -48,7 +52,7 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 
 ## Known limits
 
-- Candles give no record.
+- Candles are not normalized (no interval in the row; raw rows kept losslessly).
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
 
 ## Examples

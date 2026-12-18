@@ -4,7 +4,13 @@ Exchange name in archives and options: `kraken` · Markets: spot (v2), linear mu
 
 ## Support matrix
 
-| Channel | Canonical record |
+!!! note "Every row is archived losslessly; this table is about `read` only"
+    "Not normalized" in this table means the row is not converted into a canonical record by `read`.
+    Every original message is still compressed 100% losslessly by `pack` and restored byte for byte by
+    `unpack` and `read --raw`. In `read --summary` such rows count as `rows_unsupported`; rows the
+    parser does not recognise count as `rows_unknown`. Both are archived just the same.
+
+| Channel | Canonical record (`read`) |
 |---|---|
 | spot `trade` | trade |
 | spot `ticker` | ticker |
@@ -13,10 +19,10 @@ Exchange name in archives and options: `kraken` · Markets: spot (v2), linear mu
 | futures `trade`, `trade_snapshot` | trade |
 | futures `book_snapshot` / `book` | orderbook |
 | futures `ticker` | ticker + derivative + open interest |
-| `heartbeat`, `status`, `event` and `method` replies | unsupported |
-| futures other than `PF_` | unsupported |
+| `heartbeat`, `status`, `event` and `method` replies | not normalized (raw kept losslessly) |
+| futures other than `PF_` | not normalized (raw kept losslessly) |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 40,000 rows, 86 not normalized: `heartbeat`.
 
 ## Collection and envelope
 
@@ -54,6 +60,15 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 | Exchange field | Canonical field |
 |---|---|
 | `interval` / `interval_begin` / OHLC / `volume` / `trades` | interval_sec / open_ts_us / OHLC / vol_base / trade_count |
+
+**orderbook**
+
+| Exchange field | Canonical field |
+|---|---|
+| spot v2 `book`: `type` `snapshot` / `update` | is_snapshot; depth_limit = levels of a snapshot |
+| spot v2 `bids` / `asks` `{price, qty}`, `checksum`, `timestamp` | levels, checksum, event_ts_us |
+| futures `book_snapshot` `bids` / `asks` `{price, qty}`, `seq`, `timestamp` | snapshot, seq_start = seq_end, event_ts_us |
+| futures `book` `side`, `price`, `qty`, `seq` | update of one level on that side |
 
 ## Known limits
 

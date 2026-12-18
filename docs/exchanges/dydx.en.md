@@ -4,15 +4,19 @@ Exchange name in archives and options: `dydx` · Markets: perp
 
 ## Support matrix
 
-| Channel | Canonical record |
+!!! note "Every row is archived losslessly; this table is about `read` only"
+    "Not normalized" in this table means the row is not converted into a canonical record by `read`.
+    Every original message is still compressed 100% losslessly by `pack` and restored byte for byte by
+    `unpack` and `read --raw`. In `read --summary` such rows count as `rows_unsupported`; rows the
+    parser does not recognise count as `rows_unknown`. Both are archived just the same.
+
+| Channel | Canonical record (`read`) |
 |---|---|
 | `v4_trades` | trade |
 | `v4_orderbook` | orderbook (snapshot / update) |
 | `v4_candles` | candle |
 | `v4_markets` | derivative (oracle price as index, next funding, open interest) |
-| `connected`, other types | unsupported |
-
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+| `connected`, `unsubscribed`, `error` and any type other than `subscribed` / `channel_data` | not normalized (raw kept losslessly) |
 
 ## Collection and envelope
 
@@ -39,6 +43,14 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 | Exchange field | Canonical field |
 |---|---|
 | `startedAt` / `resolution` / OHLC / `baseTokenVolume` / `usdVolume` / `trades` | candle fields |
+
+**orderbook** (`v4_orderbook`)
+
+| Exchange field | Canonical field |
+|---|---|
+| `subscribed` `contents.bids` / `asks` `{price, size}` | snapshot |
+| `channel_data` `contents.bids` / `asks` `[price, size]` | update (size 0 deletes) |
+| — | seq_*, checksum `null`; event_ts_us = receive time (no exchange time) |
 
 ## Known limits
 

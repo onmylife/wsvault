@@ -4,16 +4,22 @@ Exchange name in archives and options: `upbit` · Markets: spot (KRW, BTC, USDT 
 
 ## Support matrix
 
-| Channel | Canonical record |
+!!! note "Every row is archived losslessly; this table is about `read` only"
+    "Not normalized" in this table means the row is not converted into a canonical record by `read`.
+    Every original message is still compressed 100% losslessly by `pack` and restored byte for byte by
+    `unpack` and `read --raw`. In `read --summary` such rows count as `rows_unsupported`; rows the
+    parser does not recognise count as `rows_unknown`. Both are archived just the same.
+
+| Channel | Canonical record (`read`) |
 |---|---|
 | `trade` (`ty`) | trade |
 | `ticker` | ticker |
 | `orderbook` | orderbook (snapshot) |
 | `candle.1s`, `candle.1m` | candle |
 | collector best-quote rows (`c`, `a`/`b`) | bbo |
-| other `ty` values | unsupported |
+| `ty` values other than the above (none in the A1 data) | not normalized (raw kept losslessly) |
 
-Rows the parser knows but that have no canonical record count as `rows_unsupported` in `read --summary`; rows it does not recognise count as `rows_unknown`.
+A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 0 rows not normalized.
 
 ## Collection and envelope
 
@@ -59,6 +65,17 @@ Rows the parser knows but that have no canonical record count as `rows_unsupport
 | `cdttmu` | open_ts_us |
 | `op` / `hp` / `lp` / `tp` | open / high / low / close |
 | `catv` / `catp` | vol_base / turnover_quote |
+
+**bbo** (collector best-quote rows)
+
+| Exchange field | Canonical field |
+|---|---|
+| `c` | symbol / raw_symbol |
+| `b` / `bs` | bid_px / bid_qty (that side `null` when its price or size is 0) |
+| `a` / `as` | ask_px / ask_qty (likewise) |
+| (computed) | mid_px / spread, with both sides |
+| `t` | event_ts_us |
+| — | update_id `null` |
 
 ## Known limits
 
