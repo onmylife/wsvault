@@ -1,0 +1,70 @@
+site_name: WSVault
+site_description: Lossless archives of WebSocket market data, with a catalog you can scan without decoding.
+docs_dir: docs
+strict: true
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+  palette:
+    - scheme: default
+      toggle: { icon: material/brightness-7, name: Dark mode }
+    - scheme: slate
+      toggle: { icon: material/brightness-4, name: Light mode }
+markdown_extensions:
+  - tables
+  - admonition
+  - toc: { permalink: true }
+  - pymdownx.superfences
+  - pymdownx.highlight
+validation:
+  links:
+    not_found: warn
+    anchors: warn
+nav:
+  - Home: index.md
+  - Getting started:
+      - Install: getting-started/install.md
+      - Quick start: getting-started/quickstart.md
+  - Guide:
+      - Compression levels: guide/compression-levels.md
+      - Collector spec: guide/collector-spec.md
+      - Merging and migration: guide/merging-and-migration.md
+  - Specification:
+      - Container (WSA4): spec/container.md
+      - Canonical schema: spec/canonical.md
+  - Exchanges:
+      - Overview: exchanges/index.md
+      - Upbit: exchanges/upbit.md
+      - Bithumb: exchanges/bithumb.md
+      - Binance: exchanges/binance.md
+      - Coinone: exchanges/coinone.md
+      - Korbit: exchanges/korbit.md
+      - MEXC: exchanges/mexc.md
+      - Hyperliquid: exchanges/hyperliquid.md
+      - OKX: exchanges/okx.md
+      - Bybit: exchanges/bybit.md
+      - Bitget: exchanges/bitget.md
+      - Gate: exchanges/gate.md
+      - Coinbase: exchanges/coinbase.md
+      - Kraken: exchanges/kraken.md
+      - KuCoin: exchanges/kucoin.md
+      - HTX: exchanges/htx.md
+      - Bitfinex: exchanges/bitfinex.md
+      - Bitstamp: exchanges/bitstamp.md
+      - Crypto.com: exchanges/cryptocom.md
+      - Deribit: exchanges/deribit.md
+      - BingX: exchanges/bingx.md
+      - dYdX: exchanges/dydx.md
+      - Gemini: exchanges/gemini.md
+      - Phemex: exchanges/phemex.md
+      - WhiteBIT: exchanges/whitebit.md
+  - Reference:
+      - Command line: reference/cli.md
+      - Python: reference/python.md
+      - Node.js: reference/nodejs.md
+      - Benchmarks: reference/benchmarks.md
+  - Changelog: changelog.md

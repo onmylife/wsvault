@@ -1,0 +1,259 @@
+# Command line
+
+`wsvault` has five commands for data and three for diagnosis. Every command reads every container
+(WSA1–WSA4, told apart by their first bytes) and prints JSON on stdout unless it writes data there
+(`read`, `events`); `inspect` of a folder prints a table unless `--json` is given.
+
+| Command | Does |
+|---|---|
+| `pack` | compress files, folders or archives; change the level; merge into bundles (`--append`, `--group-by`) |
+| `unpack` | restore the original bytes (a bundle: one file per member) |
+| `read` | Canonical Schema records, or the original lines with `--raw` |
+| `verify` | restore to nowhere and check every SHA-256 |
+| `inspect` | what an archive or a folder holds, from the file ends |
+| `events`, `explain`, `diff` | diagnosis, for developing the format |
+
+**Times** (`--from`, `--to`) are epoch seconds, milliseconds or microseconds, or
+`YYYY-MM-DD[THH:MM[:SS]][Z]` in UTC; `--from` is inclusive and `--to` exclusive. They select by
+receive time.
+
+**Threads** (`-j N`): output is byte-identical for any N.
+
+**Exit codes:** `0` success; `1` an error (the message is on stderr; `verify` fails when any file
+fails); `2` a usage error (unknown option, missing argument).
+
+**Protected folders:** output is refused inside any folder that contains a file named
+`.wsvault-protect` (or under such a folder), so managed copies are never written to by accident.
+
+This page is generated from `wsvault <command> --help` (`scripts/docs_cli.py`).
+
+## Data commands
+
+### `pack`
+
+```text
+Compress JSONL / zstd JSONL files or archives into a .wsvault archive.
+
+One input of one file makes a plain archive; several make a bundle (each file a member, restored byte for byte by `unpack`). Folders are read recursively. An archive given alone is converted: with -l it is re-encoded at that level (--fast: only its lanes re-coded); without -l its blocks are kept and only labels and catalog are rewritten.
+
+Usage: wsvault pack [OPTIONS] <INPUTS>...
+
+Arguments:
+  <INPUTS>...
+          
+
+Options:
+  -o, --out <OUT>
+          Output archive (with --group-by: output folder). Default for one file input: its name with .wsvault, next to it
+
+  -l, --level <LEVEL>
+          1 raw, 2 fast, 3 edge (zstd 3), 4 archive (default), 5 cold (LZMA2 / brotli per lane)
+
+      --append
+          Add the inputs to an existing archive (-o, else the first input). Members of the same name and bytes are skipped; the same name with other bytes is an error
+
+      --copy
+          With --append: write a new copy (verified, renamed) instead of appending in place
+
+      --replace
+          With --append: replace members of the same name that have other bytes
+
+      --in-place
+          Replace the one archive input by the result (written to .tmp, verified, renamed)
+
+      --fast
+          Archive input with -l: re-code its lanes with the level's codec only (no re-parsing; larger than a full re-encode)
+
+      --group-by <day|month|year>
+          One archive per exchange, market, stream and period: {exchange}_{market}_{period}_{stream}.wsvault in -o
+
+      --max-bundle-size <SIZE>
+          With --group-by: start a new part (_part02, ...) once an archive reaches this size
+          
+          [default: 2G]
+
+  -j, --threads <THREADS>
+          Encode up to N blocks at once (the archive is the same for any N)
+          
+          [default: 1]
+
+      --catalog <CATALOG>
+          Catalog: full (symbols and record kinds from the parsers) or basic (rows and receive times)
+          
+          [default: full]
+
+      --canonical
+          Leave the source file name out of the metadata (same input, same bytes)
+
+      --exchange <EXCHANGE>
+          Exchange of the rows (e.g. binance, okx, bybit)
+
+      --market <MARKET>
+          Market: spot, perp, futures, or deriv (rows may name their own market)
+
+      --stream <STREAM>
+          Stream (e.g. trade, orderbook, ticker, raw)
+
+      --meta <KEY=VALUE>
+          Further metadata, KEY=VALUE (repeatable)
+
+      --adapter <ADAPTER>
+          Expert: adapter instead of the level's choice
+
+      --codec <CODEC>
+          Expert: codec instead of the level's choice (raw, zstd3, zstd19, zstd22, lzma2, lzma2_text, brotli, lzma2_brotli)
+
+      --block-mib <BLOCK_MIB>
+          Expert: block size in MiB instead of the stream's default
+
+  -h, --help
+          Print help (see a summary with '-h')
+```
+
+### `unpack`
+
+```text
+Restore an archive's original bytes (a bundle: one file per member into a folder)
+
+Usage: wsvault unpack [OPTIONS] <ARCHIVE>
+
+Arguments:
+  <ARCHIVE>  
+
+Options:
+  -o, --out <OUT>          Output file (a bundle: folder). Default: the archive name without .wsvault
+      --member <MEMBER>    Bundle members to restore: exact names or name parts (repeatable)
+      --from <FROM>        Bundle members whose rows reach this receive time or later (epoch or YYYY-MM-DD[THH:MM])
+      --to <TO>            Bundle members with rows before this receive time
+  -j, --threads <THREADS>  Decode up to N blocks in parallel (plain archives) [default: 1]
+  -h, --help               Print help
+```
+
+### `read`
+
+```text
+Rows of archives, JSONL or zstd files: Canonical Schema v1 records (trade, bbo, ticker, orderbook, derivative, candle) with exact decimals, or the original lines with --raw
+
+Usage: wsvault read [OPTIONS] <FILES>...
+
+Arguments:
+  <FILES>...  
+
+Options:
+      --raw                      The original JSONL lines instead of records
+  -t, --type <TYPES>             Record types (repeat or comma-separate)
+  -s, --symbol <SYMBOLS>         Symbols: canonical (BTC-KRW) or the exchange's (KRW-BTC); repeat or comma-separate
+      --from <FROM>              Inclusive start of the receive time: epoch s/ms/us or YYYY-MM-DD[THH:MM[:SS]][Z] (UTC)
+      --to <TO>                  Exclusive end
+      --member <MEMBER>          Bundle members whose name contains this (--raw)
+      --exchange <EXCHANGE>      Exchange of every input (default: the archive's labels or file name)
+      --market <MARKET>          Market of every input: spot, perp, futures
+      --limit <LIMIT>            Stop after this many records (rows with --raw)
+  -j, --threads <THREADS>        Decode threads (read-ahead); output is the same for any N [default: 1]
+      --summary                  Record and row counts per file as JSON instead of the records
+      --source-row <SOURCE_ROW>  Print the original line of row N (0-based, the records' recv_seq) of one input
+      --include-backfill         Also write trades recovered from REST history (is_backfill)
+      --grep <GREP>              --raw: keep only lines containing this text
+      --merge-ts                 --raw: merge the rows of all inputs by receive time
+      --no-index                 --raw: decode every block (no index skipping)
+      --stats                    --raw: skip / decode statistics as JSON on stderr
+  -h, --help                     Print help
+```
+
+### `verify`
+
+```text
+Restore archives to nowhere, checking every block, member and file SHA-256
+
+Usage: wsvault verify [OPTIONS] <FILES>...
+
+Arguments:
+  <FILES>...  
+
+Options:
+  -j, --threads <THREADS>  Decode up to N blocks in parallel [default: 1]
+  -h, --help               Print help
+```
+
+### `inspect`
+
+```text
+What an archive or a folder holds: format, labels, members, symbols, record kinds, time range and coverage, read from the file ends without decoding. A folder (or several paths) gives a table per exchange, market and stream; filters pick files
+
+Usage: wsvault inspect [OPTIONS] <PATHS>...
+
+Arguments:
+  <PATHS>...  
+
+Options:
+      --json                 The scan as JSON (groups and every file's entry), also for one file. Without it one file gives its full detail (JSON) and folders a table
+      --members              One archive: also list its members (from the catalog)
+      --exchange <EXCHANGE>  
+      --market <MARKET>      
+      --stream <STREAM>      
+  -s, --symbol <SYMBOLS>     Files holding any of these symbols (needs a catalog)
+  -t, --type <TYPES>         Files holding records of any of these types (needs a catalog)
+      --from <FROM>          Files with rows at or after this receive time
+      --to <TO>              Files with rows before this receive time
+      --cache <CACHE>        Keep entries in this file between runs (outside protected folders); unchanged files are not opened again
+  -j, --threads <THREADS>    Files read at once
+  -h, --help                 Print help
+```
+
+## Diagnosis
+
+### `events`
+
+```text
+Diagnosis: market events of matching rows (trade / ticker price, qty, side; order-book best bid / ask) as TSV; --summary prints totals per kind
+
+Usage: wsvault events [OPTIONS] <FILES>...
+
+Arguments:
+  <FILES>...  
+
+Options:
+  -s, --symbol <SYMBOLS>   
+      --from <FROM>        
+      --to <TO>            
+      --member <MEMBER>    Bundle members whose name contains this
+      --limit <LIMIT>      
+      --merge-ts           
+      --no-index           
+  -j, --threads <THREADS>  [default: 1]
+      --summary            
+  -h, --help               Print help
+```
+
+### `explain`
+
+```text
+Diagnosis: where the bytes of an archive go (adapter, codec, ratio and lane groups per block)
+
+Usage: wsvault explain [OPTIONS] <FILE>
+
+Arguments:
+  <FILE>  
+
+Options:
+      --json  
+      --deep  Also split lane group 3 (fallback / sparse-correction / cross-stream lanes)
+  -h, --help  Print help
+```
+
+### `diff`
+
+```text
+Diagnosis: compare two archives (ratio, adapter mix, fast-path rate, lane shares, field templates)
+
+Usage: wsvault diff [OPTIONS] <A> <B>
+
+Arguments:
+  <A>  
+  <B>  
+
+Options:
+      --json             
+      --sample <SAMPLE>  Rows sampled per member (or adapter) for the field-template comparison [default: 10000]
+  -h, --help             Print help
+```

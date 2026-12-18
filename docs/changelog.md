@@ -1,0 +1,44 @@
+# Changelog
+
+## 0.6.0 (unreleased)
+
+**The command line is new:** five commands for data (`pack`, `unpack`, `read`, `verify`,
+`inspect`) and three for diagnosis (`events`, `explain`, `diff`). The other commands of 0.5 are
+removed; see the [command map](guide/merging-and-migration.md#commands-of-05). Archives of 0.5 and
+older are read as before, and 0.5.1 reads 0.6.0 archives.
+
+- `pack -l 1–5`: levels raw, fast, edge, archive (default), cold. One input makes an archive,
+  several a bundle. An archive input is re-encoded with `-l` (`--fast`: lanes re-coded only) or,
+  without `-l`, keeps its blocks while labels and catalog are rewritten. `--in-place` replaces the
+  input after a round-trip check.
+- `pack --append` adds members in place, protected by a journal that the next run uses to undo a
+  run cut short; `--copy` and `--replace` write a verified copy instead.
+- `pack DIR -o OUT --group-by day|month|year [--max-bundle-size 2G]`: one bundle per exchange,
+  market, stream and period, deduplicated by name and SHA-256.
+- **Catalog:** every archive carries a summary of what it holds (symbols, record kinds, rows per
+  kind, time ranges, minute coverage) between its blocks and its footer. `inspect DIR` reads only
+  file ends, in parallel, with filters and an optional cache.
+- `unpack --member / --from / --to` restores part of a bundle, decoding only its blocks.
+- `read` (was `normalize`; `read --raw` was `cat`), `verify`, `events`, `explain`, `diff` keep
+  their output.
+- Output is refused inside folders marked with a `.wsvault-protect` file.
+- Python and Node.js: `pack`, `unpack`, `verify`, `inspect`, `scan`, `read`, `rows`, `events`,
+  `explain`, `source_row` / `sourceRow`.
+- Removed: writing WSA2, `search` and `index` (with their SQLite dependency).
+
+## 0.5.1 (2026-12-17)
+
+- `pack --threads N` encodes up to N blocks at once; the archive is byte-identical for any N.
+- `normalize` reads WSA1 / WSA2 archives of one row stream.
+
+## 0.5.0 (2026-12-17)
+
+**Update readers first:** 0.4.0 and older cannot open WSA4.
+
+- `pack` writes WSA4: the WSA3 blocks plus labels (exchange, market, stream, source name,
+  `--meta`), from the options or the collector file name.
+- `normalize`: Canonical Schema v1 records for 24 exchanges, with exact decimals; Python and
+  Node.js bindings.
+- Encoder: Hyperliquid adapter, quoted decimals and cross-column predictors in the generic column
+  coder, relative levels in the order-book coder, larger blocks, brotli and a lane search for
+  one-block files.
