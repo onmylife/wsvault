@@ -1,6 +1,6 @@
 # Changelog
 
-## Next (unreleased)
+## 0.6.1 (2026-12-19)
 
 - **Eight more exchanges in `read`:** Backpack (spot and perps: trades, best quotes, book updates,
   mark price and funding, open interest, candles), Bitso (trades, REST book snapshots), Bitvavo
