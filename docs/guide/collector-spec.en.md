@@ -13,7 +13,7 @@ okx_deriv_20261216T220000Z_raw_run-1797442218226-686816.jsonl.zst
 
 | Part | Rule |
 |---|---|
-| `exchange` | lower-case letters and digits only (no `_`, `.`, `-`); never change the spelling once chosen. The 24 names with a parser are listed in [Exchanges](../exchanges/index.md). The legacy `binancef` reads as Binance `perp`. |
+| `exchange` | lower-case letters and digits only (no `_`, `.`, `-`); never change the spelling once chosen. The 32 names with a parser are listed in [Exchanges](../exchanges/index.md). The legacy `binancef` reads as Binance `perp`. |
 | `market` | `spot`, `perp` (perpetual), `futures` (dated), or `deriv` (several markets on one connection). Keep the same word for the same connection over time. |
 | time | the start of the UTC hour bucket, exactly 16 characters (`20261217T010000Z`). |
 | `stream` | one word without `_`: `raw`, `trade`, `orderbook`, `top`, `ticker`, `candle`, `liq`, `mark`, `backfill`, … |

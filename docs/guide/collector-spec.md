@@ -13,7 +13,7 @@ okx_deriv_20261216T220000Z_raw_run-1797442218226-686816.jsonl.zst
 
 | 부분 | 규칙 |
 |---|---|
-| `exchange` | 소문자와 숫자만 씁니다(`_`, `.`, `-` 금지). 한 번 정한 표기는 바꾸지 않습니다. 파서가 있는 24개 이름은 [거래소](../exchanges/index.md)에 있습니다. 예전 이름 `binancef`는 바이낸스 `perp`으로 읽습니다. |
+| `exchange` | 소문자와 숫자만 씁니다(`_`, `.`, `-` 금지). 한 번 정한 표기는 바꾸지 않습니다. 파서가 있는 32개 이름은 [거래소](../exchanges/index.md)에 있습니다. 예전 이름 `binancef`는 바이낸스 `perp`으로 읽습니다. |
 | `market` | `spot`, `perp`(무기한), `futures`(만기 선물), `deriv`(한 연결에 여러 시장). 같은 연결에는 계속 같은 단어를 씁니다. |
 | 시각 | UTC 시간 구간의 시작, 정확히 16자(`20261217T010000Z`). |
 | `stream` | `_` 없는 한 단어: `raw`, `trade`, `orderbook`, `top`, `ticker`, `candle`, `liq`, `mark`, `backfill`, … |

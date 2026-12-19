@@ -24,7 +24,7 @@
 |---|---|
 | `pack` | 파일·폴더·아카이브를 `.wsvault`로 압축, 레벨 변경, 일·월·연 단위 번들로 병합 |
 | `unpack` | 원본 바이트 복원 (번들은 멤버별 또는 시간 범위로 일부만) |
-| `read` | 24개 거래소의 [Canonical 레코드](https://onmylife.github.io/wsvault/spec/canonical/) (체결, 최우선 호가, 티커, 호가창, 파생상품, 캔들) |
+| `read` | 32개 거래소의 [Canonical 레코드](https://onmylife.github.io/wsvault/spec/canonical/) (체결, 최우선 호가, 티커, 호가창, 파생상품, 캔들) |
 | `verify` | 전체 복원과 SHA-256 확인 |
 | `inspect` | 폴더 안 아카이브의 거래소·심볼·레코드 종류·시간 범위·분 단위 커버리지를 파일 끝 몇 KB만 읽고 표시 |
 
@@ -76,12 +76,12 @@ for rec in wsvault.read("archive/", types="trade", symbols="BTC-KRW", start="202
 
 ## 지원 거래소
 
-**정규화 24곳** (`read`가 레코드를 냄): 업비트, 빗썸, 코인원, 코빗, 바이낸스, MEXC, Hyperliquid, OKX, Bybit,
+**정규화 32곳** (`read`가 레코드를 냄): 업비트, 빗썸, 코인원, 코빗, 바이낸스, MEXC, Hyperliquid, OKX, Bybit,
 Bitget, Gate, Coinbase, Kraken, KuCoin, HTX, Bitfinex, Bitstamp, Crypto.com, Deribit, BingX, dYdX v4, Gemini,
-Phemex, WhiteBIT. 거래소별 채널, 필드 매핑, 알려진 한계는 [거래소](https://onmylife.github.io/wsvault/exchanges/)
+Phemex, WhiteBIT, Backpack, Bitso, Bitvavo, Coincheck, Independent Reserve, Indodax, MAX, Tokocrypto. 거래소별 채널, 필드 매핑, 알려진 한계는 [거래소](https://onmylife.github.io/wsvault/exchanges/)
 페이지에 있습니다.
 
-**보관 전용 19곳**도 똑같이 무손실로 압축·복원되며, 파서가 추가되면 다시 압축하지 않고 바로 레코드로 읽힙니다.
+**보관 전용 11곳**도 똑같이 무손실로 압축·복원되며, 파서가 추가되면 다시 압축하지 않고 바로 레코드로 읽힙니다.
 
 ## 다운로드
 
@@ -120,7 +120,7 @@ mkdocs serve
 
 Lossless archives of WebSocket market data (JSONL), with a catalog you can scan without decoding.
 `pack` keeps a collector's hourly files at a few percent of their size, `unpack` restores them byte
-for byte (SHA-256 checked), `read` streams normalized records for 24 exchanges, and `inspect`
+for byte (SHA-256 checked), `read` streams normalized records for 32 exchanges, and `inspect`
 tells what a folder of archives holds from the last few kilobytes of each file.
 
 **📖 [Documentation → onmylife.github.io/wsvault/en](https://onmylife.github.io/wsvault/en/)** ·

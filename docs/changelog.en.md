@@ -1,5 +1,20 @@
 # Changelog
 
+## Next (unreleased)
+
+- **Eight more exchanges in `read`:** Backpack (spot and perps: trades, best quotes, book updates,
+  mark price and funding, open interest, candles), Bitso (trades, REST book snapshots), Bitvavo
+  (trades, book updates, 24-hour tickers, candles), Coincheck (trades, book updates), Independent
+  Reserve (trades, each once although it comes on every ticker channel), Indodax (trades, book
+  snapshots), MAX (trades, books, tickers, candles), Tokocrypto (trades, 20-level books, tickers).
+  Taker sides and units were checked on collected data; order-by-order feeds with no snapshot
+  (Bitso `diff-orders`, Independent Reserve order events) stay not normalized (raw kept losslessly).
+  Archives of these exchanges packed earlier are read as they are; `pack ARCHIVE -o NEW` (no `-l`)
+  refreshes their catalog.
+- A row holding several messages of one WebSocket frame (`"m":{..} {..}`, Indodax) gives the
+  records of every message instead of counting as `rows_unknown`.
+- Symbols ending in `IDR` and `TWD` are split (`BTCIDR` → `BTC-IDR`).
+
 ## 0.6.0 (2026-12-19)
 
 **The command line is new:** five commands for data (`pack`, `unpack`, `read`, `verify`,

@@ -111,6 +111,14 @@ nav:
       - Gemini: exchanges/gemini.md
       - Phemex: exchanges/phemex.md
       - WhiteBIT: exchanges/whitebit.md
+      - Backpack: exchanges/backpack.md
+      - Bitso: exchanges/bitso.md
+      - Bitvavo: exchanges/bitvavo.md
+      - Coincheck: exchanges/coincheck.md
+      - Independent Reserve: exchanges/indepres.md
+      - Indodax: exchanges/indodax.md
+      - MAX: exchanges/max.md
+      - Tokocrypto: exchanges/tokocrypto.md
   - 레퍼런스:
       - 명령줄: reference/cli.md
       - Python: reference/python.md

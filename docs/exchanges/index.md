@@ -9,7 +9,7 @@
     각 거래소 페이지의 '정규화 미변환'은 `read`가 그 행으로 표준 레코드를 만들지 않는다는 뜻일 뿐입니다. `pack`은
     모든 원본 메시지를 100% 무손실로 저장하고, `unpack`과 `read --raw`가 바이트 단위로 그대로 복원합니다.
 
-## 정규화 (24)
+## 정규화 (32)
 
 T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ 옵션은 체결만, `option_trade`로
 
@@ -39,18 +39,24 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | [Gemini](gemini.md) | spot | ✓ | | | ✓ | | ✓ |
 | [Phemex](phemex.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
 | [WhiteBIT](whitebit.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | | |
+| [Backpack](backpack.md) | spot, perp | ✓ | ✓ | | ✓ | ✓ | ✓ |
+| [Bitso](bitso.md) | spot | ✓ | | | ✓ | | |
+| [Bitvavo](bitvavo.md) | spot | ✓ | | ✓ | ✓ | | ✓ |
+| [Coincheck](coincheck.md) | spot | ✓ | | | ✓ | | |
+| [Independent Reserve](indepres.md) | spot | ✓ | | | | | |
+| [Indodax](indodax.md) | spot | ✓ | | | ✓ | | |
+| [MAX](max.md) | spot | ✓ | | ✓ | ✓ | | ✓ |
+| [Tokocrypto](tokocrypto.md) | spot | ✓ | | ✓ | ✓ | | |
 
 ✓는 그 거래소의 어떤 채널이 해당 레코드를 만든다는 뜻입니다. 거래소별 페이지에 채널, 필드 매핑, 알려진
 한계가 있습니다.
 
-## 보관 전용 (19)
+## 보관 전용 (11)
 
 | 거래소 | 거래소 | 거래소 | 거래소 |
 |---|---|---|---|
 | bitFlyer (`bitflyer`) | GMO Coin (`gmocoin`) | BitoPro (`bitopro`) | Bitkub (`bitkub`) |
-| Indodax (`indodax`) | BTC Markets (`btcmarkets`) | BtcTurk (`btcturk`) | Bitso (`bitso`) |
-| Bitvavo (`bitvavo`) | Foxbit (`foxbit`) | MAX (`max`) | Coincheck (`coincheck`) |
-| Backpack (`backpack`) | Independent Reserve (`indepres`) | Tokocrypto (`tokocrypto`) | Lighter (`lighter`) |
+| BTC Markets (`btcmarkets`) | BtcTurk (`btcturk`) | Foxbit (`foxbit`) | Lighter (`lighter`) |
 | BloFin (`blofin`) | bitbank (`bitbank`) | CoinDCX (`coindcx`) | |
 
 [수집기 규격](../guide/collector-spec.md)의 파일 이름과 봉투로 수집해 두면, 파서가 추가되는 순간 그 아카이브를

@@ -11,7 +11,7 @@ rows and the catalog their rows, times and coverage (`parser_version: 0`).
     those rows. `pack` stores every original message 100% losslessly, and `unpack` and `read --raw`
     restore it byte for byte.
 
-## Normalized (24)
+## Normalized (32)
 
 T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ option trades only, as `option_trade`
 
@@ -41,18 +41,24 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ op
 | [Gemini](gemini.md) | spot | ✓ | | | ✓ | | ✓ |
 | [Phemex](phemex.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
 | [WhiteBIT](whitebit.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | | |
+| [Backpack](backpack.md) | spot, perp | ✓ | ✓ | | ✓ | ✓ | ✓ |
+| [Bitso](bitso.md) | spot | ✓ | | | ✓ | | |
+| [Bitvavo](bitvavo.md) | spot | ✓ | | ✓ | ✓ | | ✓ |
+| [Coincheck](coincheck.md) | spot | ✓ | | | ✓ | | |
+| [Independent Reserve](indepres.md) | spot | ✓ | | | | | |
+| [Indodax](indodax.md) | spot | ✓ | | | ✓ | | |
+| [MAX](max.md) | spot | ✓ | | ✓ | ✓ | | ✓ |
+| [Tokocrypto](tokocrypto.md) | spot | ✓ | | ✓ | ✓ | | |
 
 A ✓ means some channel of the exchange gives that record; each page lists the channels, the
 field mapping and the known limits.
 
-## Archive-only (19)
+## Archive-only (11)
 
 | Exchange | Exchange | Exchange | Exchange |
 |---|---|---|---|
 | bitFlyer (`bitflyer`) | GMO Coin (`gmocoin`) | BitoPro (`bitopro`) | Bitkub (`bitkub`) |
-| Indodax (`indodax`) | BTC Markets (`btcmarkets`) | BtcTurk (`btcturk`) | Bitso (`bitso`) |
-| Bitvavo (`bitvavo`) | Foxbit (`foxbit`) | MAX (`max`) | Coincheck (`coincheck`) |
-| Backpack (`backpack`) | Independent Reserve (`indepres`) | Tokocrypto (`tokocrypto`) | Lighter (`lighter`) |
+| BTC Markets (`btcmarkets`) | BtcTurk (`btcturk`) | Foxbit (`foxbit`) | Lighter (`lighter`) |
 | BloFin (`blofin`) | bitbank (`bitbank`) | CoinDCX (`coindcx`) | |
 
 Collect them with the [Collector spec](../guide/collector-spec.md) file names and envelope, and
