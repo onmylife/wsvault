@@ -117,7 +117,8 @@ wsvault pack old_hours/ -o archive/ --group-by day --append   # 일 단위 번�
 
 | 0.5 | 0.6.0 |
 |---|---|
-| `wrap`, `pack-v3`, `bundle` | `pack` |
+| `pack-v3`, `bundle` | `pack` |
+| `wrap` (WSV1 `.wsv` → 멤버 목록을 살린 WSA2) | 그대로 대응하는 명령 없음. [아래](#wrap-and-wsv) 참고 |
 | `restore`, `unpack-v3`, `unbundle` | `unpack` |
 | `cat` | `read --raw` |
 | `normalize` | `read` |
@@ -127,3 +128,17 @@ wsvault pack old_hours/ -o archive/ --group-by day --append   # 일 단위 번�
 | `remux` | `pack ARCHIVE -o NEW --exchange …` (`-l` 없이) |
 | `upgrade`, `convert`, `upgrade-dir` | `pack … --in-place` 또는 `pack DIR -o OUT --group-by …` |
 | `search`, `index` | 필터를 준 `inspect DIR` (그리고 `--cache`) |
+
+### `wrap`과 `.wsv` {#wrap-and-wsv}
+
+0.5의 `wrap`은 WSV1 컨테이너(`.wsv`, 여러 JSONL을 담은 zstd 스트림)를 멤버 목록을 살린 WSA2로 감쌌습니다.
+0.6.0에는 WSA2 쓰기가 없고, `pack`은 `.wsv`를 **멤버별로 나누지 않습니다.**
+
+| 입력 | 0.6.0 `pack` 결과 |
+|---|---|
+| `.wsv` 파일을 직접 | 첫 바이트로 zstd 파일로 판단해 **멤버 하나**로 저장합니다. 이름은 파일 이름(`day.wsv`), 내용은 zstd를 푼 WSV1 컨테이너 바이트입니다. JSONL이 아니므로 `read`가 레코드를 내지 못하고(목차 `parser_version` 0), `unpack`은 `.wsv` 파일이 아니라 풀린 WSV1 바이트를 돌려줍니다. |
+| `.wsv`가 든 폴더 | `.wsv`는 입력으로 고르지 않습니다(`.wsvault`, `.jsonl`, `.jsonl.zst`만). |
+| `wrap`이 만든 WSA2(또는 WSA1) 파일 | WSV1 멤버마다 번들 멤버가 됩니다(이름 끝의 `.zst`는 빠짐). 행 단위로 복원·정규화됩니다. |
+
+그래서 `.wsv`를 멤버별 번들로 옮기려면, 이미 있는 WSA2 파일을 `pack`에 주거나, `.wsv`를 0.5.1의 `wrap`으로
+WSA2로 만든 뒤 `pack`하세요.

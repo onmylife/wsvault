@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.0 (unreleased)
+## 0.6.0 (2026-12-19)
 
 **The command line is new:** five commands for data (`pack`, `unpack`, `read`, `verify`,
 `inspect`) and three for diagnosis (`events`, `explain`, `diff`). The other commands of 0.5 are

@@ -1,6 +1,6 @@
 # 변경 이력
 
-## 0.6.0 (미출시)
+## 0.6.0 (2026-12-19)
 
 **명령줄이 새로 바뀌었습니다:** 데이터용 명령 다섯 개(`pack`, `unpack`, `read`, `verify`, `inspect`)와 진단용 세
 개(`events`, `explain`, `diff`). 0.5의 나머지 명령은 제거되었습니다. [명령 대응표](guide/merging-and-migration.md#commands-of-05)

@@ -123,7 +123,8 @@ older cannot read WSA4.
 
 | 0.5 | 0.6.0 |
 |---|---|
-| `wrap`, `pack-v3`, `bundle` | `pack` |
+| `pack-v3`, `bundle` | `pack` |
+| `wrap` (WSV1 `.wsv` → WSA2 keeping its member list) | no direct counterpart; see [below](#wrap-and-wsv) |
 | `restore`, `unpack-v3`, `unbundle` | `unpack` |
 | `cat` | `read --raw` |
 | `normalize` | `read` |
@@ -133,3 +134,18 @@ older cannot read WSA4.
 | `remux` | `pack ARCHIVE -o NEW --exchange …` (no `-l`) |
 | `upgrade`, `convert`, `upgrade-dir` | `pack … --in-place` or `pack DIR -o OUT --group-by …` |
 | `search`, `index` | `inspect DIR` with filters (and `--cache`) |
+
+### `wrap` and `.wsv` {#wrap-and-wsv}
+
+`wrap` in 0.5 put a WSV1 container (`.wsv`, a zstd stream holding several JSONL files) into a WSA2
+file that kept its member list. 0.6.0 writes no WSA2, and `pack` **does not split a `.wsv` into its
+members.**
+
+| Input | Result of 0.6.0 `pack` |
+|---|---|
+| a `.wsv` file itself | taken as a zstd file by its first bytes and stored as **one member**: named after the file (`day.wsv`), holding the decompressed WSV1 container bytes. They are not JSONL, so `read` gives no records (catalog `parser_version` 0), and `unpack` returns the decompressed WSV1 bytes, not the `.wsv` file. |
+| a folder with `.wsv` files | `.wsv` files are not picked as inputs (only `.wsvault`, `.jsonl`, `.jsonl.zst`). |
+| a WSA2 (or WSA1) file written by `wrap` | each WSV1 member becomes a bundle member (a trailing `.zst` dropped from its name), restored and normalized row by row. |
+
+To move a `.wsv` into a per-member bundle, give `pack` the WSA2 file you already have, or make one
+from the `.wsv` with 0.5.1's `wrap` and pack that.
