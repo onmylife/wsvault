@@ -32,7 +32,7 @@ This page is generated from `wsvault <command> --help` (`scripts/docs_cli.py`).
 ### `pack`
 
 ```text
-Compress JSONL / zstd JSONL files or archives into a .wsvault archive.
+Compress JSONL, zstd, gzip, ZIP, tar.gz or WSVault inputs into a .wsvault archive.
 
 One input of one file makes a plain archive; several make a bundle (each file a member, restored byte for byte by `unpack`). Folders are read recursively. An archive given alone is converted: with -l it is re-encoded at that level (--fast: only its lanes re-coded); without -l its blocks are kept and only labels and catalog are rewritten.
 
@@ -124,18 +124,19 @@ Arguments:
   <ARCHIVE>  
 
 Options:
-  -o, --out <OUT>          Output file (a bundle: folder). Default: the archive name without .wsvault
-      --member <MEMBER>    Bundle members to restore: exact names or name parts (repeatable)
-      --from <FROM>        Bundle members whose rows reach this receive time or later (epoch or YYYY-MM-DD[THH:MM])
-      --to <TO>            Bundle members with rows before this receive time
-  -j, --threads <THREADS>  Decode up to N blocks in parallel (plain archives) [default: 1]
-  -h, --help               Print help
+      --allow-derived-mismatch  Keep an unverified single file only on a derived-amount block SHA mismatch. CRC, decoding and all other checks remain strict. Uses one thread
+  -o, --out <OUT>               Output file (a bundle: folder). Default: the archive name without .wsvault
+      --member <MEMBER>         Bundle members to restore: exact names or name parts (repeatable)
+      --from <FROM>             Bundle members whose rows reach this receive time or later (epoch or YYYY-MM-DD[THH:MM])
+      --to <TO>                 Bundle members with rows before this receive time
+  -j, --threads <THREADS>       Decode up to N blocks in parallel (plain archives) [default: 1]
+  -h, --help                    Print help
 ```
 
 ### `read`
 
 ```text
-Rows of archives, JSONL or zstd files: Canonical Schema v1 records (trade, bbo, ticker, orderbook, derivative, candle, option_trade) with exact decimals, or the original lines with --raw
+Rows of archives, JSONL, zstd, gzip, ZIP or tar.gz files: Canonical Schema v1 records (trade, bbo, ticker, orderbook, derivative, candle, option_trade) with exact decimals, or the original lines with --raw
 
 Usage: wsvault read [OPTIONS] <FILES>...
 

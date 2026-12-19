@@ -14,6 +14,20 @@ exchange documentation alone, and no unit is guessed.
     back byte for byte. "Not normalized" (`rows_unsupported`) only means that `read` makes no
     canonical record of the row.
 
+## Historical L2 without a collector envelope
+
+Bybit `orderbook.<depth>.<symbol>` and OKX `instId/action/ts/asks/bids` downloads
+produce one `orderbook` per row. With no receive clock, the exchange timestamp `ts`
+(Unix milliseconds) provides both `recv_ts_ns = ts × 1,000,000` and
+`event_ts_us = ts × 1,000`. The receive time is a proxy. Do not use it to measure latency.
+The catalog uses the same time. Collector envelopes retain their existing clock rules.
+
+Bybit `snapshot` and `delta` use `data.b` and `data.a`, the topic depth and `data.u`
+for both sequence bounds. The linear `*_ob500.data` filenames default to `perp`.
+Use `--market spot` for spot data. OKX `snapshot` and `update` use the first two
+fields of each `[price, size, count]` or `[price, size, "0", count]` level. Depth is
+`null` and missing sequence numbers stay `null`. The archive retains every field.
+
 ## Types
 
 - **Decimals** are JSON strings with the exchange's own digits (`"0.010"` stays `"0.010"`;
@@ -34,7 +48,7 @@ exchange documentation alone, and no unit is guessed.
 | `exchange` | string | no | exchange name ([list](../exchanges/index.md)) |
 | `market_type` | string | no | `spot`, `perp`, `futures`; `option` (only on `option_trade`) |
 | `symbol` | string | no | `BASE-QUOTE`, upper case (`BTC-USDT`; dated futures `BTC-USD-261225`) |
-| `raw_symbol` | string | no | the symbol as the exchange sent it |
+| `raw_symbol` | string | no | exchange symbol. Tokocrypto depth stream prefixes are uppercased to match trades |
 | `recv_ts_ns` | int | no | receive time (see [Times](#receive-and-exchange-time)) |
 | `event_ts_us` | int | no | exchange time; the receive time where the row has none |
 | `recv_seq` | int | no | 0-based row of the input (`read --source-row N` prints it) |
@@ -85,7 +99,13 @@ Prices of `0` (a day's first tick on some venues) are written as `null`.
 | `seq_start`, `seq_end` | int | yes | first / last update id covered |
 | `seq_prev` | int | yes | id of the previous message, where sent |
 | `checksum` | int | yes | exchange checksum as sent (OKX `books`, Kraken spot, Bitget `books`) |
-| `bids`, `asks` | `[[px, qty], …]` | no | bids descending, asks ascending; in a change, `qty` `"0"` deletes the level |
+| `bids`, `asks` | `[level, …]` | no | bids descending, asks ascending; in a change, `qty` `"0"` deletes the level |
+
+A base level remains `[price, qty_base]`. Inverse levels have a null second slot and one named amount in the third slot.
+OKX USD contracts use `["45677.4", null, {"qty_contracts":"639.8"}]` (contract count, no multiplier).
+Bybit inverse and Deribit inverse perpetuals use `["45677.4", null, {"qty_quote":"20"}]` (USD).
+Never infer base quantity from price. A zero named amount deletes the price on updates.
+An empty side remains `[]`. Consumers must accept both lengths. This does not change BBO or option handling.
 
 Padding levels (price or quantity 0) in snapshots are dropped.
 
@@ -164,8 +184,7 @@ option tickers and option order books are not normalized (`rows_unsupported`; ra
   0.0001, `ETH_USDT` 0.01; KuCoin `XBTUSDTM` 0.001, `ETHUSDTM` 0.01; HTX `BTC-USDT` 0.001,
   `ETH-USDT` 0.01. Other contracts have `base_qty: null`.
 - **Inverse contracts** count in USD: their trades give `quote_qty` (and `raw_contracts`), never
-  `base_qty`. Their order books, whose sizes are USD, are not normalized (`rows_unsupported`; raw rows kept losslessly):
-  Deribit inverse perpetuals, OKX `-USD-SWAP`, Bybit `inverse`.
+  `base_qty`. See the inverse levels above.
 - **Options:** Deribit option trades are [`option_trade`](#option_trade) records. Option tickers,
   books and other exchanges' options are not normalized (`rows_unsupported`; raw rows kept losslessly).
 - **Ticker windows** are not adjusted: a venue whose open / high / low are per trading day keeps
@@ -255,7 +274,7 @@ summary then reports `backfill_records_excluded`.
 | `rows` | rows read |
 | `rows_with_records` | rows that gave one or more records |
 | `records` | records per type |
-| `rows_unsupported` | rows the parser knows but does not normalize (subscription replies, heartbeats, inverse books, option tickers and books, …); stored losslessly like every row, `read --raw` gives them |
+| `rows_unsupported` | rows the parser knows but does not normalize (subscription replies, heartbeats, option tickers and books, …); stored losslessly like every row, `read --raw` gives them |
 | `rows_unknown` | rows of no shape the parser knows: a new channel or envelope, or a missing connection state (stored losslessly as well) |
 | `rows_bad` | rows of a known shape with a required field missing or malformed |
 | `labels_from` | `options`, `metadata`, `file_name` (joined by `+` when they were combined) |
@@ -269,3 +288,11 @@ summary then reports `backfill_records_excluded`.
 
 - `qty_unit` on records, so contract quantities can be given with their unit instead of `null`.
 - A record for volatility indexes (Deribit DVOL), now not normalized (`rows_unsupported`; the raw rows are archived).
+
+## Asia-Pacific markets
+
+Parser version 4 recognizes JPY, TWD, THB, AUD and INR quotes. bitFlyer FX_BTC_JPY and GMO Coin BTC_JPY use the `perp` bucket to distinguish them from spot. This classification implies no funding or contract terms.
+
+## Linear perpetual quantities
+
+BloFin BTC-USDT trades retain `raw_contracts` and multiply by 0.001 for BTC. Lighter market 1 supplies BTC sizes and USD amounts directly. Both books use `qty_base`.

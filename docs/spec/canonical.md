@@ -11,6 +11,20 @@
     `pack`은 모든 거래소의 모든 행을 100% 무손실로 보존하고, `unpack`과 `read --raw`가 바이트 단위로 그대로
     돌려줍니다. '정규화 미변환'(`rows_unsupported`)은 `read`가 그 행으로 표준 레코드를 만들지 않는다는 뜻일 뿐입니다.
 
+## 수집기 엔벨로프가 없는 과거 L2 호가
+
+Bybit `orderbook.<depth>.<symbol>`과 OKX `instId/action/ts/asks/bids` 공식 파일은
+행마다 `orderbook` 하나를 만듭니다. 수신 시계가 없어 거래소 시각 `ts`(Unix 밀리초)를
+`recv_ts_ns = ts × 1,000,000`, `event_ts_us = ts × 1,000`으로 환산합니다.
+카탈로그에도 같은 기준을 씁니다. 이 수신 시각은 대체값이므로 전송 지연을 계산할 수 없습니다.
+수집기 엔벨로프가 있으면 기존 시각 규칙을 따릅니다.
+
+Bybit `snapshot`과 `delta`는 `data.b`, `data.a`와 토픽의 깊이를 쓰고 두 시퀀스 경계에
+`data.u`를 씁니다. 선형 계약의 `*_ob500.data` 파일명은 기본 시장이 `perp`입니다.
+현물 파일은 `--market spot`을 지정하세요. OKX `snapshot`과 `update`는
+`[가격, 수량, 건수]` 또는 `[가격, 수량, "0", 건수]`의 앞 두 필드를 씁니다.
+깊이와 누락된 시퀀스는 `null`입니다. 원본 필드는 모두 아카이브에 보존됩니다.
+
 ## 타입
 
 - **소수**는 거래소가 보낸 자릿수 그대로의 JSON 문자열입니다(`"0.010"`은 `"0.010"` 그대로, 지수 표기는 자릿수를
@@ -30,7 +44,7 @@
 | `exchange` | string | 아니오 | 거래소 이름([목록](../exchanges/index.md)) |
 | `market_type` | string | 아니오 | `spot`, `perp`, `futures`. `option`(`option_trade`에서만) |
 | `symbol` | string | 아니오 | 대문자 `BASE-QUOTE`(`BTC-USDT`, 만기 선물은 `BTC-USD-261225`) |
-| `raw_symbol` | string | 아니오 | 거래소가 보낸 그대로의 심볼 |
+| `raw_symbol` | string | 아니오 | 거래소 심볼. Tokocrypto 호가의 소문자 스트림 접두사는 체결 심볼과 같은 대문자로 기록 |
 | `recv_ts_ns` | int | 아니오 | 수신 시각([시각](#receive-and-exchange-time) 참고) |
 | `event_ts_us` | int | 아니오 | 거래소 시각. 행에 없으면 수신 시각 |
 | `recv_seq` | int | 아니오 | 입력의 0부터 센 행 번호(`read --source-row N`이 그 행을 출력) |
@@ -81,7 +95,13 @@
 | `seq_start`, `seq_end` | int | 예 | 포함된 첫 / 마지막 업데이트 id |
 | `seq_prev` | int | 예 | 직전 메시지의 id(보내는 경우) |
 | `checksum` | int | 예 | 보낸 그대로의 거래소 체크섬(OKX `books`, Kraken 현물, Bitget `books`) |
-| `bids`, `asks` | `[[px, qty], …]` | 아니오 | 매수는 내림차순, 매도는 오름차순. 변경분에서 `qty`가 `"0"`이면 그 레벨 삭제 |
+| `bids`, `asks` | `[level, …]` | 아니오 | 매수는 내림차순, 매도는 오름차순. 변경분에서 `qty`가 `"0"`이면 그 레벨 삭제 |
+
+기준 통화 호가는 기존 `[price, qty_base]` 형식을 유지합니다. 인버스는 두 번째 칸이 null이고 세 번째 칸에 수량 필드 하나가 있습니다.
+OKX USD 계약은 `["45677.4", null, {"qty_contracts":"639.8"}]`처럼 승수를 곱하지 않은 계약 수를 기록합니다.
+Bybit 인버스와 Deribit 인버스 무기한은 `["45677.4", null, {"qty_quote":"20"}]`처럼 USD 금액을 기록합니다.
+가격으로 기준 수량을 추정하지 않습니다. 변경분의 해당 수량이 0이면 가격 레벨을 삭제합니다.
+빈 쪽은 `[]`입니다. 소비자는 두 길이를 모두 허용해야 합니다. BBO와 옵션 처리 방식은 그대로입니다.
 
 스냅샷의 채움용 레벨(가격이나 수량이 0)은 버립니다.
 
@@ -157,8 +177,7 @@
   `BTC-USDT-SWAP` 0.01, `ETH-USDT-SWAP` 0.1, Gate `BTC_USDT` 0.0001, `ETH_USDT` 0.01, KuCoin `XBTUSDTM`
   0.001, `ETHUSDTM` 0.01, HTX `BTC-USDT` 0.001, `ETH-USDT` 0.01. 그 밖의 계약은 `base_qty: null`입니다.
 - **인버스 계약**은 USD 단위로 셉니다. 체결은 `quote_qty`(와 `raw_contracts`)만 내고 `base_qty`는 내지 않습니다.
-  수량이 USD인 호가창은 정규화 미변환입니다(`rows_unsupported`, 원본 무손실 저장): Deribit 인버스 무기한, OKX `-USD-SWAP`,
-  Bybit `inverse`.
+  인버스 호가 수량은 위의 호가 규칙을 따릅니다.
 - **옵션:** Deribit 옵션 체결은 [`option_trade`](#option_trade) 레코드입니다. 옵션 티커·호가창과 다른
   거래소의 옵션은 정규화 미변환입니다(`rows_unsupported`, 원본 무손실 저장).
 - **티커 집계 구간**은 조정하지 않습니다. 시가·고가·저가가 거래일 기준인 거래소는 그대로 두고, 해당 거래소
@@ -243,7 +262,7 @@ WebSocket 공백 뒤 REST 이력에서 복구한 체결(MEXC `"source":"rest-agg
 | `rows` | 읽은 행 수 |
 | `rows_with_records` | 레코드를 하나 이상 만든 행 수 |
 | `records` | 타입별 레코드 수 |
-| `rows_unsupported` | 파서가 알지만 정규화하지 않는 행(구독 응답, 하트비트, 인버스 호가창, 옵션 티커·호가창, …). 다른 행과 똑같이 무손실 저장되며 `read --raw`로 볼 수 있음 |
+| `rows_unsupported` | 파서가 알지만 정규화하지 않는 행(구독 응답, 하트비트, 옵션 티커·호가창, …). 다른 행과 똑같이 무손실 저장되며 `read --raw`로 볼 수 있음 |
 | `rows_unknown` | 파서가 모르는 형태의 행: 새 채널이나 봉투, 또는 연결 상태 누락(역시 무손실 저장) |
 | `rows_bad` | 아는 형태지만 필수 필드가 없거나 잘못된 행 |
 | `labels_from` | `options`, `metadata`, `file_name`(여럿을 합쳤으면 `+`로 연결) |
@@ -257,3 +276,11 @@ WebSocket 공백 뒤 REST 이력에서 복구한 체결(MEXC `"source":"rest-agg
 
 - 레코드에 `qty_unit`을 추가해, 계약 수량을 `null` 대신 단위와 함께 제공.
 - 변동성 지수(Deribit DVOL)용 레코드. 지금은 정규화 미변환(`rows_unsupported`, 원본은 아카이브에 보존).
+
+## 아시아·태평양 시장 구분
+
+파서 버전 4에서 JPY, TWD, THB, AUD, INR를 호가 통화로 구분합니다. bitFlyer FX_BTC_JPY와 GMO Coin BTC_JPY는 현물과 구분하기 위해 `perp`로 분류합니다. 이는 시장 구분용이며 계약 조건이나 펀딩을 추정하지 않습니다.
+
+## 선형 무기한 수량
+
+BloFin BTC-USDT는 원계약 수를 `raw_contracts`에 보관하고 0.001을 곱해 BTC 수량을 냅니다. Lighter 시장 1은 BTC 수량과 USD 거래대금을 직접 제공합니다. 두 시장의 호가 수량은 `qty_base`입니다.

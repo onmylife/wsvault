@@ -1,5 +1,14 @@
 # 변경 이력
 
+## 0.7.0 (2026-12-20)
+
+- **43개 거래소 모두 Canonical 정규화를 지원합니다.** 24곳에서 세 단계에 걸쳐 43곳으로 확대했습니다. 0.6.1에서 Backpack, Bitso, Bitvavo, Coincheck, Independent Reserve, Indodax, MAX, Tokocrypto 8곳을 추가했습니다. 이번에는 APAC 7곳(bitFlyer, GMO Coin, bitbank, BitoPro, Bitkub, BTC Markets, CoinDCX)과 나머지 4곳(BtcTurk, Foxbit, BloFin, Lighter)을 추가했습니다. 보관 전용은 0곳이며 미지원 채널도 `read --raw`로 읽을 수 있습니다.
+- 카탈로그 `parser_version`을 5로 올리고 Tokocrypto 체결과 호가 심볼을 대문자로 통일했습니다.
+- Bybit·OKX·Deribit 인버스 호가를 `["price", null, {"qty_contracts":"..."}]` 또는 `["price", null, {"qty_quote":"..."}]`로 출력합니다. 기초자산 수량은 추정하지 않습니다.
+- `pack`과 `read`에서 `.gz`·`.zip`·`.tar.gz`를 디스크에 풀지 않고 스트리밍합니다. 수집기 봉투가 없는 공식 Bybit·OKX 호가에는 거래소 시각을 씁니다. 카탈로그를 만들 때 전체 호가 목록을 생성하지 않고 레벨을 검증합니다.
+- `okx_l2(26)` v3, `bybit_ob(27)` v2, `derived_amounts(28)` v1을 추가했습니다. Bybit CSV와 Bitso의 금액 예측값이 원문과 다르면 원래 표기를 저장합니다.
+- **0.6.x 이하 리더는 새 어댑터를 사용한 블록을 읽지 못합니다.** 리더를 먼저 업그레이드하세요. 기존 어댑터 24도 계속 읽습니다. 기본 SHA-256 검증은 엄격하게 유지합니다. 파생 필드 블록의 해시가 다를 때 `unpack --allow-derived-mismatch`를 명시해야만 검증되지 않은 단일 파일을 남길 수 있습니다. CRC 오류와 디코딩 오류는 계속 실패로 처리합니다.
+
 ## 0.6.1 (2026-12-19)
 
 - **`read`가 거래소 8곳을 더 정규화합니다:** Backpack(현물·무기한: 체결, 최우선 호가, 호가창 업데이트, 마크

@@ -1,10 +1,26 @@
 # 병합과 이전
 
+## 압축 입력
+
+`pack`과 `read`는 `.gz`, `.zip`, `.tar.gz`를 디스크에 풀지 않고 읽습니다.
+ZIP과 TAR에서는 일반 파일인 `.jsonl`, `.data`를 저장 순서로 처리합니다. 경로를 뺀 파일명이
+서로 달라야 합니다. gzip은 헤더의 파일명을 쓰고 없으면 `.gz`를 뺍니다.
+`orig_sha256`은 압축을 푼 각 멤버를, `source_sha256`과 `source_size`는 공통 입력인
+압축 파일 자체를 기준으로 합니다. TAR는 멤버 목록을 확인할 때 한 번 더 순차적으로 읽습니다.
+
+폴더 그룹화는 내부 파일명의 날짜를 씁니다. 한 컨테이너의 모든 멤버는 같은 그룹에 속해야 합니다.
+파일명으로 거래소를 알 수 없으면 `--exchange`를 지정하세요. 한 입력에는 시장과 거래소를 하나씩만 담습니다.
+
+```sh
+wsvault pack 2023-01-18_BTCUSDT_ob500.data.zip -l 4 -o bybit.wsvault
+wsvault read BTC-USDT-L2orderbook-400lv-2023-01-01.tar.gz --summary
+wsvault pack downloads/ --group-by month -o monthly/ -l 4
+```
+
 ## 번들
 
 입력이 여러 개면 **번들**이 됩니다. 각 파일은 멤버가 되어 바이트 단위로 복원되며, 그 행들은 자기만의
-블록에 들어갑니다. 번들 하나에는 거래소 하나, 시장 하나만 담기고, 스트림은 달라도 됩니다. 멤버는
-줄바꿈으로 끝나야 합니다.
+블록에 들어갑니다. 번들 하나에는 거래소 하나, 시장 하나만 담기고, 스트림은 달라도 됩니다. 일반 수집기 파일은 줄바꿈으로 끝나야 합니다. .data 파일이나 압축 멤버의 마지막 줄에 줄바꿈이 없으면 그 행에서 블록을 끝냅니다.
 
 ```sh
 wsvault pack h00.jsonl h01.jsonl -o day.wsvault
@@ -137,7 +153,7 @@ wsvault pack old_hours/ -o archive/ --group-by day --append   # 일 단위 번�
 | 입력 | 0.6.0 `pack` 결과 |
 |---|---|
 | `.wsv` 파일을 직접 | 첫 바이트로 zstd 파일로 판단해 **멤버 하나**로 저장합니다. 이름은 파일 이름(`day.wsv`), 내용은 zstd를 푼 WSV1 컨테이너 바이트입니다. JSONL이 아니므로 `read`가 레코드를 내지 못하고(목차 `parser_version` 0), `unpack`은 `.wsv` 파일이 아니라 풀린 WSV1 바이트를 돌려줍니다. |
-| `.wsv`가 든 폴더 | `.wsv`는 입력으로 고르지 않습니다(`.wsvault`, `.jsonl`, `.jsonl.zst`만). |
+| `.wsv`가 든 폴더 | `.wsv`는 입력으로 고르지 않습니다(`.wsvault`, `.jsonl`, `.jsonl.zst`, `.data`, `.gz`, `.zip`은 포함). |
 | `wrap`이 만든 WSA2(또는 WSA1) 파일 | WSV1 멤버마다 번들 멤버가 됩니다(이름 끝의 `.zst`는 빠짐). 행 단위로 복원·정규화됩니다. |
 
 그래서 `.wsv`를 멤버별 번들로 옮기려면, 이미 있는 WSA2 파일을 `pack`에 주거나, `.wsv`를 0.5.1의 `wrap`으로

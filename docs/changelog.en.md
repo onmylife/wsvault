@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 (2026-12-20)
+
+- **43 of 43 exchanges have Canonical parsers.** Coverage grew from 24 to 43 across three groups. The eight introduced in 0.6.1 were Backpack, Bitso, Bitvavo, Coincheck, Independent Reserve, Indodax, MAX and Tokocrypto. This release adds bitFlyer, GMO Coin, bitbank, BitoPro, Bitkub, BTC Markets and CoinDCX in APAC, plus BtcTurk, Foxbit, BloFin and Lighter. No listed exchange remains archive-only. Unsupported channels remain available with `read --raw`.
+- Catalog `parser_version` is 5. Tokocrypto depth and trade symbols now share uppercase spelling.
+- Bybit, OKX and Deribit inverse books preserve each level as `["price", null, {"qty_contracts":"..."}]` or `["price", null, {"qty_quote":"..."}]`. No base size is inferred.
+- Stream `.gz`, `.zip` and `.tar.gz` into `pack` and `read` without extracting to disk. Official Bybit and OKX order books without collector envelopes use exchange timestamps. Catalog construction validates levels without building full books.
+- New adapters are `okx_l2(26)` v3, `bybit_ob(27)` v2 and `derived_amounts(28)` v1. Bybit CSV and Bitso amount predictions preserve differing spellings literally.
+- **Readers through 0.6.x cannot decode blocks using these new adapters.** Upgrade readers first. Existing adapter 24 remains readable. SHA-256 verification is strict by default. Only `unpack --allow-derived-mismatch` can keep a single unverified output after a derived block hash mismatch. CRC and decoding errors still fail.
+
 ## 0.6.1 (2026-12-19)
 
 - **Eight more exchanges in `read`:** Backpack (spot and perps: trades, best quotes, book updates,

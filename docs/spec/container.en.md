@@ -107,6 +107,53 @@ skeleton). A row an adapter cannot reproduce byte for byte goes to a fallback la
 any input is accepted. Adapters are versioned inside their payload; a reader refuses a version it
 does not know instead of guessing.
 
+### Historical book coding in 0.7.0
+
+Blocks decode independently. Versions 27 v2 and 26 v3 keep up to eight and sixteen distinct increases respectively per price in most-recent-first order on each side.
+The cancellation predictor uses units of 10⁻⁸. Tokens that cannot be represented exactly bypass this predictor.
+Clear the side table immediately before the next eligible update at 16,384 price keys.
+A decrease to a nonzero quantity can reference a matching increase by index and original decimal scale.
+Remove a matched slot on decrease and clear the queue at zero. Snapshots reset increases and active prices. A match describes arithmetic equality and does not identify an order.
+
+**Bybit 27 v2.** An extra G2 sub-blob after the v1 deletion mask carries numeric quantities when no same-price quantity reference was supplied.
+Quantity tag 2 stores the absolute mantissa using ZigZag. Quantity tags 16–23 refer to slots 0–7 and consume one byte from the quantity scale lane. Apply history updates in input order at the end of each side.
+
+**OKX 26 v3.** G0 holds structure, counts and deletion bits. Counts and the mask each end with their own u64 LE byte length.
+G1 follows v2. For G2 the first price reference is the best known price on that side at the current scale, truncated toward zero.
+Use zero when unavailable. Later levels reference the previous numeric price in the run. Each side keeps 32 recent prices. Tags 128–159 select an entry followed by its scale and move the selected price to the front. Encode scale and a ZigZag integer difference, or tag 255 followed by length and literal bytes.
+Update active prices and increases after each level. Remove deleted prices from the active set.
+G3 has five quantity streams selected by count change in order of zero, −1, +1, other positive or literal count, other negative.
+Each stream after the first ends with its own u64 LE byte length. Quantity tags 128–143 carry a slot index followed by the scale byte.
+The final G3 byte is 0 for no dictionary or 1 for a dictionary of absolute quantity tokens and its u64 LE byte length just before the mode byte.
+Tags 192–223 select dictionary entries 0–31. The L4 LZMA2 path uses a fast estimate. The L5 mixed codec compresses both forms of G3 and retains a dictionary only if the complete compressed group shrinks.
+The basic count and same-price residual codes follow v2. No history crosses a block boundary.
+
+### Earlier adapter versions
+
+OKX historical L2 `okx_l2` (26, version 2) separates runs and counts (G0), JSON literals
+and millisecond deltas (G1), price deltas (G2) and quantities (G3). Readers also accept version 1.
+Version 2 keeps the last quantity and count per exact price spelling within a block.
+Both sides share this table. Skip updates for keys longer than 34 bytes and clear the table
+immediately before the next eligible update at 16,384 entries. Unrepresentable quantities
+and literal counts independently set their predictors to zero.
+G0 ends with a deletion mask in level order, least significant bit first, then its byte length (u64 LE).
+A set bit reconstructs the three-field level `[price,"0.0","0"]` without updating history.
+Four-field levels and other zero spellings use regular tokens. The high count bit indicates four fields.
+The low seven bits encode a ZigZag delta for counts 0–63 or a literal escape (127).
+Adding 64 to the G3 scale byte signals a delta from the previous quantity at that scale.
+
+Bybit historical `bybit_ob` (27, version 1) uses ObDiff3 generation 5.
+The G2 price stream starts with an integer tick per block (uvarint, 1–1000).
+For ticks above one, multiply the decoded ZigZag delta by the tick unless the code is `u128::MAX`,
+which precedes the original unscaled ZigZag value. G2 ends with a sub-blob of deletion bits
+in quantity coding order, least significant bit first with zero padding.
+A set bit restores exactly `"0"` without consuming a quantity token.
+The `domestic_ob` (24) layout is unchanged. Readers through 0.6.1 cannot decode 26 or 27.
+
+Catalog parser revision 3 includes
+official Bybit and OKX order books. A member with no final LF ends at a block boundary
+and its final row counts in both the manifest and block header.
+
 ## Catalog
 
 ```text
@@ -168,3 +215,27 @@ which restores the archive exactly. `verify` and `unpack` refuse an archive with
 - SHA-256 detects corruption; it does not authenticate. Archives are not encrypted.
 - A reader refuses an unknown required feature bit, codec id or adapter version with an error,
   never a wrong restore. Keep a reader (or the WASI restorer) next to long-term archives.
+
+### Derived amounts (28 v1, 0.7.0)
+
+The adapter prefix in G0 has one metadata byte. Zero means the rest of G0 contains the abbreviated rows.
+One means the rest of G0 and G1–G3 form an inner columnar3 block. G4 has one opcode per row in original order,
+including a final unterminated row. Opcode 0 copies a row, 1 restores Bybit CSV amounts, 2 restores Bitso amounts.
+After each nonzero opcode, each omitted field has a byte tag. Zero means recompute, otherwise copy the next tag minus
+one bytes literally. Encoders compare bytes before omitting any value. CRLF and trailing zeros matter.
+
+For unquoted 11-column CSV, grossValue, homeNotional and foreignNotional are left empty in the abbreviated text.
+Restore home from size, foreign from size × price, then gross from the restored foreign × 10⁸. Read tags in this order.
+Use separate binary64 multiplications, no fused operation. Render finite nonnegative values using Rust shortest
+round-trip digits (ties upward), fixed notation except for values ≥ 10⁶ or strictly between 0 and 10⁻⁴.
+Use lowercase e, explicit sign and at least two exponent digits. For Bitso, each compact a, r, v string triple
+in that order within a brace-delimited segment leaves v empty. Use exact decimal a × r at eight places.
+Inexact products, unsupported inputs and other spellings retain the literal. State resets per block.
+
+Older decoders cannot read adapter 28. Both verify and unpack check SHA-256 by default.
+For single files only, unpack --allow-derived-mismatch can retain unverified bytes on a derived block SHA mismatch.
+It warns, returns verified=false and both hashes. CRC, structural failures and other block mismatches remain errors.
+
+## Catalog parser revision 5
+
+Revision 5 adds BtcTurk, Foxbit, BloFin and Lighter. Container layout and adapter 28 v1 opcodes are unchanged. Read existing files directly or refresh their catalog with `pack ARCHIVE -o NEW`.

@@ -11,7 +11,7 @@ rows and the catalog their rows, times and coverage (`parser_version: 0`).
     those rows. `pack` stores every original message 100% losslessly, and `unpack` and `read --raw`
     restore it byte for byte.
 
-## Normalized (32)
+## Normalized (43)
 
 T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ option trades only, as `option_trade`
 
@@ -49,17 +49,24 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ op
 | [Indodax](indodax.md) | spot | ✓ | | | ✓ | | |
 | [MAX](max.md) | spot | ✓ | | ✓ | ✓ | | ✓ |
 | [Tokocrypto](tokocrypto.md) | spot | ✓ | | ✓ | ✓ | | |
+| [bitFlyer](bitflyer.md) | spot, perp | ✓ |  | ✓ | ✓ |  |  |
+| [GMO Coin](gmocoin.md) | spot, perp | ✓ |  | ✓ | ✓ |  |  |
+| [bitbank](bitbank.md) | spot | ✓ |  | ✓ | ✓ |  |  |
+| [BitoPro](bitopro.md) | spot |  |  |  | ✓ |  |  |
+| [Bitkub](bitkub.md) | spot | ✓ |  | ✓ |  |  |  |
+| [BTC Markets](btcmarkets.md) | spot | ✓ |  | ✓ | ✓ |  |  |
+| [CoinDCX](coindcx.md) | spot | ✓ |  |  | ✓ |  |  |
+| [BtcTurk](btcturk.md) | spot | ✓ |  | ✓ | ✓ |  |  |
+| [Foxbit](foxbit.md) | spot | ✓ |  | ✓ | ✓ |  |  |
+| [BloFin](blofin.md) | perp | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| [Lighter](lighter.md) | perp | ✓ |  |  | ✓ | ✓ |  |
 
 A ✓ means some channel of the exchange gives that record; each page lists the channels, the
 field mapping and the known limits.
 
-## Archive-only (11)
+## Archive-only (0)
 
-| Exchange | Exchange | Exchange | Exchange |
-|---|---|---|---|
-| bitFlyer (`bitflyer`) | GMO Coin (`gmocoin`) | BitoPro (`bitopro`) | Bitkub (`bitkub`) |
-| BTC Markets (`btcmarkets`) | BtcTurk (`btcturk`) | Foxbit (`foxbit`) | Lighter (`lighter`) |
-| BloFin (`blofin`) | bitbank (`bitbank`) | CoinDCX (`coindcx`) | |
+All 43 listed exchanges have parsers. Channel coverage varies by exchange.
 
 Collect them with the [Collector spec](../guide/collector-spec.md) file names and envelope, and
 their archives will be read as normalized once a parser is added — without re-packing for the
@@ -69,7 +76,6 @@ records, and with `pack ARCHIVE -o NEW` (no `-l`) to refresh the catalog.
 
 - **Options:** Deribit option trades are [`option_trade`](../spec/canonical.md#option_trade)
   records, never `trade`. Option tickers and books, and other exchanges' options, are not normalized (raw rows kept losslessly).
-- **Inverse contracts** (sizes in USD) give trades with `quote_qty`; their order books are not
-  normalized (raw rows kept losslessly). See [No-guess mapping](../spec/canonical.md#no-guess-mapping).
+- Inverse books retain contracts or USD sizes. See the [schema](../spec/canonical.md).
 - Exchanges whose rows carry the market (OKX, Bybit, Bitget, Gate, KuCoin) can share one file
   across markets (`deriv` in the file name); each record has its own `market_type`.

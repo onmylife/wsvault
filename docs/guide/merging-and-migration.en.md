@@ -1,10 +1,26 @@
 # Merging and migration
 
+## Compressed inputs
+
+`pack` and `read` stream `.gz`, `.zip` and `.tar.gz` directly. ZIP and TAR use regular
+`.jsonl` and `.data` entries in archive order. Each basename must be unique. Gzip uses the
+header filename or drops `.gz`. `orig_sha256` covers the decompressed member. The shared
+`source_sha256` and `source_size` describe the compressed input. TAR listing requires
+another sequential pass. No decompressed input file is written to disk.
+
+Folder grouping uses the date in each member name. A single container must fit one group.
+Explicitly set `--exchange` for unlabelled names. A multi-member input uses one venue and market.
+
+```sh
+wsvault pack 2023-01-18_BTCUSDT_ob500.data.zip -l 4 -o bybit.wsvault
+wsvault read BTC-USDT-L2orderbook-400lv-2023-01-01.tar.gz --summary
+wsvault pack downloads/ --group-by month -o monthly/ -l 4
+```
+
 ## Bundles
 
 Several inputs make a **bundle**: each file is a member, restored byte for byte, and its rows are
-in blocks of their own. A bundle holds one exchange and one market; streams may differ. Members
-must end with a newline.
+in blocks of their own. A bundle holds one exchange and one market; streams may differ. Plain collector files must end with a newline. A .data or compressed member without a final newline ends its own block.
 
 ```sh
 wsvault pack h00.jsonl h01.jsonl -o day.wsvault
@@ -144,7 +160,7 @@ members.**
 | Input | Result of 0.6.0 `pack` |
 |---|---|
 | a `.wsv` file itself | taken as a zstd file by its first bytes and stored as **one member**: named after the file (`day.wsv`), holding the decompressed WSV1 container bytes. They are not JSONL, so `read` gives no records (catalog `parser_version` 0), and `unpack` returns the decompressed WSV1 bytes, not the `.wsv` file. |
-| a folder with `.wsv` files | `.wsv` files are not picked as inputs (only `.wsvault`, `.jsonl`, `.jsonl.zst`). |
+| a folder with `.wsv` files | `.wsv` files are not picked as inputs (`.wsvault`, `.jsonl`, `.jsonl.zst`, `.data`, `.gz` and `.zip` are included). |
 | a WSA2 (or WSA1) file written by `wrap` | each WSV1 member becomes a bundle member (a trailing `.zst` dropped from its name), restored and normalized row by row. |
 
 To move a `.wsv` into a per-member bundle, give `pack` the WSA2 file you already have, or make one

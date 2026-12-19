@@ -69,3 +69,5 @@ for rec in wsvault.read("tokocrypto.wsvault", types="trade", limit=5):
 const w = require('wsvault');
 for await (const rec of w.read('tokocrypto.wsvault', { types: 'trade', limit: 5 })) console.log(rec.symbol, rec.price);
 ```
+
+호가와 체결 모두 `raw_symbol`은 BTCIDR처럼 대문자로, `symbol`은 BTC-IDR처럼 기록합니다.

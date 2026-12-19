@@ -21,9 +21,9 @@
 | `liquidation-orders` | derivative (liquidation) |
 | `candle*` | candle |
 | `event` 응답 | 정규화 미변환 (원본 무손실 저장) |
-| 코인 마진 스왑의 호가창 | 정규화 미변환 (원본 무손실 저장) · 수량이 USD 계약 단위 |
+| 인버스 호가창 | orderbook · `qty_contracts` |
 
-A1 실측(2026-12-18 03:00 UTC, 파일마다 첫 40,000행): 80,000행 중 4,854행 정규화 미변환: 코인 마진 스왑(`-USD-SWAP`)의 `books5`(수량이 USD 계약).
+인버스 호가 지원 이전 · A1 실측(2026-12-18 03:00 UTC, 파일마다 첫 40,000행): 80,000행 중 4,854행 정규화 미변환: 코인 마진 스왑(`-USD-SWAP`)의 `books5`(수량이 USD 계약).
 
 ## 수집 파일과 봉투(envelope)
 

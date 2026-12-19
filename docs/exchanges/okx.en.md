@@ -21,9 +21,9 @@ Exchange name in archives and options: `okx` · Markets: spot, USDT-margined swa
 | `liquidation-orders` | derivative (liquidation) |
 | `candle*` | candle |
 | `event` replies | not normalized (raw kept losslessly) |
-| books of coin-margined swaps | not normalized (raw kept losslessly) · sizes in USD contracts |
+| Inverse books | orderbook · `qty_contracts` |
 
-A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 80,000 rows, 4,854 not normalized: `books5` of coin-margined swaps (`-USD-SWAP`, sizes in USD contracts).
+Before inverse book support · A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 80,000 rows, 4,854 not normalized: `books5` of coin-margined swaps (`-USD-SWAP`, sizes in USD contracts).
 
 ## Collection and envelope
 

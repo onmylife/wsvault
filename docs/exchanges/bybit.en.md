@@ -19,9 +19,10 @@ Exchange name in archives and options: `bybit` · Markets: spot, linear perp (US
 | `kline.*` | candle |
 | `allLiquidation` | derivative (liquidation) |
 | `op` / `success` replies | not normalized (raw kept losslessly) |
-| inverse books and liquidations | not normalized (raw kept losslessly) · sizes in USD |
+| Inverse books | orderbook · `qty_quote` (USD) |
+| inverse liquidations | not normalized |
 
-A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 80,000 rows, 15,497 not normalized: inverse `orderbook.50` (sizes in USD) 15,432, `op: ping` replies 65.
+Before inverse book support · A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 80,000 rows, 15,497 not normalized: inverse `orderbook.50` (sizes in USD) 15,432, `op: ping` replies 65.
 
 ## Collection and envelope
 
@@ -81,7 +82,7 @@ A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 80,000 r
 
 ## Known limits
 
-- Inverse contracts count in USD; inverse books are not normalized (raw rows kept losslessly).
+
 - Monthly klines have no fixed interval: `interval_sec` null.
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
 

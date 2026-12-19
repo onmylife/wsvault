@@ -19,11 +19,11 @@ Exchange name in archives and options: `deribit` · Markets: perps: inverse (`BT
 | `ticker.INST.*` | ticker + derivative + open interest |
 | `chart.trades.INST.N` | candle |
 | `deribit_price_index.*` | derivative (index) |
-| `book` of inverse perps | not normalized (raw kept losslessly) · sizes in USD |
+| Inverse books | orderbook · `qty_quote` (USD) |
 | `deribit_volatility_index`, option tickers and books, `trades.option_combo.*` | not normalized (raw kept losslessly) |
 | JSON-RPC replies | not normalized (raw kept losslessly) |
 
-A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 38,802 rows, 14,647 not normalized: inverse-perp `book.*` 10,872, `deribit_volatility_index` 3,596, JSON-RPC replies 179.
+Before inverse book support · A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 38,802 rows, 14,647 not normalized: inverse-perp `book.*` 10,872, `deribit_volatility_index` 3,596, JSON-RPC replies 179.
 
 ## Collection and envelope
 

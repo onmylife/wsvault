@@ -69,3 +69,5 @@ for rec in wsvault.read("tokocrypto.wsvault", types="trade", limit=5):
 const w = require('wsvault');
 for await (const rec of w.read('tokocrypto.wsvault', { types: 'trade', limit: 5 })) console.log(rec.symbol, rec.price);
 ```
+
+Depth and trade records use uppercase `raw_symbol` (BTCIDR) and canonical `symbol` (BTC-IDR).

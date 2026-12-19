@@ -10,7 +10,7 @@ back byte for byte:
   1–5% of the JSONL at the default level for busy streams (see the table below).
 - **`unpack`** restores the original bytes. Every block, member and file is checked by SHA-256.
 - **`read`** streams [Canonical Schema](spec/canonical.md) records — trades, best quotes,
-  tickers, order books, derivatives and candles — for [32 exchanges](exchanges/index.md), with
+  tickers, order books, derivatives and candles — for [43 exchanges](exchanges/index.md), with
   the exchange's own decimal digits.
 - **`inspect`** tells what a folder of archives holds (exchanges, symbols, record kinds, time
   range, minute coverage) from the last few kilobytes of each file.

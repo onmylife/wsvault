@@ -119,6 +119,17 @@ nav:
       - Indodax: exchanges/indodax.md
       - MAX: exchanges/max.md
       - Tokocrypto: exchanges/tokocrypto.md
+      - bitFlyer: exchanges/bitflyer.md
+      - GMO Coin: exchanges/gmocoin.md
+      - bitbank: exchanges/bitbank.md
+      - BitoPro: exchanges/bitopro.md
+      - Bitkub: exchanges/bitkub.md
+      - BTC Markets: exchanges/btcmarkets.md
+      - CoinDCX: exchanges/coindcx.md
+      - BtcTurk: exchanges/btcturk.md
+      - Foxbit: exchanges/foxbit.md
+      - BloFin: exchanges/blofin.md
+      - Lighter: exchanges/lighter.md
   - 레퍼런스:
       - 명령줄: reference/cli.md
       - Python: reference/python.md
