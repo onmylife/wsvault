@@ -53,7 +53,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ op
 | [GMO Coin](gmocoin.md) | spot, perp | ✓ |  | ✓ | ✓ |  |  |
 | [bitbank](bitbank.md) | spot | ✓ |  | ✓ | ✓ |  |  |
 | [BitoPro](bitopro.md) | spot |  |  |  | ✓ |  |  |
-| [Bitkub](bitkub.md) | spot | ✓ |  | ✓ |  |  |  |
+| [Bitkub](bitkub.md) | spot | ✓ | ✓ | ✓ |  |  |  |
 | [BTC Markets](btcmarkets.md) | spot | ✓ |  | ✓ | ✓ |  |  |
 | [CoinDCX](coindcx.md) | spot | ✓ |  |  | ✓ |  |  |
 | [BtcTurk](btcturk.md) | spot | ✓ |  | ✓ | ✓ |  |  |

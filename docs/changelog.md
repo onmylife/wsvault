@@ -1,5 +1,11 @@
 # 변경 이력
 
+## 0.7.1 (2026-12-20)
+
+- Bitkub `depthchanged`를 L2 스냅샷으로 변환하고 목차 `parser_version`을 6으로 올렸습니다.
+- 기본 분할 기준은 4 GiB입니다. 분할 파일은 `.part001`, `.part002`로 저장하고 첫 분할 중단 시 추가 명령으로 복구합니다. 기존 파트도 인식합니다.
+- 독립 압축 블록을 재압축 없이 합치거나 나눕니다. `verify --last`와 `verify --member NAME`으로 부분 검증을 지원합니다. 컨테이너와 코덱은 0.7.0과 호환됩니다.
+
 ## 0.7.0 (2026-12-20)
 
 - **43개 거래소 모두 Canonical 정규화를 지원합니다.** 24곳에서 세 단계에 걸쳐 43곳으로 확대했습니다. 0.6.1에서 Backpack, Bitso, Bitvavo, Coincheck, Independent Reserve, Indodax, MAX, Tokocrypto 8곳을 추가했습니다. 이번에는 APAC 7곳(bitFlyer, GMO Coin, bitbank, BitoPro, Bitkub, BTC Markets, CoinDCX)과 나머지 4곳(BtcTurk, Foxbit, BloFin, Lighter)을 추가했습니다. 보관 전용은 0곳이며 미지원 채널도 `read --raw`로 읽을 수 있습니다.

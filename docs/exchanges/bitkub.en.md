@@ -2,6 +2,8 @@
 
 `bitkub` · `THB_BTC → BTC-THB`
 
+Bitkub `depthchanged` (pairing_id 1) is a two-sided BTC-THB snapshot at receive time. Bids descend and asks ascend. Each side has 100 levels in the feed. `price` is THB per BTC, `base_volume` is BTC and `quote_volume` is the THB amount. Preserve source order. Single-sided and duplicate-price lists remain excluded.
+
 ## Channels and source fields
 
 - `market.trade.* → trade`

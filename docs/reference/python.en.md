@@ -53,7 +53,7 @@ newline included), as `wsvault read --raw`. Blocks that cannot match are skipped
 | `explain(source, *, deep=False)` | `explain` | `dict` |
 
 `meta` is a `dict` of further labels (`{"host": "edge1"}`); `group_by` is `"day"`, `"month"` or
-`"year"`; `max_bundle_size` a size such as `"2G"`.
+`"year"`; `max_bundle_size` a size such as `"4G"`.
 
 ```python
 wsvault.pack("hour.jsonl.zst", level=3)

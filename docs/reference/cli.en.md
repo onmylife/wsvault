@@ -25,6 +25,22 @@ fails); `2` a usage error (unknown option, missing argument).
 **Protected folders:** output is refused inside any folder that contains a file named
 `.wsvault-protect` (or under such a folder), so managed copies are never written to by accident.
 
+## Bundle operations
+
+The default `--max-bundle-size 4G` means 4 GiB. Use `8G` or `unlimited` for larger bundles. This is a rollover threshold at batch boundaries. Block copy can cut only where a member and a block both end. A part can exceed the threshold. A single output is `jan.wsvault`. On the first split, `--append` journals the rename to `jan.part001.wsvault` and publishes `jan.part002.wsvault`. Retry the same command after an interruption. Use the original logical name for subsequent appends. Legacy `_part02` is recognized. Sort by numeric suffix beyond 999.
+
+Omit `-l` and encoding overrides to copy independent WSA3/4 blocks when merging or splitting into a fresh directory. Blocks are decoded for checks and catalog generation. Original member hashes and source history stay intact. Cross-stream references require explicit re-encoding.
+
+`verify` checks the entire archive by default. `--last` selects the last member of the named physical bundle. `--member` takes an exact name. Both validate the footer and available catalog, selected blocks and member SHA-256. The JSON fields `scope` and `members_verified` identify coverage. Metadata scales with the directory. Unselected blocks and the whole-file digest are outside partial verification. Run a full check before retiring originals.
+
+```sh
+wsvault pack jan.wsvault jan_part02.wsvault -o merged/jan.wsvault --max-bundle-size 4G
+wsvault pack merged/jan.wsvault -o split/jan.wsvault --max-bundle-size 2G
+wsvault verify split/jan.part002.wsvault --last --json
+wsvault verify merged/jan.wsvault --member day01.data
+wsvault verify merged/jan.wsvault
+```
+
 This page is generated from `wsvault <command> --help` (`scripts/docs_cli.py`).
 
 ## Data commands
@@ -68,9 +84,9 @@ Options:
           One archive per exchange, market, stream and period: {exchange}_{market}_{period}_{stream}.wsvault in -o
 
       --max-bundle-size <SIZE>
-          With --group-by: start a new part (_part02, ...) once an archive reaches this size
+          Start a new part (.part001, .part002, ...) once an archive reaches this size. Use unlimited to disable size splitting
           
-          [default: 2G]
+          [default: 4G]
 
   -j, --threads <THREADS>
           Encode up to N blocks at once (the archive is the same for any N)
@@ -167,7 +183,7 @@ Options:
 ### `verify`
 
 ```text
-Restore archives to nowhere, checking every block, member and file SHA-256
+Verify whole archives by default, or just one bundle member with --last or --member
 
 Usage: wsvault verify [OPTIONS] <FILES>...
 
@@ -175,6 +191,9 @@ Arguments:
   <FILES>...  
 
 Options:
+      --last               Check only the last bundle member, including the footer and any catalog
+      --member <NAME>      Check only the bundle member with this exact name
+      --json               Print JSON (also the default)
   -j, --threads <THREADS>  Decode up to N blocks in parallel [default: 1]
   -h, --help               Print help
 ```

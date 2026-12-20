@@ -1,5 +1,21 @@
 # 병합과 이전
 
+## 번들 관리
+
+`--max-bundle-size` 기본값 `4G`는 4 GiB입니다. 더 큰 번들은 `8G` 또는 `unlimited`를 지정합니다. 배치 경계에서 분할하며 블록 복사 시 멤버와 블록이 함께 끝나는 지점에서만 나눕니다. 실제 크기는 기준을 넘을 수 있습니다. 단일 출력은 `jan.wsvault`입니다. 첫 분할 시 `--append`는 저널을 남기고 `jan.part001.wsvault`로 이름을 바꾼 뒤 `jan.part002.wsvault`를 공개합니다. 중단되면 같은 명령을 다시 실행합니다. 이후에도 원래 이름을 지정하면 마지막 파트를 이어 쓰며 구형 `_part02`도 인식합니다. 999 이후에는 번호를 숫자로 정렬합니다.
+
+새 폴더로 합치거나 재분할할 때 `-l`과 인코딩 옵션을 생략하면 독립된 WSA3/4 블록을 그대로 복사합니다. 검증과 목차 생성을 위해 복원하며 원본 멤버 해시와 출처 이력은 유지합니다. 스트림 간 참조가 있는 파일은 압축 단계를 명시해 다시 인코딩해야 합니다.
+
+기본 `verify`는 전체를 검사합니다. `--last`는 지정한 실제 파일의 마지막 멤버를, `--member`는 정확히 일치하는 이름을 선택합니다. 푸터와 저장된 목차, 해당 블록과 멤버 SHA-256을 확인합니다. JSON의 `scope`, `members_verified`로 범위를 확인합니다. 메타데이터 비용은 목차 크기에 비례합니다. 부분 검증은 다른 블록과 파일 전체 해시를 검사하지 않으므로 원본 정리 전에는 전체 검증을 실행합니다.
+
+```sh
+wsvault pack jan.wsvault jan_part02.wsvault -o merged/jan.wsvault --max-bundle-size 4G
+wsvault pack merged/jan.wsvault -o split/jan.wsvault --max-bundle-size 2G
+wsvault verify split/jan.part002.wsvault --last --json
+wsvault verify merged/jan.wsvault --member day01.data
+wsvault verify merged/jan.wsvault
+```
+
 ## 압축 입력
 
 `pack`과 `read`는 `.gz`, `.zip`, `.tar.gz`를 디스크에 풀지 않고 읽습니다.
@@ -58,7 +74,7 @@ wsvault pack archive/ -o yearly/ --group-by year --append -l 5
 
 - 거래소·시장·스트림·기간마다 번들 하나: `{exchange}_{market}_{period}_{stream}.wsvault`
   (`period`는 `YYYYMMDD`, `YYYYMM`, `YYYY`).
-- 번들이 `--max-bundle-size`(기본 `2G`)나 멤버 60,000개에 이르면 `_part02`, `_part03`, …으로 이어집니다.
+- 번들이 `--max-bundle-size`(기본 `4G`)나 멤버 60,000개에 이르면 `.part002`, `.part003`, …으로 이어집니다.
 - 어느 파트에든 이미 들어 있는 입력(이름과 SHA-256이 같음)은 건너뛰므로, 새 시간 파일이 들어올 때마다
   같은 명령을 다시 실행하면 됩니다.
 - 입력은 JSONL, zstd JSONL, 아카이브(번들 포함) 모두 됩니다. 출력은 멤버 이름순으로 정렬됩니다.
@@ -94,7 +110,7 @@ wsvault pack archive/ -o yearly/ --group-by year --append -l 5
 |---|---|
 | `source_path` | 주어진 입력 파일 경로 |
 | `source_sha256`, `source_size`, `source_chain` | 위와 같음 |
-| `bundle_path` | 멤버가 들어 있는 아카이브. 분할되면 실제 파트 파일(`..._part02.wsvault`) |
+| `bundle_path` | 멤버가 들어 있는 아카이브. 분할되면 실제 파트 파일(`....part002.wsvault`) |
 | `member_name` | 아카이브 안의 멤버 이름 |
 | `orig_sha256`, `orig_size` | 멤버 행(`unpack`이 복원하는 바이트)의 SHA-256과 크기 |
 | `status` | `added`, `skipped`(같은 행이 이미 있음), `replaced` |

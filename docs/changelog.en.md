@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1 (2026-12-20)
+
+- Bitkub `depthchanged` now yields L2 snapshots. Catalog `parser_version` is 6.
+- The default rollover threshold is 4 GiB. Split bundles use `.part001`, `.part002` and recover interrupted first splits on append. Legacy parts remain readable.
+- Merge and split independent compressed blocks without re-encoding. Use `verify --last` or `verify --member NAME` for a targeted check. The format and codecs remain compatible with 0.7.0.
+
 ## 0.7.0 (2026-12-20)
 
 - **43 of 43 exchanges have Canonical parsers.** Coverage grew from 24 to 43 across three groups. The eight introduced in 0.6.1 were Backpack, Bitso, Bitvavo, Coincheck, Independent Reserve, Indodax, MAX and Tokocrypto. This release adds bitFlyer, GMO Coin, bitbank, BitoPro, Bitkub, BTC Markets and CoinDCX in APAC, plus BtcTurk, Foxbit, BloFin and Lighter. No listed exchange remains archive-only. Unsupported channels remain available with `read --raw`.

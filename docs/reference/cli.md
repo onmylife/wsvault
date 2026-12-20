@@ -24,6 +24,22 @@
 **보호 폴더:** `.wsvault-protect`라는 파일이 있는 폴더(와 그 아래)에는 출력하지 않으므로, 관리되는 사본에 실수로
 쓰는 일이 없습니다.
 
+## 번들 관리
+
+`--max-bundle-size` 기본값 `4G`는 4 GiB입니다. 더 큰 번들은 `8G` 또는 `unlimited`를 지정합니다. 배치 경계에서 분할하며 블록 복사 시 멤버와 블록이 함께 끝나는 지점에서만 나눕니다. 실제 크기는 기준을 넘을 수 있습니다. 단일 출력은 `jan.wsvault`입니다. 첫 분할 시 `--append`는 저널을 남기고 `jan.part001.wsvault`로 이름을 바꾼 뒤 `jan.part002.wsvault`를 공개합니다. 중단되면 같은 명령을 다시 실행합니다. 이후에도 원래 이름을 지정하면 마지막 파트를 이어 쓰며 구형 `_part02`도 인식합니다. 999 이후에는 번호를 숫자로 정렬합니다.
+
+새 폴더로 합치거나 재분할할 때 `-l`과 인코딩 옵션을 생략하면 독립된 WSA3/4 블록을 그대로 복사합니다. 검증과 목차 생성을 위해 복원하며 원본 멤버 해시와 출처 이력은 유지합니다. 스트림 간 참조가 있는 파일은 압축 단계를 명시해 다시 인코딩해야 합니다.
+
+기본 `verify`는 전체를 검사합니다. `--last`는 지정한 실제 파일의 마지막 멤버를, `--member`는 정확히 일치하는 이름을 선택합니다. 푸터와 저장된 목차, 해당 블록과 멤버 SHA-256을 확인합니다. JSON의 `scope`, `members_verified`로 범위를 확인합니다. 메타데이터 비용은 목차 크기에 비례합니다. 부분 검증은 다른 블록과 파일 전체 해시를 검사하지 않으므로 원본 정리 전에는 전체 검증을 실행합니다.
+
+```sh
+wsvault pack jan.wsvault jan_part02.wsvault -o merged/jan.wsvault --max-bundle-size 4G
+wsvault pack merged/jan.wsvault -o split/jan.wsvault --max-bundle-size 2G
+wsvault verify split/jan.part002.wsvault --last --json
+wsvault verify merged/jan.wsvault --member day01.data
+wsvault verify merged/jan.wsvault
+```
+
 이 페이지는 `wsvault <command> --help`로 생성합니다(`scripts/docs_cli.py`). 아래 도움말은 프로그램이 출력하는
 그대로(영어)입니다.
 
@@ -68,9 +84,9 @@ Options:
           One archive per exchange, market, stream and period: {exchange}_{market}_{period}_{stream}.wsvault in -o
 
       --max-bundle-size <SIZE>
-          With --group-by: start a new part (_part02, ...) once an archive reaches this size
+          Start a new part (.part001, .part002, ...) once an archive reaches this size. Use unlimited to disable size splitting
           
-          [default: 2G]
+          [default: 4G]
 
   -j, --threads <THREADS>
           Encode up to N blocks at once (the archive is the same for any N)
@@ -167,7 +183,7 @@ Options:
 ### `verify`
 
 ```text
-Restore archives to nowhere, checking every block, member and file SHA-256
+Verify whole archives by default, or just one bundle member with --last or --member
 
 Usage: wsvault verify [OPTIONS] <FILES>...
 
@@ -175,6 +191,9 @@ Arguments:
   <FILES>...  
 
 Options:
+      --last               Check only the last bundle member, including the footer and any catalog
+      --member <NAME>      Check only the bundle member with this exact name
+      --json               Print JSON (also the default)
   -j, --threads <THREADS>  Decode up to N blocks in parallel [default: 1]
   -h, --help               Print help
 ```

@@ -1,5 +1,21 @@
 # Merging and migration
 
+## Bundle operations
+
+The default `--max-bundle-size 4G` means 4 GiB. Use `8G` or `unlimited` for larger bundles. This is a rollover threshold at batch boundaries. Block copy can cut only where a member and a block both end. A part can exceed the threshold. A single output is `jan.wsvault`. On the first split, `--append` journals the rename to `jan.part001.wsvault` and publishes `jan.part002.wsvault`. Retry the same command after an interruption. Use the original logical name for subsequent appends. Legacy `_part02` is recognized. Sort by numeric suffix beyond 999.
+
+Omit `-l` and encoding overrides to copy independent WSA3/4 blocks when merging or splitting into a fresh directory. Blocks are decoded for checks and catalog generation. Original member hashes and source history stay intact. Cross-stream references require explicit re-encoding.
+
+`verify` checks the entire archive by default. `--last` selects the last member of the named physical bundle. `--member` takes an exact name. Both validate the footer and available catalog, selected blocks and member SHA-256. The JSON fields `scope` and `members_verified` identify coverage. Metadata scales with the directory. Unselected blocks and the whole-file digest are outside partial verification. Run a full check before retiring originals.
+
+```sh
+wsvault pack jan.wsvault jan_part02.wsvault -o merged/jan.wsvault --max-bundle-size 4G
+wsvault pack merged/jan.wsvault -o split/jan.wsvault --max-bundle-size 2G
+wsvault verify split/jan.part002.wsvault --last --json
+wsvault verify merged/jan.wsvault --member day01.data
+wsvault verify merged/jan.wsvault
+```
+
 ## Compressed inputs
 
 `pack` and `read` stream `.gz`, `.zip` and `.tar.gz` directly. ZIP and TAR use regular
@@ -59,8 +75,8 @@ wsvault pack archive/ -o yearly/ --group-by year --append -l 5
 
 - One bundle per exchange, market, stream and period: `{exchange}_{market}_{period}_{stream}.wsvault`
   (`period` is `YYYYMMDD`, `YYYYMM` or `YYYY`).
-- A bundle that reaches `--max-bundle-size` (default `2G`) or 60,000 members continues in
-  `_part02`, `_part03`, ….
+- A bundle that reaches `--max-bundle-size` (default `4G`) or 60,000 members continues in
+  `.part002`, `.part003`, ….
 - Inputs already in any part (same name and SHA-256) are skipped, so the command can run again
   as new hours arrive.
 - Inputs may be JSONL, zstd JSONL or archives, including bundles. Outputs are sorted by member
@@ -99,7 +115,7 @@ and `--group-by` (with part roll-over). A relabel and `--fast` read no new input
 |---|---|
 | `source_path` | the input file as given |
 | `source_sha256`, `source_size`, `source_chain` | as above |
-| `bundle_path` | the archive holding the member; after a roll-over the exact part (`..._part02.wsvault`) |
+| `bundle_path` | the archive holding the member; after a roll-over the exact part (`....part002.wsvault`) |
 | `member_name` | the member's name in the archive |
 | `orig_sha256`, `orig_size` | SHA-256 and size of the member's rows (the bytes `unpack` restores) |
 | `status` | `added`, `skipped` (the same rows are there already), `replaced` |

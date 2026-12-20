@@ -296,3 +296,7 @@ Parser version 4 recognizes JPY, TWD, THB, AUD and INR quotes. bitFlyer FX_BTC_J
 ## Linear perpetual quantities
 
 BloFin BTC-USDT trades retain `raw_contracts` and multiply by 0.001 for BTC. Lighter market 1 supplies BTC sizes and USD amounts directly. Both books use `qty_base`.
+
+## Bitkub · parser_version 6
+
+Bitkub `depthchanged` (pairing_id 1) is a two-sided BTC-THB snapshot at receive time. Bids descend and asks ascend. Each side has 100 levels in the feed. `price` is THB per BTC, `base_volume` is BTC and `quote_volume` is the THB amount. Preserve source order. Single-sided and duplicate-price lists remain excluded.

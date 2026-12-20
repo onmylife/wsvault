@@ -2,6 +2,8 @@
 
 `bitkub` · `THB_BTC → BTC-THB`
 
+Bitkub `depthchanged`(pairing_id 1)는 수신 시각 기준 BTC-THB 양면 스냅샷입니다. 피드는 매수 내림차순, 매도 오름차순으로 각 100단계를 제공합니다. `price`는 BTC당 THB 가격, `base_volume`은 BTC 수량, `quote_volume`은 THB 금액입니다. 원본 순서를 유지하며 단면 목록과 가격 중복 목록은 계속 제외합니다.
+
 ## 채널과 원본 필드
 
 - `market.trade.* → trade`

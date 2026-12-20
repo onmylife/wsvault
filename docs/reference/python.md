@@ -52,7 +52,7 @@ merge_ts=False, no_index=False, batch=4096, threads=1)`는 `wsvault read --raw`�
 | `explain(source, *, deep=False)` | `explain` | `dict` |
 
 `meta`는 추가 라벨 `dict`(`{"host": "edge1"}`), `group_by`는 `"day"`, `"month"`, `"year"`, `max_bundle_size`는
-`"2G"` 같은 크기입니다.
+`"4G"` 같은 크기입니다.
 
 ```python
 wsvault.pack("hour.jsonl.zst", level=3)

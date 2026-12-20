@@ -284,3 +284,7 @@ WebSocket 공백 뒤 REST 이력에서 복구한 체결(MEXC `"source":"rest-agg
 ## 선형 무기한 수량
 
 BloFin BTC-USDT는 원계약 수를 `raw_contracts`에 보관하고 0.001을 곱해 BTC 수량을 냅니다. Lighter 시장 1은 BTC 수량과 USD 거래대금을 직접 제공합니다. 두 시장의 호가 수량은 `qty_base`입니다.
+
+## Bitkub · parser_version 6
+
+Bitkub `depthchanged`(pairing_id 1)는 수신 시각 기준 BTC-THB 양면 스냅샷입니다. 피드는 매수 내림차순, 매도 오름차순으로 각 100단계를 제공합니다. `price`는 BTC당 THB 가격, `base_volume`은 BTC 수량, `quote_volume`은 THB 금액입니다. 원본 순서를 유지하며 단면 목록과 가격 중복 목록은 계속 제외합니다.
