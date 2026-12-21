@@ -1,6 +1,6 @@
 # 명령줄
 
-`wsvault`에는 데이터용 명령 다섯 개와 진단용 명령 세 개가 있습니다. 모든 명령이 모든 컨테이너(첫 바이트로
+`wsvault`에는 데이터·플랫폼·진단 명령이 있습니다. 아카이브 명령은 모든 컨테이너(첫 바이트로
 구분하는 WSA1–WSA4)를 읽으며, 표준 출력으로 데이터를 쓰는 경우(`read`, `events`)가 아니면 JSON을 출력합니다.
 폴더에 대한 `inspect`는 `--json`을 주지 않으면 표를 출력합니다.
 
@@ -56,7 +56,7 @@ Usage: wsvault pack [OPTIONS] <INPUTS>...
 
 Arguments:
   <INPUTS>...
-          
+
 
 Options:
   -o, --out <OUT>
@@ -85,17 +85,17 @@ Options:
 
       --max-bundle-size <SIZE>
           Start a new part (.part001, .part002, ...) once an archive reaches this size. Use unlimited to disable size splitting
-          
+
           [default: 4G]
 
   -j, --threads <THREADS>
           Encode up to N blocks at once (the archive is the same for any N)
-          
+
           [default: 1]
 
       --catalog <CATALOG>
           Catalog: full (symbols and record kinds from the parsers) or basic (rows and receive times)
-          
+
           [default: full]
 
       --canonical
@@ -137,7 +137,7 @@ Restore an archive's original bytes (a bundle: one file per member into a folder
 Usage: wsvault unpack [OPTIONS] <ARCHIVE>
 
 Arguments:
-  <ARCHIVE>  
+  <ARCHIVE>
 
 Options:
       --allow-derived-mismatch  Keep an unverified single file only on a derived-amount block SHA mismatch. CRC, decoding and all other checks remain strict. Uses one thread
@@ -157,7 +157,7 @@ Rows of archives, JSONL, zstd, gzip, ZIP or tar.gz files: Canonical Schema v1 re
 Usage: wsvault read [OPTIONS] <FILES>...
 
 Arguments:
-  <FILES>...  
+  <FILES>...
 
 Options:
       --raw                      The original JSONL lines instead of records
@@ -188,7 +188,7 @@ Verify whole archives by default, or just one bundle member with --last or --mem
 Usage: wsvault verify [OPTIONS] <FILES>...
 
 Arguments:
-  <FILES>...  
+  <FILES>...
 
 Options:
       --last               Check only the last bundle member, including the footer and any catalog
@@ -206,20 +206,90 @@ What an archive or a folder holds: format, labels, members, symbols, record kind
 Usage: wsvault inspect [OPTIONS] <PATHS>...
 
 Arguments:
-  <PATHS>...  
+  <PATHS>...
 
 Options:
       --json                 The scan as JSON (groups and every file's entry), also for one file. Without it one file gives its full detail (JSON) and folders a table
       --members              Also list members from the catalog (name, hashes, rows, source provenance): one archive in its detail, with --json every archive's as `member_list`
-      --exchange <EXCHANGE>  
-      --market <MARKET>      
-      --stream <STREAM>      
+      --exchange <EXCHANGE>
+      --market <MARKET>
+      --stream <STREAM>
   -s, --symbol <SYMBOLS>     Files holding any of these symbols (needs a catalog)
   -t, --type <TYPES>         Files holding records of any of these types (needs a catalog)
       --from <FROM>          Files with rows at or after this receive time
       --to <TO>              Files with rows before this receive time
       --cache <CACHE>        Keep entries in this file between runs (outside protected folders); unchanged files are not opened again
   -j, --threads <THREADS>    Files read at once
+  -h, --help                 Print help
+```
+
+### `catalog`
+
+```text
+Usage: catalog [OPTIONS] <COMMAND>
+
+Commands:
+  scan
+  query
+  migrate
+  backfill
+  verify
+  venues
+  help      Print this message or the help of the given subcommand(s)
+
+Options:
+      --home <HOME>  [default: .wsvault]
+  -h, --help         Print help
+  -V, --version      Print version
+```
+
+### `hub`
+
+```text
+Local control plane and embedded console
+
+Usage: hub [OPTIONS] [COMMAND]
+
+Commands:
+  backup
+  help    Print this message or the help of the given subcommand(s)
+
+Options:
+      --offline
+      --home <HOME>  [default: .wsvault]
+      --port <PORT>  [default: 8050]
+  -h, --help         Print help
+```
+
+### `edge`
+
+```text
+Run an outbound market collector
+
+Usage: edge [OPTIONS]
+
+Options:
+      --home <HOME>                      [default: .edge]
+      --hub <HUB>                        [default: http://127.0.0.1:8050]
+      --rotate-seconds <ROTATE_SECONDS>  [default: 3600]
+      --node <NODE>                      [default: local]
+  -h, --help                             Print help
+```
+
+### `agent`
+
+```text
+Usage: agent [OPTIONS]
+
+Options:
+      --home <HOME>          [default: .agent]
+      --hub <HUB>            [default: http://127.0.0.1:8050]
+      --node <NODE>
+      --roles <ROLES>        [default: pull]
+      --volume <VOLUME>
+      --endpoint <ENDPOINT>
+      --backfill <BACKFILL>
+      --once
   -h, --help                 Print help
 ```
 
@@ -233,18 +303,18 @@ Diagnosis: market events of matching rows (trade / ticker price, qty, side; orde
 Usage: wsvault events [OPTIONS] <FILES>...
 
 Arguments:
-  <FILES>...  
+  <FILES>...
 
 Options:
-  -s, --symbol <SYMBOLS>   
-      --from <FROM>        
-      --to <TO>            
+  -s, --symbol <SYMBOLS>
+      --from <FROM>
+      --to <TO>
       --member <MEMBER>    Bundle members whose name contains this
-      --limit <LIMIT>      
-      --merge-ts           
-      --no-index           
+      --limit <LIMIT>
+      --merge-ts
+      --no-index
   -j, --threads <THREADS>  [default: 1]
-      --summary            
+      --summary
   -h, --help               Print help
 ```
 
@@ -256,10 +326,10 @@ Diagnosis: where the bytes of an archive go (adapter, codec, ratio and lane grou
 Usage: wsvault explain [OPTIONS] <FILE>
 
 Arguments:
-  <FILE>  
+  <FILE>
 
 Options:
-      --json  
+      --json
       --deep  Also split lane group 3 (fallback / sparse-correction / cross-stream lanes)
   -h, --help  Print help
 ```
@@ -272,11 +342,11 @@ Diagnosis: compare two archives (ratio, adapter mix, fast-path rate, lane shares
 Usage: wsvault diff [OPTIONS] <A> <B>
 
 Arguments:
-  <A>  
-  <B>  
+  <A>
+  <B>
 
 Options:
-      --json             
+      --json
       --sample <SAMPLE>  Rows sampled per member (or adapter) for the field-template comparison [default: 10000]
   -h, --help             Print help
 ```

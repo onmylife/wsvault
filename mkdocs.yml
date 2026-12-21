@@ -70,6 +70,9 @@ plugins:
             코인원: Coinone
             코빗: Korbit
             레퍼런스: Reference
+            데이터 소비자: Consumer guide
+            공급처와 권한: Venues and access
+            통합 허브: Hub operations
             명령줄: Command line
             벤치마크: Benchmarks
             변경 이력: Changelog
@@ -131,6 +134,9 @@ nav:
       - BloFin: exchanges/blofin.md
       - Lighter: exchanges/lighter.md
   - 레퍼런스:
+      - 통합 허브: integration/hub.md
+      - 데이터 소비자: integration/consumer-guide.md
+      - 공급처와 권한: integration/venues.md
       - 명령줄: reference/cli.md
       - Python: reference/python.md
       - Node.js: reference/nodejs.md

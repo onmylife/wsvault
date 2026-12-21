@@ -1,0 +1,101 @@
+# Central Hub and direct Pull
+
+Run a single Hub against one dedicated PostgreSQL database on the always-on host. The console listens on loopback port 8050. Use a local tunnel for administration. Only authenticated machine routes listen on the optional tailnet address. Never expose the plaintext HTTP service outside loopback or an encrypted tailnet.
+
+## Provisioning
+
+1. Create a dedicated database owned by the service role. Set `PGUSER`, `PGPASSWORD`, `PGDATABASE` and `PGPORT` (default 5432). PostgreSQL must accept TCP on IPv4 loopback. Start `wsvault hub --home vault --port 8050`. Embedded migrations install the tables. A session advisory lock rejects a second writer service.
+2. Provide a random 32-byte key as 64 hex digits in `WSVAULT_MASTER_KEY` or a service-owned mode 0600 file named by `WSVAULT_MASTER_KEY_FILE`. Exchange credentials are AES-256-GCM ciphertext with a fresh nonce and node, venue and tier as associated data. Store credential fields as JSON. Keep the master key outside the database and separately backed up. For each node configure a distinct `WSVAULT_TOKEN_station` on the Hub and the same random value in `WSVAULT_EDGE_TOKEN` on station. Replace station with the chosen identifier.
+3. Run `wsvault hub backup catalog.dump` with pg_dump in PATH and the same database environment. Supply a new path each day. Use a restricted directory and test pg_restore into an isolated database. The dump does not contain archive files or the master key.
+4. Set `WSVAULT_TAILSCALE_IP` to the Hub tailnet address. Give only authorized agents access to the machine API and restrict the file endpoint to storage PCs. Set `WSVAULT_PULL_TOKEN` on the source and PC to a separate random transfer secret at least 32 characters long. Protect service environments from other users.
+
+## Agent workflow
+
+```sh
+wsvault agent --roles collect,serve --node station --home spool --hub "$HUB_URL" --endpoint "$EDGE_URL"
+wsvault agent --roles pull,backfill --node storage --home client --hub "$HUB_URL" --volume "$ARCHIVE_ROOT"
+```
+
+Use explicit HTTP URLs with a numeric loopback or tailnet IPv4 address and port. Reserve a distinct file port such as 8051. Use a dedicated empty spool. Pre-create each archive directory and repeat `--volume` for additional roots. Combine roles as needed. `--once` drains current work. The storage PC connects directly to the source and validates the byte count, SHA-256 and L3 archive. The Hub carries metadata only. WebSocket hints supplement polling and catch-up after downtime.
+
+In Fleet choose the collector and venue. Set channels and socket count. In Storage & Sync copy the volume ID into Destination for that collector and venue. Use level 4, month and immediate or an HH:MM UTC minute. The worker separates provenance and license, uses a 4 GiB soft threshold and .part001/.part002 names, verifies the last member, then reports its relative path and receipt. A pending receipt permits retry after a lost ACK. Only verified and explicitly roll-enabled files are eligible for removal at 85% disk usage. Writes pause at 95%. Keep a second independent verified copy.
+
+Web Backfill Studio queues daily selections for a mounted volume. Run the backfill role on its owner. A local JSON request via `--backfill` takes venue, market, kind, symbol, start and end. Check the displayed destination before scheduling. Downloads use separate official archive and license directories.
+
+## Hardware identity and recovery
+
+Windows combines MachineGuid and a usable SMBIOS UUID. Linux uses machine-id and available DMI UUID. The optional Tailscale identifier is hashed separately. A stable explicit node name is recommended. To replace hardware take the old node offline, check the new fingerprint printed on the replacement machine and rebind in Fleet after the offline timeout. Rotate the node token separately.
+
+Windows reads GPT partition GUID and filesystem serial. Linux uses PARTUUID and filesystem UUID. NTFS serials are normalized to the Windows low 32 bits. Preserve the same root relative path and case when moving a disk. Unsupported or missing IDs are rejected. A cloned disk can duplicate both identifiers. Never connect clones concurrently. Wait at least 30 seconds after detaching an offline host. Inventory keeps detached locations. Resolve paths only against currently mounted roots.
+
+## Offline compatibility
+
+Use `wsvault hub --offline` only for the legacy local SQLite console and local catalog experiments. Its settings do not replicate to PostgreSQL. The following scan and legacy examples apply only to that mode.
+
+```sh
+wsvault hub --offline --home vault --port 8050
+wsvault edge --node station
+wsvault catalog venues --home vault
+wsvault catalog scan captures --home vault --node station --provenance ws_live
+wsvault catalog scan archives --home vault --node local --provenance official_archive
+```
+
+## First scan and console
+
+1. Scan reads sources without changing them. `indexed` means discovered, `verified` means full verification succeeded and `unreadable` indicates a read error. Raw zstd files start with name and size metadata. Unknown symbols, rows or hashes are missing values, never zero by implication.
+2. Fleet monitor shows inventory totals, memory and nodes. `Simulate edge metrics` uses synthetic telemetry only.
+3. Data inventory covers 14 UTC days. A blank means no matching entry. Missing symbol metadata or an unsupported stream can also leave gaps. Click a gap to prefill a supported archive request. Confirm the market and native symbol before submitting it.
+4. Venues & keys stores node-specific sockets and channels. Supply `WSVAULT_MASTER_KEY` before startup as 64 hex digits representing 32 random bytes from a secret manager. Without it, writes are locked. AES-256-GCM uses a fresh nonce per write and binds the venue and access tier. Keep the master key separate from SQLite. Losing it makes previous ciphertext unrecoverable. Enter a JSON string for compound credentials. Values are never returned to the UI.
+5. Storage & sync controls transfer and retention.
+
+## L4
+
+```sh
+wsvault catalog migrate captures/mexc_spot_20261211T150000Z_ticker_run-1-1.jsonl.zst --home vault
+wsvault catalog verify vault/archives/ws_live/exchange-tos/mexc/spot/ticker/all/mexc_spot_202612_ticker.wsvault --home vault
+```
+
+Scan first. WSA2 member checksums are validated during extraction to scratch space. Pass explicit files with known member names and dates. Start with a small sample. Separate multi-period inputs before migration. Monthly output separates provenance, license, venue, market and type. Each append verifies the last member and closing a job verifies every affected part. The 4 GiB threshold applies at member boundaries. Continue appending under the logical name after `.part001.wsvault` appears. Check failed job logs and rerun the same input. This workflow does not write new WSV1 wrappers.
+
+## Web Backfill Studio
+
+```sh
+wsvault catalog backfill --home vault --venue bybit --market perp --kind trade --symbol DOTUSDT --start 2023-01-18 --end 2023-01-19
+wsvault catalog backfill --home vault --venue okx --market spot --kind orderbook --symbol BTC-USDT --start 2022-12-31 --end 2022-12-31
+wsvault catalog backfill --home vault --venue binance --market spot --kind trade --symbol DOTUSDT --start 2023-01-18 --end 2023-01-18
+wsvault catalog backfill --home vault --venue gate --market spot --kind candle --symbol BTC_USDT --start 2023-01-01 --end 2023-01-01
+```
+
+Both UTC endpoints are inclusive, with 1–367 days per request. Check holdings lists missing days. Estimated bytes use the mean of past downloads and are unknown without samples. The runner checks path, length and modification time. Indexed official bundles are checked by member before skipping. `holdings` records source URLs and compressed download hashes. Order books stream from their containers. CSV products use scratch `.csv.data` files with unchanged rows. Gate downloads a compressed month and selects the requested UTC day. Allow scratch space for the archive and the daily CSV. Scratch folders are released on success and ordinary errors. Check scratch files after forced termination. CSV preservation is raw only. Use Canonical for supported order books.
+
+## Running an Edge
+
+1. Generate at least 32 random bytes per node. Provision the same secret via the Hub environment variable `WSVAULT_TOKEN_station` and the Edge variable `WSVAULT_EDGE_TOKEN`. Replace station with the node ID. Keep secrets out of arguments and logs.
+2. Use separate, dedicated homes. For remote operation, set `WSVAULT_TAILSCALE_IP` on the Hub to its own tailnet IPv4 address. Supply its HTTP URL and port to the Edge via `--hub`. Only the node API binds there. Restrict access with tailnet ACLs. The console stays on loopback. The Edge initiates outbound requests about every two seconds.
+3. Select a node and venue in Venues & keys. Save Enabled, Sockets and the channel list. An empty list selects the whole profile. Only changed venues restart. Binance separates spot and perpetual markets and caps shards by subscription count. Bitkub uses separate trade, ticker and book sockets. Select depthchanged for books alone. The default profiles focus on BTC. For discovery at startup set `WSVAULT_DISCOVER` to a comma-separated subset of upbit,bithumb,korbit,coinone,mexc,binance. Discovery failure falls back to the default sample.
+4. Credentials are bound to the node, venue and tier. For Polymarket supply an `asset_ids` array in the JSON field. For Chainlink use `feed_ids`, `CHAINLINK_API_KEY` and `CHAINLINK_API_SECRET`. For PolyBolt set provider to polybolt and provide `POLYMARKET_API_KEY`, `POLYMARKET_API_SECRET`, `POLYMARKET_PASSPHRASE` and `CHAINLINK_API_KEY`. These raw capture profiles are disabled by default. Supply the public Indodax connection token through the Edge variable `INDODAX_PUBLIC_TOKEN`.
+5. The Edge encrypts its last configuration in `desired_state.toml` using a key derived from its token. Collection continues during Hub outages. Archive the cache and reconnect to the Hub when changing the token. Authentication failure prevents startup.
+
+## Collection and recovery
+
+- Files rotate at UTC hour boundaries or around 48 MiB of raw data. Use `--rotate-seconds 90` for tests. See `quality.ndjson` for L3 verification and quality. Rows include control traffic. Check unsupported and record counts alongside unknown and bad.
+- Select monthly level 4 in Storage & sync. Set the schedule to `immediate` or a UTC minute such as `02:00 UTC`. A scheduled transfer needs a poll during that minute. Configure absolute paths with `WSVAULT_HOT_ROOT` and `WSVAULT_COLD_ROOT` on the Hub. Defaults are hot and archives under the Hub home.
+- The Hub verifies each L3 file and appends to a 4 GiB monthly set per provenance and license. Acknowledgment requires last-member and full verification and matching original hashes. Rolling removes acknowledged files oldest first. Uncollected files stay on disk. Disk warnings start at 85%. New capture writes pause at 95% and resume when space is available. Volume alarms compare the last complete UTC hour to the same hour yesterday and trigger below half.
+- Destination `r2` also uploads verified L3 objects. Set `WSVAULT_R2_BUCKET_URL` to the HTTPS endpoint including the bucket and provision `WSVAULT_R2_ACCESS_KEY_ID` and `WSVAULT_R2_SECRET_ACCESS_KEY`. Setting `WSVAULT_R2_DRY_RUN=1` prepares the signed request and withholds deletion approval.
+- Optional supervised updates use binaries named linux-aarch64, linux-x86_64, windows-x86_64 or windows-aarch64 under the Hub builds directory. Start the Edge with a comma-separated list of independently verified SHA-256 digests in `WSVAULT_APPROVED_SHA256`. Choose Deploy approved build in Fleet. Updates wait for disk utilization below 85%.
+
+## Wave handoff and migration
+
+Keep the old image and approval. Supervised updates verify the download SHA-256 and launch a separate process and session directory per wave. The generation following `-g` distinguishes simultaneous files.
+
+1. Set `WSVAULT_WAVE_SIZE=6` and `WSVAULT_SINGLETONS=binance,bithumb` to use the default batch and isolated venues. Starts are deferred during minutes 02 through 16 UTC each hour. Override with `WSVAULT_AVOID_PACK=0` or `WSVAULT_FORCE_UPDATE=1`.
+2. Check socket activity, expected book snapshots and unknown or malformed rows. Readiness defaults to `WSVAULT_READY_TIMEOUT=120` seconds. Override `WSVAULT_OVERLAP_SECONDS=30` per venue with e.g. `WSVAULT_OVERLAP_binance=45`. The longest interval in a batch wins.
+3. Drain and seal old L3 buffers only for successful waves. On candidate failure the affected old tasks stay active. Earlier cohorts return after their replacements are ready. The active pointer switches after the final wave. Cohort processes stay running.
+
+### Overlap splice
+
+Keep originals separately. Import legacy JSONL.zst or single-member archives before Edge L3 in chronological order with matching venue, market, stream, provenance and license. Automatic splice covers the last monthly member and one incoming segment, up to 512 MiB raw each. Inspect nested ranges, reversed input, ambiguous batches and unclassified rows before retrying.
+
+- Switch at the overlap midpoint, using the new side from that instant. For each book switch at receipt of the first two-sided new snapshot inside the overlap. Timestamp fallback for delta feeds is flagged and cannot certify state continuity.
+- Prefer exchange time for trades. Rescue unmatched trades within two seconds either side using ID or time, price, quantity and side. Tickers, derivatives and candles use instrument, kind, time and subtype keys. Selected lines stay byte identical.
+- Check recent results in Storage & Sync or Data Inventory. PostgreSQL `splice_audit` retains both input hashes, output SHA-256, cuts in microseconds, excluded rows, duplicate trades and per-symbol snapshot alignment. Compare originals and fully verify before retiring a collector. Events missed by both sockets are undetectable here.
