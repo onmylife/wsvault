@@ -22,7 +22,7 @@ Exchange name in archives and options: `kraken` · Markets: spot (v2), linear mu
 | `heartbeat`, `status`, `event` and `method` replies | not normalized (raw kept losslessly) |
 | futures other than `PF_` | not normalized (raw kept losslessly) |
 
-A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 40,000 rows, 86 not normalized: `heartbeat`.
+Sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 40,000 rows, 86 not normalized: `heartbeat`.
 
 ## Collection and envelope
 
@@ -74,6 +74,64 @@ A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 40,000 r
 
 - Futures `funding_rate` (per contract, in USD) is not used; the relative rate is.
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+
+## Collecting notes
+
+- Spot uses `wss://ws.kraken.com/v2`, futures `wss://futures.kraken.com/ws/v1`.
+- The exchange has announced that this futures address closes on 2027-03-01. The built-in collector still uses it.
+- The built-in collector asks for `trade` of every online spot pair and `PF_` perp, and for `ticker` of every `PF_` perp.
+- Spot books have 25 levels and are taken only for BTC in USD, EUR, GBP, CAD and CHF and for ETH/USD, SOL/USD and XRP/USD. Spot tickers and 1-minute candles are taken for BTC only, the futures book for `PF_XBTUSD` only.
+- A spot connection holds 200 pairs, a futures connection 100.
+- Documented limits: about 150 spot connection attempts in 10 minutes per address; 100 connections and 100 requests a second for futures.
+- `{"method":"ping"}` keeps a spot connection open.
+- After a drop the collector waits 1, 2, 4 s and so on, up to 5 minutes, before it connects again. After a refusal (429 and the like) it waits at least 60 s.
+- The market list writes `XBT` and `XDG`, but the v2 connection wants `BTC` and `DOGE`.
+- The checksum of a spot book is the CRC32 of its ten best levels. Read on from a snapshot, every one agreed (1,544,904 rows). It cannot be checked from the middle of a stream.
+- `timestamp` of a candle message is the end of the candle; its start is `interval_begin`.
+
+## History
+
+- Only spot candles can be downloaded: 1, 5, 15 and 30 minutes, 1 and 4 hours, day, week.
+- Only the newest 720 candles are given, which is 12 hours of 1-minute candles. No end time can be asked for, so older candles cannot be had this way.
+- The last candle is not finished yet.
+
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+## Size and speed
+
+Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **spot, all channels** | 67.1 MB | 18% | 11% | 100% | 10% | 5.3% | 3.7% | 3.7% | 5.0× smaller |
+| spot, order book | 66.6 MB | 18% | 11% | 100% | 10% | 5.3% | 3.8% | 3.8% | 4.9× smaller |
+| **perpetual, all channels** | 67.1 MB | 17% | 9.4% | 100% | 9.5% | 4.1% | 2.2% | 2.2% | 7.4× smaller |
+| perpetual, order book | 63.6 MB | 16% | 8.9% | 100% | 9.0% | 3.7% | 2.2% | 2.2% | 7.2× smaller |
+| perpetual, ticker | 3.20 MB | 25% | 8.5% | 100% | 7.1% | 7.1% | 2.8% | 2.8% | 9.0× smaller |
+
+Time and memory for the 67.1 MB of all spot channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 12.4 | 0.12 | 124 | 0.05 | 292 |
+| Parquet zstd | 7.07 | 0.20 | 127 | 0.06 | 249 |
+| WSVault level 1 | 67.1 | 0.61 | 226 | 0.53 | 204 |
+| WSVault level 2 | 6.94 | 1.1 | 221 | 0.52 | 225 |
+| WSVault level 3 | 3.58 | 1.4 | 181 | 0.41 | 98 |
+| WSVault level 4 | 2.49 | 60.1 | 283 | 0.69 | 202 |
+| WSVault level 5 | 2.49 | 59.5 | 286 | 0.64 | 202 |
+
+Time and memory for the 67.1 MB of all perpetual channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 11.2 | 0.11 | 130 | 0.05 | 328 |
+| Parquet zstd | 6.33 | 0.17 | 125 | 0.08 | 284 |
+| WSVault level 1 | 67.1 | 0.55 | 148 | 0.94 | 172 |
+| WSVault level 2 | 6.37 | 1.0 | 119 | 1.1 | 254 |
+| WSVault level 3 | 2.78 | 3.0 | 244 | 1.2 | 127 |
+| WSVault level 4 | 1.50 | 19.6 | 421 | 1.0 | 216 |
+| WSVault level 5 | 1.50 | 22.5 | 419 | 1.2 | 216 |
+<!-- /size-table -->
 
 ## Examples
 

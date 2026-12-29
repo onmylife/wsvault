@@ -1,0 +1,95 @@
+# Polymarket
+
+Exchange name in archives and options: `polymarket` · prediction market · `market_type` is `spot`
+
+## Support matrix
+
+The [exchange list](index.md) explains "not normalized". Every original message is stored losslessly.
+
+| Message (`event_type`) | Canonical record (`read`) |
+|---|---|
+| `last_trade_price` | trade |
+| `book`, and the array of `book` after subscribing | orderbook (snapshot) |
+| `price_change` | orderbook (updates) |
+| `best_bid_ask` | bbo (quantities are `null`) |
+| `new_market`, `market_resolved`, `tick_size_change` | not normalized (raw kept losslessly) |
+
+## Field mapping
+
+**common**
+
+| Exchange field | Canonical field |
+|---|---|
+| `asset_id` (number of the outcome token) | symbol / raw_symbol |
+| `timestamp` (ms) | event_ts_us |
+
+**trade**
+
+| Exchange field | Canonical field |
+|---|---|
+| `price` / `size` | price (USDC a share) / base_qty (shares) |
+| `side`: BUY / SELL | side 1 / -1 |
+| no trade id: `{event_ts_us}_0` | trade_id |
+
+**orderbook**
+
+| Exchange field | Canonical field |
+|---|---|
+| `price`, `size` of `bids` / `asks` | levels |
+| `price`, `size`, `side` of `price_changes[]` (`size` 0 deletes the price) | levels |
+| `seq` | seq_start, seq_end |
+
+**bbo**
+
+| Exchange field | Canonical field |
+|---|---|
+| `best_bid` / `best_ask` | bid_px / ask_px |
+
+## Collecting notes
+
+- The built-in collector does not take every market. More than 40,000 are open (2026-12-27). At each connection it reads the list of markets with the most 24-hour volume and takes two tokens a market from the top, 12 in all.
+- So the markets may change after a reconnect, and two collectors running side by side may choose different ones. To keep fixed markets, name their token numbers in `asset_ids` of the setting `credentials`.
+- One subscribe request a connection names all tokens.
+- It sends the text `PING` every 20 seconds and reconnects after 120 seconds without data.
+- From some places the exchange refuses with HTTP 451. The data cannot be collected from there.
+- `book` is the whole book and `price_change` the changed prices. A book with changes thinned out cannot be rebuilt.
+
+## Known limits
+
+- `symbol` is the long number of the outcome token. Trade and book messages do not hold the market's question or the outcome's name; look them up in the market list that the collector stores with the rows. The two outcomes of a market have different tokens.
+- The built trade id uses the time alone, so trades of one token in the same millisecond share a `trade_id`. Do not remove duplicates by this id alone.
+- One `price_change` holds changes of both outcome tokens. Apply them token by token.
+- That `side` is the taker's was checked against the best quote just before each trade (all 458 agreed).
+- Book arrays may not start at the best price. In the sample `bids` began at the lowest price.
+- Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+## Size and speed
+
+Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **all channels** | 67.1 MB | 11% | 4.9% | 100% | 4.8% | 1.9% | 1.0% | 1.0% | 11× smaller |
+| order book | 64.3 MB | 11% | 4.8% | 100% | 4.7% | 1.8% | 1.0% | 1.0% | 11× smaller |
+| best bid/ask | 1.97 MB | 12% | 5.0% | 100% | 4.7% | 1.4% | 0.88% | 0.88% | 13× smaller |
+
+Time and memory for the 67.1 MB of all spot channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 7.65 | 0.10 | 126 | 0.05 | 258 |
+| Parquet zstd | 3.29 | 0.14 | 125 | 0.06 | 257 |
+| WSVault level 1 | 67.1 | 0.84 | 147 | 1.5 | 172 |
+| WSVault level 2 | 3.21 | 1.3 | 125 | 1.4 | 174 |
+| WSVault level 3 | 1.26 | 5.9 | 194 | 1.3 | 135 |
+| WSVault level 4 | 0.69 | 30.6 | 276 | 1.4 | 167 |
+| WSVault level 5 | 0.69 | 24.9 | 277 | 1.3 | 167 |
+<!-- /size-table -->
+
+## Examples
+
+```sh
+wsvault read --summary polymarket_spot_20261228T000000Z_live_run-1-1.jsonl
+wsvault read polymarket_spot_20261228T000000Z_live_run-1-1.jsonl -t trade --limit 5
+```

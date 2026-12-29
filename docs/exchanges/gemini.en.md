@@ -47,6 +47,41 @@ Exchange name in archives and options: `gemini` · Markets: spot
 - Order book rows carry no exchange time or sequence.
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
 
+## Collecting notes
+
+- The address is `wss://api.gemini.com/v2/marketdata`. The exchange files its document under old ones. When it will close is not confirmed.
+- The built-in collector asks `l2` and `candles_1m` for every spot symbol. Names containing `perp` are left out. Symbols must be asked in capitals.
+- The exchange advises not to request a symbol more than once a minute. No limit on connections is named. The collector gives each connection 100 symbols and asks for them all in one request per channel.
+- Trades cannot be subscribed to separately; they come with `l2`. It is therefore asked for every symbol, but book changes are kept for btcusd only and dropped for the others. All trades are kept.
+
+Traps in the data:
+
+- The first `l2_updates` of a symbol holds the whole book and recent trades. Those trades have `is_snapshot` true and come again after every reconnect. Remove duplicates by `trade_id`.
+- After that the book comes as changes. There is no sequence, so a missing row cannot be noticed.
+
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+## Size and speed
+
+Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **all channels** | 67.1 MB | 15% | 8.7% | 100% | 8.8% | 2.8% | 2.0% | 2.0% | 7.5× smaller |
+| order book | 66.2 MB | 15% | 8.6% | 100% | 8.7% | 2.7% | 2.0% | 2.0% | 7.5× smaller |
+
+Time and memory for the 67.1 MB of all spot channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 10.0 | 0.12 | 153 | 0.05 | 337 |
+| Parquet zstd | 5.83 | 0.19 | 152 | 0.08 | 253 |
+| WSVault level 1 | 67.1 | 0.62 | 258 | 0.61 | 204 |
+| WSVault level 2 | 5.90 | 1.1 | 172 | 0.58 | 224 |
+| WSVault level 3 | 1.89 | 4.3 | 492 | 1.1 | 366 |
+| WSVault level 4 | 1.33 | 22.8 | 472 | 0.62 | 225 |
+| WSVault level 5 | 1.33 | 22.0 | 470 | 0.80 | 225 |
+<!-- /size-table -->
+
 ## Examples
 
 ```sh

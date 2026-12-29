@@ -70,3 +70,6 @@ for (const e of entries) console.log(e.source_path, e.source_sha256, e.bundle_pa
 `source_size`, `source_chain`, `bundle_path`, `member_name`, `orig_sha256`, `orig_size`, `status`)를 담고,
 `inspect(…, { members: true })`의 `members`는 `CatalogMember[]`(원천 증명 키 포함), `scan(…, { members: true })`는
 파일마다 `member_list`를 줍니다. [원천 증명과 영수증](../guide/merging-and-migration.md#source-provenance) 참고.
+
+`wsvault get`, `library`, `table`, `upgrade`에 해당하는 함수는 없습니다. `child_process`로 실행 파일을 부르세요. [자료 찾고
+읽기](../guide/reading.md) 참고.

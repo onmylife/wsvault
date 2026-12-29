@@ -17,9 +17,9 @@ Exchange name in archives and options: `hyperliquid` · Markets: perp (USDC), sp
 | `l2Book`, `l2Book_REF` | orderbook (snapshot) |
 | `candle` | candle |
 | `activeAssetCtx` (perp) | derivative (mark_funding, open_interest) |
-| `l2Book_AGG*`, `subscriptionResponse`, `pong` | not normalized (raw kept losslessly) |
+| spot `activeAssetCtx`, `1M` candles, `l2Book_AGG*`, `subscriptionResponse`, `pong` | not normalized (raw kept losslessly) |
 
-A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 14,540 rows, 4 not normalized: `subscriptionResponse`.
+Sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 14,540 rows, 4 not normalized: `subscriptionResponse`.
 
 ## Collection and envelope
 
@@ -71,6 +71,74 @@ A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 14,540 r
 - 24-hour context fields (`prevDayPx`, `dayBaseVlm`, `dayNtlVlm`) are not mapped: their window is not settled by the data.
 - Candles carry no closed flag.
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+
+## Collecting notes
+
+- There is one address, `wss://api.hyperliquid.xyz/ws`. Send `{"method":"ping"}` every 20 seconds.
+- What the built-in collector asks:
+
+| Channel | Symbols |
+|---|---|
+| `trades` | every listed perp (177 on 2026-12-29) and every spot pair traded in the last day (183 of 363 on 2026-12-29). Spot names containing `#` are left out |
+| `l2Book` | BTC, ETH, SOL, XRP, HYPE perps |
+| `activeAssetCtx`, 1-minute `candle` | BTC perp |
+
+- The limits for one address (IP) are 10 connections, 30 new connections a minute, 1,000 subscriptions and 2,000 messages a minute. The collector puts up to 250 symbols on a connection and sends subscription requests 0.12 seconds apart.
+- The exchange may close a connection itself. One was closed after about 10,531 seconds with code 1000 `Expired` (2026-12-24). This is not an error: connect again.
+- `l2Book` is the whole book every time, not changes.
+
+Traps in the data:
+
+- The first `trades` message after subscribing repeats past trades. They have `is_snapshot` true. Of 857,503 trades 580 were repeats, but the same messages also held 290 trades not seen before. Do not drop the message; remove duplicates by `trade_id`.
+- One `activeAssetCtx` row gives a funding record and an open interest record with the same `sub_idx`. Tell them apart by `sub_event`.
+- Some names are unusual: `kPEPE` starts in lower case, `cash:TSLA` has a colon, `@107` is only a number. Some cannot be used in a file name as they are.
+- 1-minute candles matched the trades of their minute in 89.7% of cases (2026-12-24, one hour).
+
+## History
+
+- Perp candles: `candleSnapshot` of `POST /info`, in 1m, 3m, 5m, 15m, 30m, 1h, 4h, 1d, 1w and 1M. WSVault asks from 2023-06-01 on. How many candles one answer can hold is not confirmed.
+- Hourly funding: `fundingHistory`, up to 500 rows an answer. A request weighs 20 plus 1 for every 20 rows; the limit is 1,200 a minute per address.
+- Past open interest is not served. `metaAndAssetCtxs` gives only the value of the moment.
+
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+## Size and speed
+
+Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **spot, all channels** | 22.0 MB | 32% | 17% | 100% | 17% | 11% | 8.7% | 8.7% | 3.7× smaller |
+| spot, trades | 21.4 MB | 33% | 17% | 100% | 17% | 11% | 8.7% | 8.7% | 3.8× smaller |
+| **perpetual, all channels** | 67.1 MB | 33% | 16% | 100% | 16% | 13% | 9.8% | 9.6% | 3.3× smaller |
+| perpetual, order book | 3.74 MB | 34% | 20% | 100% | 20% | 11% | 7.5% | 7.5% | 4.5× smaller |
+| perpetual, trades | 58.3 MB | 33% | 16% | 100% | 16% | 13% | 10.0% | 9.7% | 3.3× smaller |
+| perpetual, funding, open interest | 3.19 MB | 18% | 9.8% | 100% | 9.7% | 4.3% | 3.7% | 3.7% | 4.8× smaller |
+| perpetual, candles | 1.81 MB | 17% | 10% | 100% | 9.3% | 3.2% | 2.5% | 2.5% | 6.9× smaller |
+
+Time and memory for the 22.0 MB of all spot channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 7.15 | 0.05 | 94 | 0.02 | 204 |
+| Parquet zstd | 3.83 | 0.08 | 86 | 0.03 | 172 |
+| WSVault level 1 | 22.0 | 0.45 | 95 | 0.36 | 75 |
+| WSVault level 2 | 3.79 | 0.78 | 79 | 0.38 | 71 |
+| WSVault level 3 | 2.49 | 2.1 | 172 | 0.34 | 84 |
+| WSVault level 4 | 1.93 | 68.2 | 272 | 0.34 | 86 |
+| WSVault level 5 | 1.93 | 67.1 | 271 | 0.34 | 86 |
+
+Time and memory for the 67.1 MB of all perpetual channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 21.9 | 0.14 | 126 | 0.05 | 356 |
+| Parquet zstd | 11.0 | 0.23 | 125 | 0.08 | 347 |
+| WSVault level 1 | 67.1 | 0.91 | 158 | 0.84 | 172 |
+| WSVault level 2 | 10.7 | 1.8 | 146 | 0.84 | 221 |
+| WSVault level 3 | 8.64 | 7.5 | 305 | 0.97 | 153 |
+| WSVault level 4 | 6.56 | 83.9 | 313 | 1.2 | 157 |
+| WSVault level 5 | 6.46 | 211.6 | 353 | 1.1 | 165 |
+<!-- /size-table -->
 
 ## Examples
 

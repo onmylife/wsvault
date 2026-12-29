@@ -71,7 +71,8 @@ Readers ignore keys they do not know.
 
 ## Blocks
 
-Each block holds whole rows and restores alone. Its fixed 128-byte header:
+Each block holds whole rows, at most 128 MiB of them, and restores alone (blocks of codec 8 are an
+[exception](#stored-files)). Its fixed 128-byte header:
 
 | Field | Type |
 |---|---|
@@ -100,12 +101,35 @@ The payload is up to four lane groups, each compressed with the block's codec:
 | 5 | LZMA2 for text (lc 3 lp 0 pb 2) |
 | 6 | brotli, quality 11 (window ≤ 2^24) |
 | 7 | per lane group: one byte (3 or 6) then that codec's stream |
+| 8 | the bytes of a zstd file written by another program, unchanged (`pack -l 1`, 0.8.0) |
 
 The adapter (`transform_id`) turns rows into lanes: `0` keeps rows as they are; the others split
 exchange rows into columns (symbols, decimals as integer and scale, times as deltas, the JSON
 skeleton). A row an adapter cannot reproduce byte for byte goes to a fallback lane verbatim, so
 any input is accepted. Adapters are versioned inside their payload; a reader refuses a version it
 does not know instead of guessing.
+
+### Adapters added in 0.8.0
+
+| `transform_id` | For |
+|---|---|
+| 30, 31 | Hyperliquid collector rows and on-chain fill files |
+| 32 | mixed rows of Upbit, Bithumb and MEXC, split by kind |
+| 33 | order book rows |
+| 34, 37 | envelope and exchange message compressed apart |
+| 35 | REST candle answers |
+| 36 | tables copied out of a database |
+| 38 | rows split into fields, for any exchange |
+
+Readers up to 0.7.1 refuse these blocks. `recipe` in the block header says by which method the block was made. It is not
+used to restore; [`upgrade`](../guide/merging-and-migration.md#upgrade) goes by it to find blocks to pack again.
+
+### Files stored as they are (codec 8) {#stored-files}
+
+A `.jsonl.zst` file taken in at level 1 is cut, byte for byte, into consecutive blocks. Put together in order they are the
+original file. Reading its rows means decoding from the first of these blocks. `transform_id` is 0; the first value of
+`tier_counts` is the block's place in the file and the second is 1 in its last block. The WASI restorer cannot decode codec
+8: it names the block and stops.
 
 ### Historical book coding in 0.7.0
 
@@ -239,3 +263,7 @@ It warns, returns verified=false and both hashes. CRC, structural failures and o
 ## Catalog parser revision 5
 
 Revision 5 adds BtcTurk, Foxbit, BloFin and Lighter. Container layout and adapter 28 v1 opcodes are unchanged. Read existing files directly or refresh their catalog with `pack ARCHIVE -o NEW`.
+
+## Catalog parser revision 8
+
+Revision 6 added Bitkub order books, 7 corrected times, units and symbol spellings of some exchanges, and 8 adds [16 exchanges](canonical.md#new-venues). The container layout is unchanged.

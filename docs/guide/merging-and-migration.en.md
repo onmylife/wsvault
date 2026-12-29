@@ -4,7 +4,7 @@
 
 The default `--max-bundle-size 4G` means 4 GiB. Use `8G` or `unlimited` for larger bundles. This is a rollover threshold at batch boundaries. Block copy can cut only where a member and a block both end. A part can exceed the threshold. A single output is `jan.wsvault`. On the first split, `--append` journals the rename to `jan.part001.wsvault` and publishes `jan.part002.wsvault`. Retry the same command after an interruption. Use the original logical name for subsequent appends. Legacy `_part02` is recognized. Sort by numeric suffix beyond 999.
 
-Omit `-l` and encoding overrides to copy independent WSA3/4 blocks when merging or splitting into a fresh directory. Blocks are decoded for checks and catalog generation. Original member hashes and source history stay intact. Cross-stream references require explicit re-encoding.
+Omit `-l` and encoding overrides to copy independent WSA3/4 blocks when merging or splitting into a fresh directory, or when adding archives with `--append`. Blocks are decoded for checks and catalog generation. Original member hashes and source history stay intact. The report counts copied blocks as `blocks_copied`. Cross-stream references require explicit re-encoding.
 
 `verify` checks the entire archive by default. `--last` selects the last member of the named physical bundle. `--member` takes an exact name. Both validate the footer and available catalog, selected blocks and member SHA-256. The JSON fields `scope` and `members_verified` identify coverage. Metadata scales with the directory. Unselected blocks and the whole-file digest are outside partial verification. Run a full check before retiring originals.
 
@@ -56,6 +56,8 @@ wsvault pack h02.jsonl -o day.wsvault --append
 - A member already present with the same name and bytes is skipped; the same name with other
   bytes is an error unless `--replace` is given.
 - New members always start a new block; old blocks are never rewritten.
+- Without `-l`, the blocks of an archive input are copied as they are, at the level they have;
+  `wsvault upgrade` raises them later. Other inputs are packed at level 4.
 - **In place, with a journal:** the old catalog and footer at the end of the file are saved
   (bytes, offset, original length, SHA-256) to `ARCHIVE.append-journal` and synced before
   anything is written. The new blocks, catalog and footer follow; the file is synced, reopened
@@ -76,11 +78,34 @@ wsvault pack archive/ -o yearly/ --group-by year --append -l 5
 - One bundle per exchange, market, stream and period: `{exchange}_{market}_{period}_{stream}.wsvault`
   (`period` is `YYYYMMDD`, `YYYYMM` or `YYYY`).
 - A bundle that reaches `--max-bundle-size` (default `4G`) or 60,000 members continues in
-  `.part002`, `.part003`, ….
+  `.part002`, `.part003`, …. The footer at the end of a file is limited to 8 MiB, so with very many small files the
+  next part begins earlier (at some 29,000 one-block members). One step adds at most 4,000 files.
+- A collector's side files with lower-case `_meta_` in the name and `*.tmp` files are left out.
 - Inputs already in any part (same name and SHA-256) are skipped, so the command can run again
   as new hours arrive.
 - Inputs may be JSONL, zstd JSONL or archives, including bundles. Outputs are sorted by member
   name.
+
+## Raising a whole folder: `upgrade` {#upgrade}
+
+`upgrade` finds the archives in a folder that are below a level or were packed by an older method, and packs them again.
+
+```sh
+wsvault upgrade archive/ --dry-run --why      # only show what would be done, and why
+wsvault upgrade archive/                      # to level 4, -j auto
+wsvault upgrade archive/ -l 5 --seconds 3600  # start no archive after an hour
+```
+
+- **What is done again:** blocks below the level, and blocks never compared with what this program would try. Each
+  block says by which method it was made. Members that are fine already are copied.
+- **Checked before replacing.** A new file is written beside the old one, its members and hashes are compared, and only
+  then does it take the place. If it is not smaller, the old one stays and is marked as compared.
+- **Passed over:** files changed within 24 hours (`--settled-hours`), folders that begin with a dot, and bundles with
+  several members without names.
+- Run it again to go on. `--limit N` sets the number of archives.
+
+When a new version brings a new method, older archives become candidates again. They can be read just as well if left
+as they are.
 
 ## Source provenance and receipts {#source-provenance}
 
@@ -149,11 +174,11 @@ wsvault pack old_hours/ -o archive/ --group-by day --append   # move into daily 
 ```
 
 Readers of 0.5.1 and the WASI restorer read archives written by 0.6.0. Readers of 0.4.0 and
-older cannot read WSA4.
+older cannot read WSA4. 0.7.0 and 0.8.0 added new methods; earlier versions may not read blocks written by them.
 
 ## Commands of 0.5
 
-| 0.5 | 0.6.0 |
+| 0.5 | Now |
 |---|---|
 | `pack-v3`, `bundle` | `pack` |
 | `wrap` (WSV1 `.wsv` → WSA2 keeping its member list) | no direct counterpart; see [below](#wrap-and-wsv) |
@@ -164,8 +189,8 @@ older cannot read WSA4.
 | `verify-v3` | `verify` |
 | `recode`, `repack-v3` | `pack ARCHIVE -l N [--fast]` |
 | `remux` | `pack ARCHIVE -o NEW --exchange …` (no `-l`) |
-| `upgrade`, `convert`, `upgrade-dir` | `pack … --in-place` or `pack DIR -o OUT --group-by …` |
-| `search`, `index` | `inspect DIR` with filters (and `--cache`) |
+| `upgrade`, `convert`, `upgrade-dir` | [`upgrade`](#upgrade) (0.8.0); `pack … --in-place` for one file |
+| `search`, `index` | `inspect DIR` with filters (and `--cache`), or [`library find`](reading.md#folders) |
 
 ### `wrap` and `.wsv` {#wrap-and-wsv}
 

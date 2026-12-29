@@ -18,9 +18,62 @@ wsvault agent --roles pull,backfill --node storage --home client --hub "$HUB_URL
 
 Use explicit HTTP URLs with a numeric loopback or tailnet IPv4 address and port. Reserve a distinct file port such as 8051. Use a dedicated empty spool. Pre-create each archive directory and repeat `--volume` for additional roots. Combine roles as needed. `--once` drains current work. The storage PC connects directly to the source and validates the byte count, SHA-256 and L3 archive. The Hub carries metadata only. WebSocket hints supplement polling and catch-up after downtime.
 
-In Fleet choose the collector and venue. Set channels and socket count. In Storage & Sync copy the volume ID into Destination for that collector and venue. Use level 4, month and immediate or an HH:MM UTC minute. The worker separates provenance and license, uses a 4 GiB soft threshold and .part001/.part002 names, verifies the last member, then reports its relative path and receipt. A pending receipt permits retry after a lost ACK. Only verified and explicitly roll-enabled files are eligible for removal at 85% disk usage. Writes pause at 95%. Keep a second independent verified copy.
+In Fleet choose the collector and venue. Set channels and socket count. In Storage & Sync copy the volume ID into Destination for that collector and venue. Use level 4, month and immediate or an HH:MM UTC minute. The worker separates provenance and license, uses a 4 GiB soft threshold and .part001/.part002 names, verifies the last member, then reports its relative path and receipt. A pending receipt permits retry after a lost ACK. The rule of each venue decides when the collector deletes its files. With deleting (`roll`) on and the disk above the rule's `threshold` (default 85%), files confirmed as stored go, oldest first. A threshold of 0 deletes each file as soon as it is confirmed. Unconfirmed files are never deleted. Writes pause at 95%. Keep a second independent verified copy.
+
+The storage PC copies the collector's blocks into the monthly bundle without packing them again. A fresh bundle therefore holds level 2 and 3 blocks and is somewhat larger. With `WSVAULT_UPGRADE=4` it is raised to level 4 when the PC is idle. Parts of these months end at 512 MiB, and closed parts are raised first.
+
+| Environment variable | Meaning |
+|---|---|
+| `WSVAULT_PULL_JOBS` | pieces fetched at once, 1–8 (default 3) |
+| `WSVAULT_UPGRADE`, `WSVAULT_UPGRADE_DIRS` | level to raise to when idle, and other folders to raise as well |
+| `WSVAULT_PACE` | `auto` or `auto:N`: how much is done at once [follows the machine](../guide/compression-levels.md#threads) |
+
+How a collector with a full disk sends pieces away itself, and how finished months are moved elsewhere, is in [Spreading storage over places](../guide/storage.md).
 
 Web Backfill Studio queues daily selections for a mounted volume. Run the backfill role on its owner. A local JSON request via `--backfill` takes venue, market, kind, symbol, start and end. Check the displayed destination before scheduling. Downloads use separate official archive and license directories.
+
+## Screens {#screens}
+
+| Screen | What it shows |
+|---|---|
+| Fleet monitor | state of nodes and venues, sockets, disk, pieces waiting; settings and deployment |
+| Market data | notices, listings, warnings, yields, exchanges, markets, market trends, and the list of what is collected |
+| Data management | what each data folder holds, from when to when |
+| Data inventory | data and gaps by day |
+| Venues & keys | channels, sockets and credentials per venue |
+| Storage & sync | where each venue is kept, transfer rules, thresholds for direct sending |
+| Web backfill | requests for historical downloads |
+
+**Market data** shows summaries, not the originals. Run `wsvault sources views --out <agent's home>` on the PC that
+holds the data; the `pull` agent with that home sends them to the Hub every ten minutes, at most 900 KB a screen and
+7 MB in all. Each summary says when every source was last received, so missing data is shown with its reason. Update the
+Hub before the agent: an older Hub refuses this message. How the data is collected: [Collector
+spec](../guide/collector-spec.md#rest-sources).
+
+## Whole lists and thinning {#thinning}
+
+With `all_markets` in a venue's settings the collector reads the venue's list of symbols and takes them all. The list is
+read again every six hours (`WSVAULT_DISCOVER_REFRESH_SECS`); when that fails, the last list kept on disk is used.
+
+Every order book of every symbol is a great deal of data, so the interval to keep can be set per symbol:
+
+| Setting | Meaning |
+|---|---|
+| `ob_ms` | interval at which an order book is kept (ms); 0 keeps all |
+| `ob_ms_by_code` | interval by the exchange's symbol |
+| `ob_ms_by_base` | interval by coin, for example `{"BTC":0,"ADA":1000}` |
+| `ticker_s` | interval at which a ticker is kept (seconds) |
+| `all_markets` | whether to take every symbol |
+| `books` | `false` asks no order book of the venue at all |
+
+- The first that fits is used: symbol, then coin, then the common value.
+- **Trades, liquidations, funding, mark prices and candles are never thinned.**
+- A book sent as changes cannot be put together once a row is missing. It is not thinned but asked only for symbols
+  whose interval is 0.
+- With whole lists and no interval set at all, the books of the default symbols are kept whole and those of the others
+  once a minute. A ticker is kept every ten seconds for every symbol; only tickers that carry the mark price are kept
+  whole for the default symbols.
+- No screen sets these yet. Saving other settings on a screen leaves them as they are.
 
 ## Hardware identity and recovery
 
@@ -72,7 +125,7 @@ Both UTC endpoints are inclusive, with 1–367 days per request. Check holdings 
 
 1. Generate at least 32 random bytes per node. Provision the same secret via the Hub environment variable `WSVAULT_TOKEN_station` and the Edge variable `WSVAULT_EDGE_TOKEN`. Replace station with the node ID. Keep secrets out of arguments and logs.
 2. Use separate, dedicated homes. For remote operation, set `WSVAULT_TAILSCALE_IP` on the Hub to its own tailnet IPv4 address. Supply its HTTP URL and port to the Edge via `--hub`. Only the node API binds there. Restrict access with tailnet ACLs. The console stays on loopback. The Edge initiates outbound requests about every two seconds.
-3. Select a node and venue in Venues & keys. Save Enabled, Sockets and the channel list. An empty list selects the whole profile. Only changed venues restart. Binance separates spot and perpetual markets and caps shards by subscription count. Bitkub uses separate trade, ticker and book sockets. Select depthchanged for books alone. The default profiles focus on BTC. For discovery at startup set `WSVAULT_DISCOVER` to a comma-separated subset of upbit,bithumb,korbit,coinone,mexc,binance. Discovery failure falls back to the default sample.
+3. Select a node and venue in Venues & keys. Save Enabled, Sockets and the channel list. An empty list selects the whole profile. Only changed venues restart. Binance separates spot and perpetual markets and caps shards by subscription count. Bitkub uses separate trade, ticker and book sockets. Select depthchanged for books alone. The default profiles focus on BTC. For every symbol turn on [`all_markets`](#thinning), or name the venues in `WSVAULT_DISCOVER`, separated by commas.
 4. Credentials are bound to the node, venue and tier. For Polymarket supply an `asset_ids` array in the JSON field. For Chainlink use `feed_ids`, `CHAINLINK_API_KEY` and `CHAINLINK_API_SECRET`. For PolyBolt set provider to polybolt and provide `POLYMARKET_API_KEY`, `POLYMARKET_API_SECRET`, `POLYMARKET_PASSPHRASE` and `CHAINLINK_API_KEY`. These raw capture profiles are disabled by default. Supply the public Indodax connection token through the Edge variable `INDODAX_PUBLIC_TOKEN`.
 5. The Edge encrypts its last configuration in `desired_state.toml` using a key derived from its token. Collection continues during Hub outages. Archive the cache and reconnect to the Hub when changing the token. Authentication failure prevents startup.
 
@@ -82,20 +135,38 @@ Both UTC endpoints are inclusive, with 1–367 days per request. Check holdings 
 - Select monthly level 4 in Storage & sync. Set the schedule to `immediate` or a UTC minute such as `02:00 UTC`. A scheduled transfer needs a poll during that minute. Configure absolute paths with `WSVAULT_HOT_ROOT` and `WSVAULT_COLD_ROOT` on the Hub. Defaults are hot and archives under the Hub home.
 - The Hub verifies each L3 file and appends to a 4 GiB monthly set per provenance and license. Acknowledgment requires last-member and full verification and matching original hashes. Rolling removes acknowledged files oldest first. Uncollected files stay on disk. Disk warnings start at 85%. New capture writes pause at 95% and resume when space is available. Volume alarms compare the last complete UTC hour to the same hour yesterday and trigger below half.
 - Destination `r2` also uploads verified L3 objects. Set `WSVAULT_R2_BUCKET_URL` to the HTTPS endpoint including the bucket and provision `WSVAULT_R2_ACCESS_KEY_ID` and `WSVAULT_R2_SECRET_ACCESS_KEY`. Setting `WSVAULT_R2_DRY_RUN=1` prepares the signed request and withholds deletion approval.
-- Optional supervised updates use binaries named linux-aarch64, linux-x86_64, windows-x86_64 or windows-aarch64 under the Hub builds directory. Start the Edge with a comma-separated list of independently verified SHA-256 digests in `WSVAULT_APPROVED_SHA256`. Choose Deploy approved build in Fleet. Updates wait for disk utilization below 85%.
+- Optional supervised updates use binaries named linux-aarch64, linux-x86_64, windows-x86_64 or windows-aarch64 under the Hub builds directory. Put independently verified SHA-256 digests on the Edge's allow list. Written one a line into the file named by `WSVAULT_APPROVED_FILE`, a new build can be approved without stopping collection; the comma-separated `WSVAULT_APPROVED_SHA256` is read only when the supervisor starts. Choose Deploy approved build in Fleet. Updates wait for disk utilization below 85%.
 
-## Wave handoff and migration
+## Replacing a collector without a gap {#handover}
 
-Keep the old image and approval. Supervised updates verify the download SHA-256 and launch a separate process and session directory per wave. The generation following `-g` distinguishes simultaneous files.
+When a collector is replaced by a new build, the new process connects and starts receiving first, and then the old one
+closes. Venues are handed over a few at a time; one such group is called a wave.
 
-1. Set `WSVAULT_WAVE_SIZE=6` and `WSVAULT_SINGLETONS=binance,bithumb` to use the default batch and isolated venues. Starts are deferred during minutes 02 through 16 UTC each hour. Override with `WSVAULT_AVOID_PACK=0` or `WSVAULT_FORCE_UPDATE=1`.
-2. Check socket activity, expected book snapshots and unknown or malformed rows. Readiness defaults to `WSVAULT_READY_TIMEOUT=120` seconds. Override `WSVAULT_OVERLAP_SECONDS=30` per venue with e.g. `WSVAULT_OVERLAP_binance=45`. The longest interval in a batch wins.
-3. Drain and seal old L3 buffers only for successful waves. On candidate failure the affected old tasks stay active. Earlier cohorts return after their replacements are ready. The active pointer switches after the final wave. Cohort processes stay running.
+**For this to leave no gap:**
 
-### Overlap splice
+- The venue must accept two sets of connections from one IP. WEEX does not, so the old side closes first; about 20
+  seconds were missing.
+- The server needs the CPU, bandwidth and disk for two sets at once. Nothing starts at 85% disk use or more.
+- The SHA-256 of the new build must be on the allow list.
 
-Keep originals separately. Import legacy JSONL.zst or single-member archives before Edge L3 in chronological order with matching venue, market, stream, provenance and license. Automatic splice covers the last monthly member and one incoming segment, up to 512 MiB raw each. Inspect nested ranges, reversed input, ambiguous batches and unclassified rows before retrying.
+MEXC needs too many connections for two full sets, so its symbols are split into ten shares that go over one by one. Such
+a wave may take three times as long.
+
+Keep the old image and approval. Supervised updates verify the download SHA-256 and launch one new process with its own session directory, which takes the venues over wave by wave. The generation following `-g` distinguishes simultaneous files.
+
+1. Set `WSVAULT_WAVE_SIZE=6` and `WSVAULT_SINGLETONS=binance,binancef,bithumb,mexc,upbit` to use the default batch and isolated venues (those that limit connections by IP). A venue in `WSVAULT_EXCLUSIVE` (default `weex`, which refuses a second set of connections) is closed by the old process before the new one opens it, with a gap as long as its connection takes. Starts are deferred during minutes 02 through 16 UTC each hour. Override with `WSVAULT_AVOID_PACK=0` or `WSVAULT_FORCE_UPDATE=1`.
+2. Check socket activity, expected book snapshots and unknown or malformed rows. Where trades are rare, 100 rows of a known shape are enough (5 where there is no parser); a venue taken with its whole list needs three whole books. Readiness defaults to `WSVAULT_READY_TIMEOUT=120` seconds. Override `WSVAULT_OVERLAP_SECONDS=30` per venue with e.g. `WSVAULT_OVERLAP_binance=45`. The longest interval in a batch wins. After a socket reconnects during the overlap, the switch waits for `WSVAULT_QUIET_SECONDS=10` seconds without another one; a venue the old process reports as not ready is not waited for.
+3. Drain and seal old L3 buffers only for successful waves. If one venue fails, the old side keeps collecting it and the handover goes on. If two fail, everything is taken back; groups already handed over return once the old side is ready. The active pointer switches after the final wave, and the new process is the only collector left. On Linux the supervisor becomes the new build too. The rules used are those of the supervisor that was running.
+
+### Overlapping rows
+
+During a handover both processes receive the same rows. The storage PC keeps both pieces whole. A trade received twice is
+given once when read; order books of that time may come twice.
+
+### Overlap splice of the offline catalog
+
+This applies to `catalog migrate` only. Keep originals separately. Import legacy JSONL.zst or single-member archives before Edge L3 in chronological order with matching venue, market, stream, provenance and license. Automatic splice covers the last monthly member and one incoming segment, up to 512 MiB raw each. Inspect nested ranges, reversed input, ambiguous batches and unclassified rows before retrying.
 
 - Switch at the overlap midpoint, using the new side from that instant. For each book switch at receipt of the first two-sided new snapshot inside the overlap. Timestamp fallback for delta feeds is flagged and cannot certify state continuity.
 - Prefer exchange time for trades. Rescue unmatched trades within two seconds either side using ID or time, price, quantity and side. Tickers, derivatives and candles use instrument, kind, time and subtype keys. Selected lines stay byte identical.
-- Check recent results in Storage & Sync or Data Inventory. PostgreSQL `splice_audit` retains both input hashes, output SHA-256, cuts in microseconds, excluded rows, duplicate trades and per-symbol snapshot alignment. Compare originals and fully verify before retiring a collector. Events missed by both sockets are undetectable here.
+- Check recent results in Storage & Sync or Data Inventory. `splice_audit` retains both input hashes, output SHA-256, cuts in microseconds, excluded rows, duplicate trades and per-symbol snapshot alignment. Compare originals and fully verify before retiring a collector. Events missed by both sockets are undetectable here.

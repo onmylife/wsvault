@@ -8,7 +8,7 @@
 [설치](https://onmylife.github.io/wsvault/getting-started/install/) ·
 [압축 레벨](https://onmylife.github.io/wsvault/guide/compression-levels/) ·
 [수집기 규격](https://onmylife.github.io/wsvault/guide/collector-spec/) ·
-[거래소 43곳](https://onmylife.github.io/wsvault/exchanges/) ·
+[거래소 59곳](https://onmylife.github.io/wsvault/exchanges/) ·
 [명령줄](https://onmylife.github.io/wsvault/reference/cli/) ·
 [벤치마크](https://onmylife.github.io/wsvault/reference/benchmarks/) ·
 [English](https://onmylife.github.io/wsvault/en/)
@@ -24,9 +24,11 @@
 |---|---|
 | `pack` | 파일·폴더·아카이브를 `.wsvault`로 압축, 레벨 변경, 일·월·연 단위 번들로 병합 |
 | `unpack` | 원본 바이트 복원 (번들은 멤버별 또는 시간 범위로 일부만) |
-| `read` | 43개 거래소의 [Canonical 레코드](https://onmylife.github.io/wsvault/spec/canonical/) (체결, 최우선 호가, 티커, 호가창, 파생상품, 캔들) |
+| `read` | 59개 거래소의 [Canonical 레코드](https://onmylife.github.io/wsvault/spec/canonical/) (체결, 최우선 호가, 티커, 호가창, 파생상품, 캔들) |
 | `verify` | 전체 복원과 SHA-256 확인 |
 | `inspect` | 폴더 안 아카이브의 거래소·심볼·레코드 종류·시간 범위·분 단위 커버리지를 파일 끝 몇 KB만 읽고 표시 |
+| `get` | 파일을 고르지 않고 거래소·종류·종목·날짜로 읽기. 없는 과거 자료는 내려받기 |
+| `upgrade` | 폴더 안의 아카이브 가운데 레벨이 낮거나 옛 방법으로 압축된 것만 다시 압축 |
 
 **특징**
 
@@ -76,12 +78,14 @@ for rec in wsvault.read("archive/", types="trade", symbols="BTC-KRW", start="202
 
 ## 지원 거래소
 
-**정규화 43곳** (`read`가 레코드를 냄): 업비트, 빗썸, 코인원, 코빗, 바이낸스, MEXC, Hyperliquid, OKX, Bybit,
+**정규화 59곳** (`read`가 레코드를 냄): 업비트, 빗썸, 코인원, 코빗, 바이낸스, MEXC, Hyperliquid, OKX, Bybit,
 Bitget, Gate, Coinbase, Kraken, KuCoin, HTX, Bitfinex, Bitstamp, Crypto.com, Deribit, BingX, dYdX v4, Gemini,
-Phemex, WhiteBIT, Backpack, Bitso, Bitvavo, Coincheck, Independent Reserve, Indodax, MAX, Tokocrypto, bitFlyer, GMO Coin, bitbank, BitoPro, Bitkub, BTC Markets, CoinDCX, BtcTurk, Foxbit, BloFin, Lighter. 거래소별 채널, 필드 매핑, 알려진 한계는 [거래소](https://onmylife.github.io/wsvault/exchanges/)
+Phemex, WhiteBIT, Backpack, Bitso, Bitvavo, Coincheck, Independent Reserve, Indodax, MAX, Tokocrypto, bitFlyer, GMO Coin, bitbank, BitoPro, Bitkub, BTC Markets, CoinDCX, BtcTurk, Foxbit, BloFin, Lighter,
+Aster, BitMart, Bitrue, Bitunix, CoinEx, Coins.ph, DigiFinex, HashKey, LBank, NDAX, Orderly, Pionex, Poloniex,
+Polymarket, Toobit, WEEX. 거래소별 채널, 필드 매핑, 알려진 한계는 [거래소](https://onmylife.github.io/wsvault/exchanges/)
 페이지에 있습니다.
 
-**보관 전용 0곳**. 지원 목록의 43곳 모두 파서가 있습니다. 미지원 채널도 원문 그대로 복원됩니다.
+**보관 전용 0곳**. 지원 목록의 59곳 모두 파서가 있습니다. 미지원 채널도 원문 그대로 복원됩니다.
 
 ## 다운로드
 
@@ -100,9 +104,9 @@ Phemex, WhiteBIT, Backpack, Bitso, Bitvavo, Coincheck, Independent Reserve, Indo
 | 구분 | 페이지 |
 |---|---|
 | 시작하기 | [설치](https://onmylife.github.io/wsvault/getting-started/install/) · [빠른 시작](https://onmylife.github.io/wsvault/getting-started/quickstart/) |
-| 가이드 | [압축 레벨](https://onmylife.github.io/wsvault/guide/compression-levels/) · [수집기 규격](https://onmylife.github.io/wsvault/guide/collector-spec/) · [병합과 이전](https://onmylife.github.io/wsvault/guide/merging-and-migration/) |
+| 가이드 | [자료 찾고 읽기](https://onmylife.github.io/wsvault/guide/reading/) · [압축 레벨](https://onmylife.github.io/wsvault/guide/compression-levels/) · [수집기 규격](https://onmylife.github.io/wsvault/guide/collector-spec/) · [병합과 이전](https://onmylife.github.io/wsvault/guide/merging-and-migration/) · [보관 위치 나누기](https://onmylife.github.io/wsvault/guide/storage/) |
 | 명세 | [컨테이너 형식 (WSA4)](https://onmylife.github.io/wsvault/spec/container/) · [Canonical 스키마](https://onmylife.github.io/wsvault/spec/canonical/) |
-| 레퍼런스 | [명령줄](https://onmylife.github.io/wsvault/reference/cli/) · [Python](https://onmylife.github.io/wsvault/reference/python/) · [Node.js](https://onmylife.github.io/wsvault/reference/nodejs/) · [벤치마크](https://onmylife.github.io/wsvault/reference/benchmarks/) · [변경 이력](https://onmylife.github.io/wsvault/changelog/) |
+| 레퍼런스 | [통합 허브](https://onmylife.github.io/wsvault/integration/hub/) · [데이터 소비자](https://onmylife.github.io/wsvault/integration/consumer-guide/) · [공급처와 권한](https://onmylife.github.io/wsvault/integration/venues/) · [명령줄](https://onmylife.github.io/wsvault/reference/cli/) · [Python](https://onmylife.github.io/wsvault/reference/python/) · [Node.js](https://onmylife.github.io/wsvault/reference/nodejs/) · [벤치마크](https://onmylife.github.io/wsvault/reference/benchmarks/) · [변경 이력](https://onmylife.github.io/wsvault/changelog/) |
 
 ## 이 저장소
 
@@ -120,7 +124,7 @@ mkdocs serve
 
 Lossless archives of WebSocket market data (JSONL), with a catalog you can scan without decoding.
 `pack` keeps a collector's hourly files at a few percent of their size, `unpack` restores them byte
-for byte (SHA-256 checked), `read` streams normalized records for 43 exchanges, and `inspect`
+for byte (SHA-256 checked), `read` streams normalized records for 59 exchanges, and `inspect`
 tells what a folder of archives holds from the last few kilobytes of each file.
 
 **📖 [Documentation → onmylife.github.io/wsvault/en](https://onmylife.github.io/wsvault/en/)** ·

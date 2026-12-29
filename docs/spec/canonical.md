@@ -100,6 +100,7 @@ Bybit `snapshot`과 `delta`는 `data.b`, `data.a`와 토픽의 깊이를 쓰고 
 기준 통화 호가는 기존 `[price, qty_base]` 형식을 유지합니다. 인버스는 두 번째 칸이 null이고 세 번째 칸에 수량 필드 하나가 있습니다.
 OKX USD 계약은 `["45677.4", null, {"qty_contracts":"639.8"}]`처럼 승수를 곱하지 않은 계약 수를 기록합니다.
 Bybit 인버스와 Deribit 인버스 무기한은 `["45677.4", null, {"qty_quote":"20"}]`처럼 USD 금액을 기록합니다.
+선형 계약이라도 계약 크기를 확인하지 못한 종목(OKX, Gate, KuCoin, HTX, BloFin)은 `{"qty_contracts":…}`로 계약 수를 기록합니다.
 가격으로 기준 수량을 추정하지 않습니다. 변경분의 해당 수량이 0이면 가격 레벨을 삭제합니다.
 빈 쪽은 `[]`입니다. 소비자는 두 길이를 모두 허용해야 합니다. BBO와 옵션 처리 방식은 그대로입니다.
 
@@ -117,6 +118,7 @@ Bybit 인버스와 Deribit 인버스 무기한은 `["45677.4", null, {"qty_quote
 | `open_interest_base`, `open_interest_quote` | decimal | 예 | |
 | `liq_side` | int | 예 | 청산 **주문**의 방향: `1` 매도(롱 청산), `-1` 매수 |
 | `liq_px`, `liq_base_qty` | decimal | 예 | |
+| `liq_contracts` | decimal | — | 청산 계약 수. 바이낸스 코인 증거금 청산처럼 기준 수량을 알 수 없을 때만 있음 |
 
 `sub_event`에 속하지 않는 필드는 `null`입니다.
 
@@ -145,7 +147,7 @@ Bybit 인버스와 Deribit 인버스 무기한은 `["45677.4", null, {"qty_quote
 | `trade_id` | string | 아니오 | 거래소 id |
 | `price` | decimal | 아니오 | 기초자산 1단위당 프리미엄, `price_ccy` 단위 |
 | `price_ccy` | string | 아니오 | 심볼에서 판별: 인버스 옵션(`BTC-…`, `ETH-…`)은 코인(`BTC`, `ETH`), 리니어 옵션(`…_USDC-…`)은 `USDC` |
-| `base_qty` | decimal | 예 | 기초자산 수량(계약 1개 = 기초자산 1단위. A1의 모든 체결에서 계약 수와 같음) |
+| `base_qty` | decimal | 예 | 기초자산 수량(계약 1개 = 기초자산 1단위. 수집한 모든 체결에서 계약 수와 같음) |
 | `premium` | decimal | 예 | `price × base_qty`, `price_ccy` 단위 |
 | `side` | int | 아니오 | 테이커 방향 |
 | `is_liquidation` | bool | 예 | 체결에 `liquidation` 필드가 있으면 `true`, 없으면 null |
@@ -222,7 +224,7 @@ Bybit 인버스와 Deribit 인버스 무기한은 `["45677.4", null, {"qty_quote
 ## 시간 파일을 넘는 연결 상태
 
 어떤 피드는 그 연결의 앞선 메시지가 있어야 읽힙니다. Bitfinex 채널 번호, Bybit 티커 스냅샷, Phemex 필드
-이름이 그렇습니다. 입력이 같은 실행의 앞 시간 바로 다음이면(시각 부분만 다른 같은 파일 이름, 같은 거래소)
+이름이 그렇습니다(Phemex의 24시간 묶음 티커는 0.8.0부터 어느 시간 파일에서나 읽힙니다). 입력이 같은 실행의 앞 시간 바로 다음이면(시각 부분만 다른 같은 파일 이름, 같은 거래소)
 `read`는 그 시간의 상태를 이어받고 요약에 `state_from_hour`를 표시합니다. 그런 시간을 단독으로 읽으면
 `rows_unknown`이 됩니다. 수집기는 대신 시간 파일마다 시작 부분에 구독 응답을 반복해 쓰는 것이 좋습니다
 ([수집기 규격](../guide/collector-spec.md#row-envelope)).
@@ -231,7 +233,7 @@ Bybit 인버스와 Deribit 인버스 무기한은 `["45677.4", null, {"qty_quote
 
 WebSocket 공백 뒤 REST 이력에서 복구한 체결(MEXC `"source":"rest-agg"` 행)에는 `"is_backfill": true`가
 붙습니다. 같은 시간대의 WebSocket 체결과 겹칠 수 있으므로 `--include-backfill`(`include_backfill=True`,
-`includeBackfill: true`)을 주지 않으면 제외하고, 요약에 `backfill_records_excluded`를 표시합니다.
+`includeBackfill: true`)을 주지 않으면 제외하고, 요약에 `backfill_records_excluded`를 표시합니다. `wsvault get`에서는 같은 옵션이 `--refilled`입니다.
 
 ## 감사 카운터 {#audit-counters}
 
@@ -288,3 +290,16 @@ BloFin BTC-USDT는 원계약 수를 `raw_contracts`에 보관하고 0.001을 곱
 ## Bitkub · parser_version 6
 
 Bitkub `depthchanged`(pairing_id 1)는 수신 시각 기준 BTC-THB 양면 스냅샷입니다. 피드는 매수 내림차순, 매도 오름차순으로 각 100단계를 제공합니다. `price`는 BTC당 THB 가격, `base_volume`은 BTC 수량, `quote_volume`은 THB 금액입니다. 원본 순서를 유지하며 단면 목록과 가격 중복 목록은 계속 제외합니다.
+
+## 0.8.0에 더한 16곳 · parser_version 8 {#new-venues}
+
+Aster, BitMart, Bitrue, Bitunix, CoinEx, Coins.ph, DigiFinex, HashKey, LBank, NDAX, Orderly, Pionex, Poloniex, Polymarket,
+Toobit, WEEX를 레코드로 읽습니다. 수집한 행으로 확인하지 못한 값은 비워 둡니다.
+
+- `side`가 `0`인 곳: Bitrue, Toobit, CoinEx의 모든 체결과, LBank에서 단순히 `buy`나 `sell`로 온 체결입니다.
+- 수량이 없는 곳: Bitunix와 CoinEx 선물의 코인 증거금 시장입니다. 체결은 가격만 있고 호가창 레코드는 없습니다.
+- 거래소가 체결 번호를 보내지 않는 곳(BitMart, Bitunix, LBank, Orderly, Polymarket, WEEX)은 `trade_id`를
+  `{event_ts_us}_{i}`로 만듭니다.
+- Polymarket의 `symbol`은 결과 토큰 번호이고 가격은 지분 하나의 USDC 값입니다.
+
+이전 아카이브도 다시 압축하지 않고 읽을 수 있습니다. 카탈로그의 종목 목록은 `pack ARCHIVE -o NEW`로 갱신합니다.

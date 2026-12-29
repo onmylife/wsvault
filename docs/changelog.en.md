@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.8.0 (in preparation, as of 2026-12-29)
+
+**First of all:** programs up to 0.7.1 may not read archives written by 0.8.0. Update the readers first, then the
+writers. Archives of all earlier versions are read as before.
+
+- **16 more exchanges, 59 in all, are read as records:** Aster, BitMart, Bitrue, Bitunix, CoinEx, Coins.ph, DigiFinex,
+  HashKey, LBank, NDAX, Orderly, Pionex, Poloniex, Polymarket, Toobit and WEEX. What was not confirmed is left empty
+  ([schema](spec/canonical.md#new-venues)). BitoPro's trades and tickers are read too. Catalog `parser_version` is 8.
+- **Reading without choosing files:** register folders with `library`, and `get` finds data by exchange, kind, symbol
+  and day. `--fetch` downloads history that is missing. `table` reads tables copied out of a database. See [Finding and
+  reading data](guide/reading.md).
+- **Reads of a time range or a symbol are faster**; blocks that are not needed are not decoded. Trades of KuCoin
+  futures and funding rates of BloFin are no longer missing from reads by time.
+- **Corrected values:** units, times and symbols that were wrong on several exchanges. The originals were never
+  affected; reading again is enough.
+- **Levels 4 and 5 are smaller, and level 4 is several times faster**, with a layout that splits rows into fields for
+  any exchange. See [Compression levels](guide/compression-levels.md).
+- **Level 1 stores a `.jsonl.zst` file byte for byte**; `unpack --as-is` gives the file back.
+- **`-j auto`** fits the number of blocks done at once to idle cores, free memory and the disk.
+- **`upgrade`** packs again only the blocks of a folder that are below a level or made by an older method.
+- **`pack --append` copies the blocks of archive inputs** when `-l` is not given; it packed them again at level 4
+  before. Folders with very many small files are split into parts.
+- **`pack` does not write a block it cannot restore:** each transformed block is turned back and compared first.
+- **Hub and collectors:** a central Hub, storage PCs that fetch directly, replacing a collector without a gap, whole
+  symbol lists with thinning, and market data screens. See [Hub operations](integration/hub.md).
+- **REST data:** `sources` collects notices, indicators and the like on a schedule. See [Collector
+  spec](guide/collector-spec.md#rest-sources).
+- **Storage places:** `library shelve` moves finished months to another drive or Google Drive. See [Spreading storage
+  over places](guide/storage.md).
+
 ## 0.7.1 (2026-12-20)
 
 - Bitkub `depthchanged` now yields L2 snapshots. Catalog `parser_version` is 6.

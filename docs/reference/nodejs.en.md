@@ -72,3 +72,6 @@ The report of `pack` (`PackReport`) holds one receipt per input member, `entries
 `orig_sha256`, `orig_size`, `status`); `members` of `inspect(…, { members: true })` is
 `CatalogMember[]` (with the provenance keys) and `scan(…, { members: true })` gives `member_list` per
 file. See [source provenance and receipts](../guide/merging-and-migration.md#source-provenance).
+
+There is no function for `wsvault get`, `library`, `table` or `upgrade`; run the program with `child_process`. See [Finding and
+reading data](../guide/reading.md).

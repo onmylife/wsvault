@@ -53,3 +53,15 @@ wsvault read --summary FILE
 ```
 
 `rows_unknown` and `rows_bad` should be 0; see [Canonical schema](../spec/canonical.md#audit-counters).
+
+## 6. Reading without choosing files
+
+Register the folder once, then the exchange, kind, symbol and day are enough:
+
+```sh
+wsvault library use catalog/
+wsvault library add archive/ --name live
+wsvault get upbit trade BTC 2026-12-17
+```
+
+More in [Finding and reading data](../guide/reading.md).

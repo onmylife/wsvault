@@ -11,18 +11,18 @@ rows and the catalog their rows, times and coverage (`parser_version: 0`).
     those rows. `pack` stores every original message 100% losslessly, and `unpack` and `read --raw`
     restore it byte for byte.
 
-## Normalized (43)
+## Normalized (59)
 
-T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ option trades only, as `option_trade`
+T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ option trades only, as `option_trade` · ² downloaded historical candles only
 
 | Exchange | Markets | T | B | K | O | D | C |
 |---|---|---|---|---|---|---|---|
 | [Upbit](upbit.md) | spot | ✓ | ✓ | ✓ | ✓ | | ✓ |
-| [Bithumb](bithumb.md) | spot | ✓ | ✓ | ✓ | ✓ | | |
+| [Bithumb](bithumb.md) | spot | ✓ | ✓ | ✓ | ✓ | | ✓² |
 | [Binance](binance.md) | spot, perp, futures | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Coinone](coinone.md) | spot | ✓ | ✓ | ✓ | ✓ | | |
-| [Korbit](korbit.md) | spot | ✓ | ✓ | ✓ | ✓ | | |
-| [MEXC](mexc.md) | spot | ✓ | ✓ | ✓ | ✓ | | |
+| [Coinone](coinone.md) | spot | ✓ | ✓ | ✓ | ✓ | | ✓² |
+| [Korbit](korbit.md) | spot | ✓ | ✓ | ✓ | ✓ | | ✓² |
+| [MEXC](mexc.md) | spot | ✓ | ✓ | ✓ | ✓ | | ✓² |
 | [Hyperliquid](hyperliquid.md) | perp, spot | ✓ | ✓ | | ✓ | ✓ | ✓ |
 | [OKX](okx.md) | spot, perp, futures | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Bybit](bybit.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -52,21 +52,37 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ op
 | [bitFlyer](bitflyer.md) | spot, perp | ✓ |  | ✓ | ✓ |  |  |
 | [GMO Coin](gmocoin.md) | spot, perp | ✓ |  | ✓ | ✓ |  |  |
 | [bitbank](bitbank.md) | spot | ✓ |  | ✓ | ✓ |  |  |
-| [BitoPro](bitopro.md) | spot |  |  |  | ✓ |  |  |
-| [Bitkub](bitkub.md) | spot | ✓ | ✓ | ✓ |  |  |  |
+| [BitoPro](bitopro.md) | spot | ✓ |  | ✓ | ✓ |  |  |
+| [Bitkub](bitkub.md) | spot | ✓ | | ✓ | ✓ |  |  |
 | [BTC Markets](btcmarkets.md) | spot | ✓ |  | ✓ | ✓ |  |  |
 | [CoinDCX](coindcx.md) | spot | ✓ |  |  | ✓ |  |  |
 | [BtcTurk](btcturk.md) | spot | ✓ |  | ✓ | ✓ |  |  |
 | [Foxbit](foxbit.md) | spot | ✓ |  | ✓ | ✓ |  |  |
 | [BloFin](blofin.md) | perp | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 | [Lighter](lighter.md) | perp | ✓ |  |  | ✓ | ✓ |  |
+| [Aster](aster.md) | perp | ✓ |  |  | ✓ | ✓ |  |
+| [BitMart](bitmart.md) | spot | ✓ |  | ✓ | ✓ |  |  |
+| [Bitrue](bitrue.md) | spot | ✓ |  | ✓ | ✓ |  |  |
+| [Bitunix](bitunix.md) | perp | ✓ |  | ✓ | ✓ |  |  |
+| [CoinEx](coinex.md) | spot, perp | ✓ |  |  | ✓ |  |  |
+| [Coins.ph](coinsph.md) | spot | ✓ |  |  | ✓ |  |  |
+| [DigiFinex](digifinex.md) | spot | ✓ |  | ✓ | ✓ |  |  |
+| [HashKey](hashkey.md) | spot | ✓ |  |  | ✓ |  |  |
+| [LBank](lbank.md) | spot | ✓ |  | ✓ | ✓ |  |  |
+| [NDAX](ndax.md) | spot | ✓ |  |  | ✓ |  |  |
+| [Orderly](orderly.md) | perp | ✓ |  |  | ✓ |  |  |
+| [Pionex](pionex.md) | spot | ✓ |  |  | ✓ |  |  |
+| [Poloniex](poloniex.md) | spot | ✓ |  | ✓ | ✓ |  |  |
+| [Polymarket](polymarket.md) | spot | ✓ | ✓ |  | ✓ |  |  |
+| [Toobit](toobit.md) | spot | ✓ |  |  | ✓ |  |  |
+| [WEEX](weex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
 
-A ✓ means some channel of the exchange gives that record; each page lists the channels, the
+A ✓ means some channel of the exchange gives that record, not that every market does; each page lists the channels, the
 field mapping and the known limits.
 
 ## Archive-only (0)
 
-All 43 listed exchanges have parsers. Channel coverage varies by exchange.
+All 59 listed exchanges have parsers. Channel coverage varies by exchange.
 
 Collect them with the [Collector spec](../guide/collector-spec.md) file names and envelope, and
 their archives will be read as normalized once a parser is added — without re-packing for the
@@ -76,6 +92,10 @@ records, and with `pack ARCHIVE -o NEW` (no `-l`) to refresh the catalog.
 
 - **Options:** Deribit option trades are [`option_trade`](../spec/canonical.md#option_trade)
   records, never `trade`. Option tickers and books, and other exchanges' options, are not normalized (raw rows kept losslessly).
+- **The 16 exchanges added in 0.8.0** (Aster to WEEX) leave empty what was not confirmed. Where the taker side or the
+  quantity is missing is in the [schema](../spec/canonical.md#new-venues).
+- WebSocket rows of MEXC futures are not normalized (raw rows kept losslessly).
+- What can be downloaded from where is in [Finding and reading data](../guide/reading.md).
 - Inverse books retain contracts or USD sizes. See the [schema](../spec/canonical.md).
 - Exchanges whose rows carry the market (OKX, Bybit, Bitget, Gate, KuCoin) can share one file
   across markets (`deriv` in the file name); each record has its own `market_type`.

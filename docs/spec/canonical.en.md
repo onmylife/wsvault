@@ -104,6 +104,7 @@ Prices of `0` (a day's first tick on some venues) are written as `null`.
 A base level remains `[price, qty_base]`. Inverse levels have a null second slot and one named amount in the third slot.
 OKX USD contracts use `["45677.4", null, {"qty_contracts":"639.8"}]` (contract count, no multiplier).
 Bybit inverse and Deribit inverse perpetuals use `["45677.4", null, {"qty_quote":"20"}]` (USD).
+Linear contracts whose size is not confirmed (OKX, Gate, KuCoin, HTX, BloFin) also give the count as `{"qty_contracts":…}`.
 Never infer base quantity from price. A zero named amount deletes the price on updates.
 An empty side remains `[]`. Consumers must accept both lengths. This does not change BBO or option handling.
 
@@ -121,6 +122,7 @@ Padding levels (price or quantity 0) in snapshots are dropped.
 | `open_interest_base`, `open_interest_quote` | decimal | yes | |
 | `liq_side` | int | yes | the liquidation **order's** side: `1` sell (a long closed), `-1` buy |
 | `liq_px`, `liq_base_qty` | decimal | yes | |
+| `liq_contracts` | decimal | — | contracts liquidated; present only where the base amount is not known, as on Binance coin-margined liquidations |
 
 Fields that do not belong to the `sub_event` are `null`.
 
@@ -150,7 +152,7 @@ decimal point, `0d625` → `0.625`); `raw_symbol` as sent.
 | `trade_id` | string | no | exchange id |
 | `price` | decimal | no | premium per unit of underlying, in `price_ccy` |
 | `price_ccy` | string | no | taken from the symbol: inverse options (`BTC-…`, `ETH-…`) the coin (`BTC`, `ETH`); linear options (`…_USDC-…`) `USDC` |
-| `base_qty` | decimal | yes | underlying amount (one contract = one unit of underlying; equal to the contract count on every A1 trade) |
+| `base_qty` | decimal | yes | underlying amount (one contract = one unit of underlying; equal to the contract count on every collected trade) |
 | `premium` | decimal | yes | `price × base_qty`, in `price_ccy` |
 | `side` | int | no | taker side |
 | `is_liquidation` | bool | yes | `true` when the trade carries a `liquidation` field, else null |
@@ -232,7 +234,7 @@ input. A `label_warning` is added to the summary when:
 ## Connection state across hours
 
 Some feeds need the connection's earlier messages: Bitfinex channel numbers, Bybit ticker
-snapshots, Phemex field names. When an input directly follows an earlier hour of the same run
+snapshots, Phemex field names (since 0.8.0 the Phemex 24-hour pack is read in any hour file). When an input directly follows an earlier hour of the same run
 (same file name but for the hour stamp, same exchange), `read` continues with that hour's state
 and the summary says `state_from_hour`. Read alone, such an hour gives `rows_unknown`. Collectors
 should repeat the subscription replies at the start of every hour file instead
@@ -243,7 +245,7 @@ should repeat the subscription replies at the start of every hour file instead
 Trades recovered from a REST history after a WebSocket gap (MEXC `"source":"rest-agg"` rows)
 carry `"is_backfill": true`. They may repeat WebSocket trades of the same hour, so they are left
 out unless `--include-backfill` (`include_backfill=True`, `includeBackfill: true`) is given; the
-summary then reports `backfill_records_excluded`.
+summary then reports `backfill_records_excluded`. In `wsvault get` the option is `--refilled`.
 
 ## Audit counters
 
@@ -300,3 +302,17 @@ BloFin BTC-USDT trades retain `raw_contracts` and multiply by 0.001 for BTC. Lig
 ## Bitkub · parser_version 6
 
 Bitkub `depthchanged` (pairing_id 1) is a two-sided BTC-THB snapshot at receive time. Bids descend and asks ascend. Each side has 100 levels in the feed. `price` is THB per BTC, `base_volume` is BTC and `quote_volume` is the THB amount. Preserve source order. Single-sided and duplicate-price lists remain excluded.
+
+## The 16 exchanges of 0.8.0 · parser_version 8 {#new-venues}
+
+Aster, BitMart, Bitrue, Bitunix, CoinEx, Coins.ph, DigiFinex, HashKey, LBank, NDAX, Orderly, Pionex, Poloniex, Polymarket,
+Toobit and WEEX are read as records. What the collected rows did not confirm is left empty.
+
+- `side` is `0` for every trade of Bitrue, Toobit and CoinEx, and for LBank trades sent as a plain `buy` or `sell`.
+- No quantities on the coin-margined markets of Bitunix and CoinEx futures: trades have a price only, and there are no
+  order book records.
+- Where the exchange sends no trade id (BitMart, Bitunix, LBank, Orderly, Polymarket, WEEX), `trade_id` is made as
+  `{event_ts_us}_{i}`.
+- On Polymarket `symbol` is the id of the outcome token and the price is USDC per share.
+
+Earlier archives are read without packing them again. `pack ARCHIVE -o NEW` refreshes the symbols in their catalog.

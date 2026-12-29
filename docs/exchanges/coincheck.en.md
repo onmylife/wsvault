@@ -1,6 +1,6 @@
 # Coincheck
 
-Exchange name in archives and options: `coincheck` · Markets: spot (`btc_jpy` → `BTC-JPY`)
+Exchange name in archives and options: `coincheck` · Markets: spot (`btc_jpy` → `BTC-JPY` and others)
 
 ## Support matrix
 
@@ -15,7 +15,7 @@ Exchange name in archives and options: `coincheck` · Markets: spot (`btc_jpy` �
 | `["btc_jpy",{"bids","asks","last_update_at"}]` | orderbook (updates) |
 | trade arrays `[[..], ..]` | trade |
 
-A1 sample (2026-12-18, 10:00 UTC hour): 11,170 rows, 0 rows not normalized.
+Sample (2026-12-18, 10:00 UTC hour): 11,170 rows, 0 rows not normalized.
 
 ## Collection and envelope
 
@@ -42,6 +42,37 @@ A1 sample (2026-12-18, 10:00 UTC hour): 11,170 rows, 0 rows not normalized.
 - The side was checked by the book side that shrank in the update right after each trade (buy: ask shrank 5,121 times, bid 112).
 - Times are whole seconds. There is no book snapshot and no sequence number.
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+
+## Collecting notes
+
+- The built-in collector takes trades of every available pair. The book is taken for `btc_jpy` only.
+- We found no subscription limit in the exchange's documents. On 2026-12-29 all 20 pairs were asked on one connection and none was refused. Requests go out 0.2 seconds apart.
+- The collector reconnects after 60 seconds without data.
+- The book channel sends only the changed prices. It gives no whole book at the start, so right after connecting the prices that have not changed yet are unknown. A book with rows thinned out cannot be rebuilt.
+- Trades within one message are newest first. Sort them again if you need time order.
+
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+## Size and speed
+
+Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **all channels** | 22.0 MB | 29% | 19% | 100% | 18% | 10% | 7.6% | 7.4% | 3.8× smaller |
+| order book | 21.0 MB | 29% | 19% | 100% | 18% | 10% | 7.4% | 7.4% | 3.9× smaller |
+
+Time and memory for the 22.0 MB of all spot channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 6.41 | 0.06 | 85 | 0.02 | 160 |
+| Parquet zstd | 4.12 | 0.10 | 86 | 0.03 | 161 |
+| WSVault level 1 | 22.0 | 0.42 | 87 | 0.36 | 75 |
+| WSVault level 2 | 4.07 | 0.72 | 93 | 0.44 | 71 |
+| WSVault level 3 | 2.26 | 2.4 | 163 | 0.59 | 154 |
+| WSVault level 4 | 1.68 | 9.9 | 192 | 0.78 | 114 |
+| WSVault level 5 | 1.62 | 32.7 | 185 | 0.69 | 122 |
+<!-- /size-table -->
 
 ## Examples
 

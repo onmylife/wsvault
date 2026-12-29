@@ -1,6 +1,6 @@
 # Indodax
 
-Exchange name in archives and options: `indodax` · Markets: spot (`btcidr`, `btcusdt` → `BTC-IDR`, `BTC-USDT`)
+Exchange name in archives and options: `indodax` · Markets: spot (`btcidr`, `btcusdt` → `BTC-IDR`, `BTC-USDT` and others)
 
 ## Support matrix
 
@@ -16,13 +16,13 @@ Exchange name in archives and options: `indodax` · Markets: spot (`btcidr`, `bt
 | `market:order-book-<pair>` | orderbook (snapshot) |
 | connect / subscribe replies (`id`) | not normalized (raw kept losslessly) |
 
-A1 sample (2026-12-18, 10:00 UTC hour): 10,303 rows, 0 rows not normalized.
+Sample (2026-12-18, 10:00 UTC hour): 10,303 rows, 0 rows not normalized.
 
 ## Collection and envelope
 
 - File name: `indodax_spot_20261218T100000Z_raw_run-1-1.jsonl.zst` (see [Collector spec](../guide/collector-spec.md)).
 - Centrifugo layout `{"result":{"channel","data":{"data":..,"offset"}}}`.
-- When one WebSocket frame carries two messages separated by a space, the collector keeps the frame as one row (`"m":{..} {..}`). `read` reads both messages, `sub_idx` running on (1,762 of 509,446 rows in three days of A1 data).
+- When one WebSocket frame carries two messages separated by a space, the collector keeps the frame as one row (`"m":{..} {..}`). `read` reads both messages, `sub_idx` running on (1,762 of 509,446 rows in a three-day sample).
 
 ## Field mapping
 
@@ -44,6 +44,40 @@ A1 sample (2026-12-18, 10:00 UTC hour): 10,303 rows, 0 rows not normalized.
 - `quote_qty` is price × base (the row's quote amount is cut to whole units). The side was checked by the price direction of trades at one time (2 of 473 the other way).
 - Times are whole seconds; book rows carry no exchange time (the receive time is used).
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+
+## Collecting notes
+
+- The built-in collector takes trades of every pair that is not under maintenance. Books are taken for `btcidr` and `btcusdt` only.
+- **One connection takes 128 subscriptions.** The 129th is refused with `limit exceeded` (code 106; seen 2026-12-29, not in the exchange's documents). Book subscriptions count too. The collector puts up to 110 pairs on one connection, so 411 pairs use four connections opened one second apart.
+- The first request on a connection needs the token the exchange publishes. The built-in collector reads it from the environment variable `INDODAX_PUBLIC_TOKEN` and sends it on every connection.
+- Answer the server's `{}` with `{}`.
+- The collector reconnects after 45 seconds without data. Connections of rarely traded pairs may stay quiet for up to 30 minutes while the exchange's signals keep coming.
+- The exchange sometimes closes with code 3010 (`insufficient state`, `reconnect: true`). Just connect again. It also drops connections without a closing signal at times.
+- Every book message is the whole book.
+
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+## Size and speed
+
+Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **all channels** | 67.1 MB | 19% | 5.0% | 100% | 4.7% | 4.7% | 1.9% | 1.5% | 10× smaller |
+| order book | 65.8 MB | 19% | 4.5% | 100% | 4.4% | 4.4% | 1.6% | 1.3% | 11× smaller |
+| trades | 1.29 MB | 30% | 18% | 100% | 17% | 12% | 6.7% | 6.7% | 4.4× smaller |
+
+Time and memory for the 67.1 MB of all spot channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 12.9 | 0.15 | 131 | 0.06 | 317 |
+| Parquet zstd | 3.34 | 0.12 | 124 | 0.06 | 246 |
+| WSVault level 1 | 67.1 | 1.1 | 221 | 1.7 | 172 |
+| WSVault level 2 | 3.17 | 1.5 | 136 | 1.7 | 174 |
+| WSVault level 3 | 3.17 | 9.7 | 299 | 1.4 | 218 |
+| WSVault level 4 | 1.27 | 45.2 | 352 | 1.5 | 177 |
+| WSVault level 5 | 1.02 | 124.0 | 362 | 1.9 | 193 |
+<!-- /size-table -->
 
 ## Examples
 

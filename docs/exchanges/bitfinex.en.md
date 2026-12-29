@@ -21,7 +21,7 @@ Exchange name in archives and options: `bitfinex` · Markets: spot, perps (`F0`)
 | `status` `liq:global` | derivative (liquidation) |
 | `hb`, `cs`, `event` rows | not normalized (raw kept losslessly) |
 
-A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 80,000 rows, 1,233 not normalized: trade updates `tu` 713, heartbeats `hb` 453, `pong` 50, `subscribed` 17.
+Sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 80,000 rows, 1,233 not normalized: trade updates `tu` 713, heartbeats `hb` 453, `pong` 50, `subscribed` 17.
 
 ## Collection and envelope
 
@@ -69,6 +69,75 @@ A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 80,000 r
 - The funding fields of `status` (accrued or current) are not mapped: the data does not settle them.
 - Tickers carry no exchange time: `event_ts_us` is the receive time.
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+
+## Collecting notes
+
+- The address is `wss://api-pub.bitfinex.com/ws/2`. The collector sends a ping every 25 seconds.
+
+| Channel | Symbols |
+|---|---|
+| `trades` | every spot pair (196) and every perp (94), 2026-12-29 |
+| `book` (25 levels), `ticker` | spot tBTCUSD, tBTCEUR, tBTCGBP, tBTCUST and the perp tBTCF0:USTF0 |
+| 1-minute `candles` | tBTCUSD, tBTCF0:USTF0 |
+| `status` `liq:global` | all liquidations |
+
+- `status` `deriv:*` can be read, but the collector does not ask for it.
+- The documented limits are 20 new connections a minute and 25 channels a connection. In practice 290 channels, 30 on each of ten connections, were all accepted (2026-12-29). The collector puts 30 on a connection and opens connections 3.5 seconds apart.
+- The book is whole only once, then comes as changes.
+- `liq:global` can be silent. Once no row came for 90 seconds (2026-12-27).
+
+Traps in the data:
+
+- A channel number (`chanId`) belongs to one connection. Do not read rows of different connections as one.
+- The collector writes the subscription replies again at the start of every hourly file, with the time they were first received. Leave these rows out when working out the time range of a file.
+- Heartbeats (`hb`) come every 15 seconds on each channel. The collector does not store them.
+- Past trades come first after subscribing. They have `is_snapshot` true.
+- A candle is ordered open, close, high, low, which is not the usual order.
+- Prices of 1-minute candles all matched the trades, but volumes matched in only 83.05–88.18% of cases (sample of 2026-12-24).
+
+## History
+
+- Spot and perp candles: 1m, 5m, 15m, 30m, 1h, 4h, 1d, 1w and 1M. One answer gives 1,000, oldest first. WSVault asks from 2013-04-01 on.
+- Asking too often brings 429 (seen 2026-12-26), so WSVault leaves 2.2 seconds between requests. The documents say 10–90 requests a minute, depending on the kind.
+- The answer does not name the symbol. Only the file name does. A perp is written there as `BTCF0_USTF0`.
+- Past sizes of margin longs and shorts are available too (`pos.size` of `stats1`). `tickers?symbols=ALL` gives only the values of the moment.
+
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+## Size and speed
+
+Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **spot, all channels** | 67.1 MB | 23% | 13% | 100% | 12% | 7.7% | 5.2% | 5.1% | 4.3× smaller |
+| spot, messages without records | 67.0 MB | 23% | 13% | 100% | 12% | 7.7% | 5.2% | 5.1% | 4.3× smaller |
+| **perpetual, all channels** | 53.3 MB | 21% | 13% | 100% | 12% | 7.3% | 5.2% | 5.1% | 4.0× smaller |
+| perpetual, messages without records | 53.3 MB | 21% | 13% | 100% | 12% | 7.3% | 5.2% | 5.1% | 4.0× smaller |
+
+Time and memory for the 67.1 MB of all spot channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 15.2 | 0.16 | 129 | 0.06 | 312 |
+| Parquet zstd | 8.83 | 0.26 | 137 | 0.13 | 305 |
+| WSVault level 1 | 67.1 | 0.80 | 146 | 0.59 | 141 |
+| WSVault level 2 | 8.09 | 1.3 | 116 | 0.70 | 221 |
+| WSVault level 3 | 5.20 | 2.8 | 378 | 0.75 | 288 |
+| WSVault level 4 | 3.51 | 57.6 | 330 | 1.1 | 257 |
+| WSVault level 5 | 3.43 | 114.9 | 406 | 0.89 | 285 |
+
+Time and memory for the 53.3 MB of all perpetual channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 11.3 | 0.12 | 115 | 0.06 | 296 |
+| Parquet zstd | 6.80 | 0.21 | 121 | 0.10 | 296 |
+| WSVault level 1 | 53.3 | 0.75 | 171 | 0.44 | 127 |
+| WSVault level 2 | 6.19 | 1.0 | 130 | 0.61 | 194 |
+| WSVault level 3 | 3.88 | 2.7 | 302 | 0.75 | 251 |
+| WSVault level 4 | 2.80 | 55.6 | 394 | 0.84 | 253 |
+| WSVault level 5 | 2.72 | 134.0 | 393 | 0.69 | 253 |
+<!-- /size-table -->
 
 ## Examples
 

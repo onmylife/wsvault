@@ -1,0 +1,123 @@
+# Spreading storage over places
+
+For when one disk cannot hold everything. `library shelve` moves finished months to another drive or to Google Drive,
+and a collector whose disk fills up can send its pieces away by itself.
+
+!!! warning "A moved file exists once"
+    Both move, they do not copy: the file at the old place is deleted afterwards. If you need two copies, make the
+    second one yourself.
+
+## 1. Moving finished months: `library shelve`
+
+```sh
+wsvault library shelve rules.json --dry-run            # only show what would move
+wsvault library shelve rules.json --max-gb 50          # at most 50 GB in one run
+wsvault library shelve rules.json --only drive --brief # one place only, result on one line
+```
+
+The rules are a JSON file that says where each exchange is kept. An unknown key stops the run.
+
+```json
+{
+  "from": "live",
+  "sub": "ws_live",
+  "places": {
+    "disk": { "root": "archive-disk", "keep_gb": 100 },
+    "drive": { "root": "google-drive", "google": true, "keep_gb": 100 }
+  },
+  "default": "drive",
+  "venues": { "upbit": "disk", "binance": "disk" }
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `from` | the folder the months are taken from: not a path but its [registered name](reading.md#folders) |
+| `sub` | where in that folder `<exchange>/<market>/` begins |
+| `places` | the places. `root` is a registered folder name, `google` says it is a Google Drive for desktop folder, `keep_gb` is the space left free, `buffer` the disk where Google Drive keeps files until they are sent |
+| `default`, `venues` | the place of each exchange, and of those not named |
+
+Register the places with `library add` first, so that `get` still finds the files. The Google Drive check reads what
+Google Drive for desktop attaches to a file on Windows.
+
+**What moves:** a part whose month already goes on in the next part, that is at level 4 and whose blocks were made by
+the current recipes. The last part of a month moves five days after the month ended.
+
+**Order:** the largest first. When one file fails the next is tried; after two failures the run stops.
+
+1. The file is copied to the new place.
+2. The bytes there are checked: a drive is read again and its SHA-256 compared; for Google Drive the MD5 that Google
+   reports is compared, waiting up to an hour.
+3. The catalog is changed to the new place first.
+4. A note `….partNNN.moved.json` (place, hashes, members) is left at the old place and the original deleted.
+
+Thanks to the note the part numbers go on, and a file sent again is recognised. **A program older than 0.8.0 stops at
+such a month with `missing part`.** Update the program that appends first.
+
+With a Hub, the place of each exchange can be set on its Storage & sync screen and followed with `--hub URL`. When the
+Hub does not answer, the rules file is used as it is.
+
+## 2. A collector that sends by itself
+
+Normally [the storage PC fetches from the collector](../integration/hub.md). When that PC is off or behind and the
+collector's disk fills up, the collector sends pieces away itself. The values are on the Hub's Storage & sync screen.
+
+| Value | Default | Meaning |
+|---|---|---|
+| start | 60% of the disk | pieces go to the first place. If it fails it rests for 10 minutes and the other one is used. |
+| both | 80% of the disk | both places are used at once |
+| first place | Google Drive | Google Drive or object storage |
+| limit of object storage | 300 GB | nothing more is sent while this much is waiting |
+
+- **Google Drive is for good.** Only exchanges whose place is Google Drive are sent. Above 92% of the disk every
+  exchange is, so that collecting does not stop.
+- **Object storage is a waiting room.** Once the storage PC has fetched, checked and merged a piece, the object is
+  overwritten with zero bytes.
+- The collector deletes a piece only when the receiver reported the same MD5 and the Hub has it on record. Pieces the
+  storage PC has or is fetching are not sent.
+- Checked in tests. There is no record yet of it running during live collection past the disk threshold (2026-12-29).
+
+## 3. Connecting Google Drive {#google-drive}
+
+Use an app in Google's **Personal mode**. Only the account that made it can use it, but it needs no app verification,
+domain or test users and does not expire after 7 days
+([user types](https://support.google.com/cloud/answer/15549945),
+[personal mode](https://support.google.com/cloud/answer/15544987)). A project made as External cannot be changed to
+Personal; make a new one.
+
+1. Open <https://console.cloud.google.com/auth/overview/personal> with the Google account that will hold the data.
+2. Use a new project and choose **Desktop app** as **Application type**.
+3. Read the terms and, if you agree, press **Continue**, then **Download JSON**. The file with the secret can be
+   downloaded only this once.
+4. Enable the Google Drive API for the same project at
+   <https://console.cloud.google.com/apis/enableflow;apiid=drive.googleapis.com>.
+5. Sign in on a PC with a browser:
+
+```sh
+wsvault google login client.json --hub "$HUB_URL" --node station
+```
+
+It ends by printing the used and total space of the drive.
+
+- The permission is `drive.file`: only files made by this program are visible to it.
+- The login is kept only in the Hub's database, encrypted. The JSON may be deleted once connected.
+- To disconnect, remove the app in the security settings of the Google account. It lapses when unused for 6 months
+  ([token expiry](https://developers.google.com/identity/protocols/oauth2)).
+
+| Where it stops | What to do |
+|---|---|
+| `client_user_mismatch` | not the account that made the app; sign in with that one |
+| it asks for a domain or privacy policy | the type is External or Web application; start again from step 1 |
+| `Google, space: 403` | the Drive API is off or enabled in another project |
+| `not a client file of the type Desktop app` | the type is not Desktop app |
+
+## 4. Connecting object storage
+
+Put a pre-authenticated address of the bucket into the Hub's settings. Make one that can read and write objects but
+not list them.
+
+- **The address is itself the key.** Keep it out of screens, logs and repositories. The Hub stores it encrypted.
+- No account key is kept on the collector.
+- When it expires, sending and fetching both stop. Replace it in time: the date cannot be extended later, but the
+  address can be deleted at any moment to block it
+  ([Oracle documentation](https://docs.oracle.com/en-us/iaas/Content/Object/Tasks/usingpreauthenticatedrequests.htm)).

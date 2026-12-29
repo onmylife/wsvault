@@ -1,6 +1,6 @@
 # Phemex
 
-Exchange name in archives and options: `phemex` · Markets: spot (scaled integers), USDT perps (real values, `_p` channels)
+Exchange name in archives and options: `phemex` · Markets: spot (scaled integers), USDT perps (real values, `_p` channels), coin-margined perps (24-hour figures only)
 
 ## Support matrix
 
@@ -15,8 +15,10 @@ Exchange name in archives and options: `phemex` · Markets: spot (scaled integer
 | spot `trades`, perp `trades_p` | trade |
 | spot `book`, perp `orderbook_p` | orderbook |
 | spot `kline`, perp `kline_p` | candle |
-| `spot_market24h` | ticker |
+| `spot_market24h` (USDT symbols) | ticker |
 | `perp_market24h_pack_p` | ticker + derivative |
+| `market24h` (coin-margined perps) | ticker + derivative |
+| `trades`, `book` of coin-margined perps | not normalized (raw kept losslessly) · no scale in the row |
 | `tick_p` (`.M<SYM>`) | derivative (mark price) |
 | `result` / `error` replies | not normalized (raw kept losslessly) |
 
@@ -24,7 +26,7 @@ Exchange name in archives and options: `phemex` · Markets: spot (scaled integer
 
 - File name: `phemex_perp_20261216T140000Z_raw_run-1-1.jsonl.zst` (see [Collector spec](../guide/collector-spec.md)).
 - Spot values are scaled integers (`Ep`, `Ev`); the scale comes from the row (`priceScale`, `qtyScale`, `valueScale`) or a known symbol.
-- The 24-hour pack sends its field names only in its snapshot: reading must start at that row.
+- The 24-hour pack sends its 14 field names only once after connecting. A file begun in the middle of a connection does not have them; its rows are then read in the known order if they have 14 values.
 
 ## Field mapping
 
@@ -40,6 +42,16 @@ Exchange name in archives and options: `phemex` · Markets: spot (scaled integer
 |---|---|
 | `lastRp`, `bidRp`, `askRp`, `openRp`, `highRp`, `lowRp`, `volumeRq`, `turnoverRv` | ticker fields |
 | `markRp`, `indexRp`, `fundingRateRr`, `predFundingRateRr` | derivative fields |
+
+**ticker and derivative (`market24h`)**
+
+| Exchange field | Canonical field |
+|---|---|
+| `close`, `open`, `high`, `low` | ticker prices (divided by 10,000) |
+| `volume` / `turnover` | turnover_24h_quote (USD) / vol_24h_base (divided by 100,000,000) |
+| `markPrice` / `indexPrice` | mark_px / index_px (divided by 10,000) |
+| `fundingRate` / `predFundingRate` | funding_rate / next_funding_rate (divided by 100,000,000) |
+| `openInterest` | open_interest_quote (USD) |
 
 **candle**
 
@@ -59,8 +71,70 @@ Exchange name in archives and options: `phemex` · Markets: spot (scaled integer
 
 ## Known limits
 
-- Spot symbols without a scale in the row or in the known table (`sBTCUSDT`) are not normalized (raw rows kept losslessly).
+- Spot trades, books and candles are converted only when the row has a scale or the symbol is known (`sBTCUSDT`). Of the others only the raw rows are kept.
+- `spot_market24h` gives prices and turnover of USDT symbols (prices have 8 decimals, checked on 1,019 markets, 2026-12-28). The decimals of the volume differ by coin, so it is `null` except for `sBTCUSDT`. Symbols in other currencies are not converted.
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+
+## Collecting notes
+
+- The address is `wss://ws.phemex.com`. The old one, `wss://phemex.com/ws`, answers HTTP 410 (gone; seen 2026-12-27).
+- Send `server.ping` every 15 seconds.
+- The documented limits are 5 connections, 20 subscriptions on each and one symbol per subscription. The trades of all 311 perps can therefore not be taken.
+
+| Connection | What the built-in collector asks |
+|---|---|
+| spot | trades, book and 1-minute candles of sBTCUSDT; `spot_market24h` of every spot market |
+| perps | trades, book, 1-minute candles and mark price of BTCUSDT; trades and book of BTCUSD; the 24-hour pack of every USDT perp; `market24h` of eight coin-margined contracts |
+
+- `spot_market24h` of every market brings about 84 rows a second (2026-12-28). Every row is kept unless a [`ticker_s`](../integration/hub.md#thinning) is set; with 10 it keeps one row per symbol every 10 seconds.
+- The book is whole only once, then comes as changes.
+
+Traps in the data:
+
+- There are no trade ids. `trade_id` is made from the time and the place in the message. Two equal trades in one message are both real.
+- Times of trades and books are in nanoseconds.
+- On coin-margined contracts `volume` is an amount in USD and `turnover` a quantity of coins, which is easily taken the other way round.
+
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+## Size and speed
+
+Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **spot, all channels** | 67.1 MB | 26% | 12% | 100% | 12% | 7.5% | 5.2% | 5.1% | 4.9× smaller |
+| spot, order book | 16.3 MB | 23% | 15% | 100% | 14% | 12% | 6.4% | 6.4% | 3.6× smaller |
+| spot, ticker | 42.8 MB | 24% | 10% | 100% | 11% | 4.9% | 4.1% | 4.1% | 6.0× smaller |
+| spot, messages without records | 6.43 MB | 19% | 10% | 100% | 10% | 10% | 6.0% | 6.0% | 3.1× smaller |
+| **perpetual, all channels** | 67.1 MB | 34% | 15% | 100% | 15% | 10% | 7.2% | 7.0% | 4.7× smaller |
+| perpetual, order book | 26.3 MB | 27% | 17% | 100% | 17% | 7.0% | 6.2% | 6.2% | 4.3× smaller |
+| perpetual, ticker | 29.2 MB | 33% | 12% | 100% | 12% | 12% | 6.6% | 6.6% | 5.0× smaller |
+| perpetual, messages without records | 10.8 MB | 25% | 16% | 100% | 16% | 13% | 6.5% | 6.5% | 3.8× smaller |
+
+Time and memory for the 67.1 MB of all spot channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 17.2 | 0.24 | 137 | 0.09 | 376 |
+| Parquet zstd | 8.00 | 0.30 | 138 | 0.11 | 328 |
+| WSVault level 1 | 67.1 | 1.1 | 310 | 0.70 | 204 |
+| WSVault level 2 | 8.12 | 2.5 | 220 | 0.81 | 225 |
+| WSVault level 3 | 5.07 | 7.6 | 442 | 0.95 | 351 |
+| WSVault level 4 | 3.52 | 42.8 | 479 | 1.1 | 252 |
+| WSVault level 5 | 3.45 | 124.9 | 494 | 1.1 | 252 |
+
+Time and memory for the 67.1 MB of all perpetual channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 22.9 | 0.23 | 126 | 0.07 | 332 |
+| Parquet zstd | 10.3 | 0.32 | 128 | 0.11 | 311 |
+| WSVault level 1 | 67.1 | 1.2 | 233 | 1.2 | 203 |
+| WSVault level 2 | 10.3 | 2.2 | 169 | 1.3 | 218 |
+| WSVault level 3 | 7.00 | 11.9 | 458 | 1.7 | 333 |
+| WSVault level 4 | 4.83 | 58.9 | 505 | 2.0 | 305 |
+| WSVault level 5 | 4.72 | 168.2 | 537 | 1.9 | 308 |
+<!-- /size-table -->
 
 ## Examples
 

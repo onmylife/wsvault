@@ -56,9 +56,11 @@ plugins:
             설치: Install
             빠른 시작: Quick start
             가이드: Guide
+            자료 찾고 읽기: Finding and reading data
             압축 레벨: Compression levels
             수집기 규격: Collector spec
             병합과 이전: Merging and migration
+            보관 위치 나누기: Spreading storage
             명세: Specification
             컨테이너 (WSA4): Container (WSA4)
             Canonical 스키마: Canonical schema
@@ -82,9 +84,11 @@ nav:
       - 설치: getting-started/install.md
       - 빠른 시작: getting-started/quickstart.md
   - 가이드:
+      - 자료 찾고 읽기: guide/reading.md
       - 압축 레벨: guide/compression-levels.md
       - 수집기 규격: guide/collector-spec.md
       - 병합과 이전: guide/merging-and-migration.md
+      - 보관 위치 나누기: guide/storage.md
   - 명세:
       - 컨테이너 (WSA4): spec/container.md
       - Canonical 스키마: spec/canonical.md
@@ -133,6 +137,22 @@ nav:
       - Foxbit: exchanges/foxbit.md
       - BloFin: exchanges/blofin.md
       - Lighter: exchanges/lighter.md
+      - Aster: exchanges/aster.md
+      - BitMart: exchanges/bitmart.md
+      - Bitrue: exchanges/bitrue.md
+      - Bitunix: exchanges/bitunix.md
+      - CoinEx: exchanges/coinex.md
+      - Coins.ph: exchanges/coinsph.md
+      - DigiFinex: exchanges/digifinex.md
+      - HashKey: exchanges/hashkey.md
+      - LBank: exchanges/lbank.md
+      - NDAX: exchanges/ndax.md
+      - Orderly: exchanges/orderly.md
+      - Pionex: exchanges/pionex.md
+      - Poloniex: exchanges/poloniex.md
+      - Polymarket: exchanges/polymarket.md
+      - Toobit: exchanges/toobit.md
+      - WEEX: exchanges/weex.md
   - 레퍼런스:
       - 통합 허브: integration/hub.md
       - 데이터 소비자: integration/consumer-guide.md

@@ -1,6 +1,6 @@
 # MAX
 
-Exchange name in archives and options: `max` · Markets: spot (`btctwd`, `btcusdt` → `BTC-TWD`, `BTC-USDT`)
+Exchange name in archives and options: `max` · Markets: spot (`btctwd`, `btcusdt` → `BTC-TWD`, `BTC-USDT` and others)
 
 ## Support matrix
 
@@ -18,7 +18,7 @@ Exchange name in archives and options: `max` · Markets: spot (`btctwd`, `btcusd
 | `kline` | candle |
 | `subscribed` | not normalized (raw kept losslessly) |
 
-A1 sample (2026-12-18, 10:00 UTC hour): 49,366 rows, 0 rows not normalized.
+Sample (2026-12-18, 10:00 UTC hour): 49,366 rows, 0 rows not normalized.
 
 ## Collection and envelope
 
@@ -59,6 +59,40 @@ A1 sample (2026-12-18, 10:00 UTC hour): 49,366 rows, 0 rows not normalized.
 - That `tr` gives the taker's side was checked by the book side that shrank in the update right after each trade (up: ask shrank 849 times, bid 0; down: bid 663, ask 0). A 1-minute candle's volume equals the minute's trades (248 of 327 minutes).
 - Trades carry no id, so `trade_id` is `<T>_<index>` and may repeat across messages of the same millisecond. Tickers have no best quotes and no turnover: `null`. The `rpi` flag is not carried over.
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+
+## Collecting notes
+
+- The built-in collector takes trades of every active market. Books (`depth` 20), tickers and 1-minute candles are taken for `btctwd` and `btcusdt` only.
+- We found no subscription limit in the exchange's documents. The collector puts up to 100 markets on one connection and 50 in one request; 94 markets were taken this way on 2026-12-29.
+- The collector reconnects after 60 seconds without data. Connections of rarely traded markets may stay quiet for up to 30 minutes while the exchange answers pings.
+- The whole book comes once after subscribing, then only the changed prices. A book with rows thinned out cannot be rebuilt.
+- The trade channel sends a list of recent trades (`snapshot`) after every subscription, so trades you already have may come again after a reconnect.
+- Trades carry no id. Two trades in one message with the same time, price and quantity are two trades; do not merge them.
+
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+## Size and speed
+
+Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **all channels** | 62.4 MB | 23% | 14% | 100% | 15% | 5.3% | 3.0% | 3.0% | 7.6× smaller |
+| order book | 58.5 MB | 23% | 14% | 100% | 15% | 4.9% | 2.9% | 2.9% | 7.7× smaller |
+| trades | 1.30 MB | 26% | 17% | 100% | 16% | 9.1% | 6.4% | 6.4% | 4.1× smaller |
+| ticker | 2.03 MB | 14% | 7.9% | 100% | 6.9% | 2.1% | 1.3% | 1.3% | 11× smaller |
+
+Time and memory for the 62.4 MB of all spot channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 14.2 | 0.14 | 150 | 0.05 | 297 |
+| Parquet zstd | 8.68 | 0.23 | 149 | 0.08 | 279 |
+| WSVault level 1 | 62.4 | 0.64 | 256 | 0.80 | 191 |
+| WSVault level 2 | 9.20 | 1.3 | 194 | 1.0 | 189 |
+| WSVault level 3 | 3.30 | 4.6 | 368 | 1.6 | 291 |
+| WSVault level 4 | 1.87 | 37.6 | 383 | 1.4 | 259 |
+| WSVault level 5 | 1.87 | 38.0 | 389 | 1.1 | 259 |
+<!-- /size-table -->
 
 ## Examples
 

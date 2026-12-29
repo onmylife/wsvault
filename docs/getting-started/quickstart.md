@@ -53,3 +53,15 @@ wsvault read --summary FILE
 ```
 
 `rows_unknown`과 `rows_bad`는 0이어야 합니다. [Canonical 스키마](../spec/canonical.md#audit-counters) 참고.
+
+## 6. 파일을 고르지 않고 읽기
+
+폴더를 한 번 등록하면 거래소, 종류, 종목, 날짜만으로 읽습니다.
+
+```sh
+wsvault library use catalog/
+wsvault library add archive/ --name live
+wsvault get upbit trade BTC 2026-12-17
+```
+
+[자료 찾고 읽기](../guide/reading.md)에 자세히 있습니다.

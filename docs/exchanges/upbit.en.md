@@ -17,9 +17,9 @@ Exchange name in archives and options: `upbit` · Markets: spot (KRW, BTC, USDT 
 | `orderbook` | orderbook (snapshot) |
 | `candle.1s`, `candle.1m` | candle |
 | collector best-quote rows (`c`, `a`/`b`) | bbo |
-| `ty` values other than the above (none in the A1 data) | not normalized (raw kept losslessly) |
+| `ty` values other than the above (none in the measured data) | not normalized (raw kept losslessly) |
 
-A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 0 rows not normalized.
+Sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 0 rows not normalized.
 
 ## Collection and envelope
 
@@ -82,6 +82,54 @@ A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 0 rows n
 - `open_24h`, `high_24h`, `low_24h` are the exchange trading day from 00:00 UTC, not a rolling 24 hours; the volumes are rolling 24 hours. `window_type` is `rolling_24h`.
 - Order books are full snapshots; no sequence numbers are sent.
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+
+## Collecting notes
+
+What the built-in collector (`wsvault-crawler`) does, and behaviour that was seen.
+
+- The address is `wss://api.upbit.com/websocket/v1`. Three connections each ask for every KRW, BTC and USDT market: `trade` with `orderbook`, `ticker`, and `candle.1s`.
+- Several connections in a short time are refused with 429 (seen 2026-12-25 and 27).
+- After a drop the collector waits 1, 2, 4 s and so on, up to 5 minutes, before it connects again. After a refusal (429 and the like) it waits at least 60 s.
+- No past trades are sent after a subscription. Trades missed during a drop cannot be filled from the live connection.
+- The market list comes from `/v1/market/all`: 941 markets on 2026-12-26 (KRW 308, BTC 356, USDT 277).
+- The trades received added up to 99.88% (12-15) and 99.93% (12-20) of the daily volume the exchange reports. The cause of the rest is not confirmed.
+
+## History
+
+- Candles that can be downloaded: 1, 3, 5, 15 and 30 minutes, 1 and 4 hours, day, week, month, year. One answer gives 200.
+- The limit is per IP. The documentation gives 10 candle requests a second; the header `Remaining-Req` tells what is left.
+- A minute without trades has no candle at all. An empty stretch is not necessarily a gap.
+- A delisted market answers 404. When a coin was renamed, the old name answers 404 and the old candles are under the new name (`MATIC`→`POL`, `EOS`→`A`, `TON`→`TOKAMAK`).
+- Swaps that were not 1:1 change the base of prices and quantities: `NPXS`→`PUNDIX` 1000:1, `MKR`→`SKY` 1:24000, `OM`→`MANTRA` 1:4.
+- Coins merged into another (`OGV`→`OGN`, `STG`→`ZRO`, `AQT`→`HPP`) may have no old candles.
+- Numbers may come in exponent form, such as `1E-8` or `0E-8`.
+- The `timestamp` of a candle can be slightly later than the end of the candle (5.5% of BTC candles, 66 ms at most).
+
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+## Size and speed
+
+Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **all channels** | 67.1 MB | 34% | 11% | 100% | 10% | 2.3% | 1.9% | 1.9% | 18× smaller |
+| order book | 59.7 MB | 34% | 10% | 100% | 9.6% | 1.7% | 1.5% | 1.4% | 23× smaller |
+| trades | 3.72 MB | 20% | 11% | 100% | 10% | 4.5% | 4.1% | 4.1% | 4.9× smaller |
+| ticker | 2.55 MB | 39% | 13% | 100% | 12% | 12% | 7.9% | 7.9% | 4.9× smaller |
+| candles | 1.18 MB | 24% | 13% | 100% | 12% | 7.3% | 5.8% | 5.8% | 4.2× smaller |
+
+Time and memory for the 67.1 MB of all spot channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 23.1 | 0.18 | 122 | 0.07 | 452 |
+| Parquet zstd | 7.47 | 0.22 | 123 | 0.07 | 381 |
+| WSVault level 1 | 67.1 | 0.98 | 298 | 0.45 | 204 |
+| WSVault level 2 | 6.95 | 2.6 | 185 | 0.56 | 225 |
+| WSVault level 3 | 1.56 | 5.8 | 328 | 1.1 | 353 |
+| WSVault level 4 | 1.30 | 14.7 | 381 | 1.2 | 310 |
+| WSVault level 5 | 1.28 | 40.6 | 396 | 1.2 | 373 |
+<!-- /size-table -->
 
 ## Examples
 

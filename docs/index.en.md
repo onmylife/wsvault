@@ -10,10 +10,12 @@ back byte for byte:
   1–5% of the JSONL at the default level for busy streams (see the table below).
 - **`unpack`** restores the original bytes. Every block, member and file is checked by SHA-256.
 - **`read`** streams [Canonical Schema](spec/canonical.md) records — trades, best quotes,
-  tickers, order books, derivatives and candles — for [43 exchanges](exchanges/index.md), with
+  tickers, order books, derivatives and candles — for [59 exchanges](exchanges/index.md), with
   the exchange's own decimal digits.
 - **`inspect`** tells what a folder of archives holds (exchanges, symbols, record kinds, time
   range, minute coverage) from the last few kilobytes of each file.
+- **`get`** reads by exchange, kind, symbol and day, without choosing files, and can download history
+  that is missing.
 
 ## Lossless by construction
 
@@ -38,4 +40,6 @@ More in [Benchmarks](reference/benchmarks.md).
 
 - [Install](getting-started/install.md) the CLI, the Python or Node.js package, or the WASI restorer.
 - [Quick start](getting-started/quickstart.md): pack at the edge, re-pack for storage, read.
+- [Finding and reading data](guide/reading.md): registering folders, reading in one line, downloading.
 - [Collector spec](guide/collector-spec.md): file names and row envelope a collector should write.
+- [Hub operations](integration/hub.md): running collectors, and the screens.

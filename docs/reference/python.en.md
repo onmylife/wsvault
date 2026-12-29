@@ -72,3 +72,13 @@ assert wsvault.verify("archive/upbit_spot_20261217_trade.wsvault")["ok"]
 `events(paths, …, exact=False)` yields `(kind, ts_us, recv_us, symbol, price, qty, side, bid0,
 bid0_qty, ask0, ask0_qty)` tuples (`wsvault.EVENT_FIELDS`) without JSON parsing; numbers are
 `float`, or exact `str` with `exact=True`.
+
+There is no function for `wsvault get`, `library`, `table` or `upgrade`. Run the program instead:
+
+```python
+import json, subprocess
+cmd = ["wsvault", "get", "upbit", "trade", "BTC", "2026-12-24"]
+with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True, encoding="utf-8") as p:
+    for line in p.stdout:
+        rec = json.loads(line)
+```

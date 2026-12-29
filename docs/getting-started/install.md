@@ -50,8 +50,9 @@ wasmtime run --dir . wsvault-decode.wasm unbundle bundle.wsvault out/
 wasmtime run --dir . wsvault-decode.wasm verify archive.wsvault
 ```
 
-CLI가 쓰는 모든 컨테이너(카탈로그가 있거나 없는 WSA3, WSA4)를 읽습니다. 장기 보관 아카이브 옆에
-한 부 함께 두세요.
+카탈로그가 있거나 없는 WSA3와 WSA4를 읽습니다. 다만 레벨 1로 파일 그대로 넣은 `.jsonl.zst`는 풀지 못하므로, 장기 보관할
+아카이브는 [레벨 4로 올려](../guide/merging-and-migration.md#upgrade) 두세요. 복원기는 아카이브를 만든 프로그램과 같은 버전이거나 더
+새것이어야 합니다. 장기 보관 아카이브 옆에 한 부 함께 두세요.
 
 ## 소스에서 빌드
 

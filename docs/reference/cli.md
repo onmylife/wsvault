@@ -63,13 +63,13 @@ Options:
           Output archive (with --group-by: output folder). Default for one file input: its name with .wsvault, next to it
 
   -l, --level <LEVEL>
-          1 raw, 2 fast, 3 edge (zstd 3), 4 archive (default), 5 cold (LZMA2 / brotli per lane)
+          1 raw (stored as received: plain rows uncompressed, a .jsonl.zst input as the file it is, so nothing is compressed and `upgrade` packs it later), 2 fast, 3 edge (zstd 3), 4 archive (default), 5 cold (LZMA2 / brotli per lane)
 
       --append
-          Add the inputs to an existing archive (-o, else the first input). Members of the same name and bytes are skipped; the same name with other bytes is an error
+          Add the inputs to an existing archive (-o, else the first input). Members of the same name and bytes are skipped; the same name with other bytes is an error. Without -l the blocks of an archive input are copied as they are (`upgrade` raises them later); other inputs are packed at level 4
 
       --copy
-          With --append: write a new copy (verified, renamed) instead of appending in place
+          With --append: write a new copy (verified, renamed) instead of appending in place. What the archive holds is packed again
 
       --replace
           With --append: replace members of the same name that have other bytes
@@ -89,14 +89,12 @@ Options:
           [default: 4G]
 
   -j, --threads <THREADS>
-          Encode up to N blocks at once (the archive is the same for any N)
+          Encode up to N blocks at once (the archive is the same for any N). `auto` or `auto:N`: as many as the machine has to spare right now, up to N
 
           [default: 1]
 
       --catalog <CATALOG>
-          Catalog: full (symbols and record kinds from the parsers) or basic (rows and receive times)
-
-          [default: full]
+          Catalog: full (symbols and record kinds from the parsers) or basic (rows and receive times). Default: full; basic at level 1, which takes files in without parsing their rows (`upgrade` writes the full catalog later)
 
       --canonical
           Leave the source file name out of the metadata (same input, same bytes)
@@ -141,11 +139,12 @@ Arguments:
 
 Options:
       --allow-derived-mismatch  Keep an unverified single file only on a derived-amount block SHA mismatch. CRC, decoding and all other checks remain strict. Uses one thread
+      --as-is                   Members taken in as they are (pack -l 1 of a .jsonl.zst): write the .zst files they came from, byte for byte (checked against the recorded SHA-256), instead of their rows. -o: folder
   -o, --out <OUT>               Output file (a bundle: folder). Default: the archive name without .wsvault
       --member <MEMBER>         Bundle members to restore: exact names or name parts (repeatable)
       --from <FROM>             Bundle members whose rows reach this receive time or later (epoch or YYYY-MM-DD[THH:MM])
       --to <TO>                 Bundle members with rows before this receive time
-  -j, --threads <THREADS>       Decode up to N blocks in parallel (plain archives) [default: 1]
+  -j, --threads <THREADS>       Decode up to N blocks in parallel (plain archives); `auto` or `auto:N` as for pack [default: 1]
   -h, --help                    Print help
 ```
 
@@ -194,7 +193,7 @@ Options:
       --last               Check only the last bundle member, including the footer and any catalog
       --member <NAME>      Check only the bundle member with this exact name
       --json               Print JSON (also the default)
-  -j, --threads <THREADS>  Decode up to N blocks in parallel [default: 1]
+  -j, --threads <THREADS>  Decode up to N blocks in parallel; `auto` or `auto:N` as for pack [default: 1]
   -h, --help               Print help
 ```
 
@@ -230,15 +229,18 @@ Usage: catalog [OPTIONS] <COMMAND>
 
 Commands:
   scan
+  read            One kind of data of one exchange as Canonical Schema records, whatever file it sits in: collected archives and downloaded history alike. With --fetch, history the exchange offers and the catalog does not hold yet is downloaded first, then read
   query
   migrate
   backfill
+  import-raw
+  import-derived  Values taken out of another program's database, shaped like the exchange's pages (`{venue}_{market}_{YYYYMMDD}T000000Z_{kind}_{SYMBOL}.jsonl`): kept apart from downloads under `archives/derived_db/<source>/`, and read by `get` like them
   verify
   venues
-  help      Print this message or the help of the given subcommand(s)
+  help            Print this message or the help of the given subcommand(s)
 
 Options:
-      --home <HOME>  [default: .wsvault]
+      --home <HOME>  The catalog's folder (default: WSVAULT_HOME, else the one `library use` chose, else .wsvault)
   -h, --help         Print help
   -V, --version      Print version
 ```

@@ -17,7 +17,7 @@ Exchange name in archives and options: `bitstamp` · Markets: spot
 | `diff_order_book_*` `data` | orderbook (update) |
 | `bts:*` events | not normalized (raw kept losslessly) |
 
-A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 0 rows not normalized.
+Sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 0 rows not normalized.
 
 ## Collection and envelope
 
@@ -43,7 +43,45 @@ A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 0 rows n
 ## Known limits
 
 - No sequence numbers.
+- Pairs in pounds come out without a hyphen, as `BTCGBP`, because GBP is not in the reader's list of currencies.
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+
+## Collecting notes
+
+- The address is `wss://ws.bitstamp.net`.
+- The built-in collector takes `live_trades_*` of every enabled pair (252 on 3 connections, 2026-12-28). It asks `diff_order_book_*` for btcusd, btceur and btcgbp only. `order_book_*` can be read but is not asked.
+- The documents name no subscription limit. The collector puts 90 pairs on a connection and sends subscription requests 0.15 seconds apart.
+- `diff_order_book_*` sends changes only. It never gives the whole book first and has no sequence, so the full book cannot be built from this channel alone and missing rows cannot be noticed.
+
+## History
+
+- Daily BTC/USD candles: `/api/v2/ohlc/btcusd/?step=86400&limit=1000`. One answer gives 1,000.
+- The documented limits are 400 requests a second and 10,000 in 10 minutes.
+- WSVault does not download candles of other pairs or intervals.
+
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+## Size and speed
+
+Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **all channels** | 67.1 MB | 31% | 18% | 100% | 18% | 10% | 6.2% | 6.1% | 4.9× smaller |
+| order book | 56.5 MB | 31% | 18% | 100% | 18% | 11% | 6.6% | 6.6% | 4.7× smaller |
+| trades | 10.6 MB | 23% | 13% | 100% | 13% | 5.3% | 3.5% | 3.5% | 6.4× smaller |
+
+Time and memory for the 67.1 MB of all spot channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 20.5 | 0.22 | 126 | 0.07 | 266 |
+| Parquet zstd | 11.9 | 0.38 | 127 | 0.12 | 302 |
+| WSVault level 1 | 67.1 | 0.80 | 258 | 1.2 | 204 |
+| WSVault level 2 | 12.0 | 1.8 | 156 | 1.3 | 221 |
+| WSVault level 3 | 6.72 | 7.2 | 384 | 2.1 | 280 |
+| WSVault level 4 | 4.19 | 16.4 | 328 | 1.6 | 287 |
+| WSVault level 5 | 4.12 | 23.9 | 348 | 1.8 | 302 |
+<!-- /size-table -->
 
 ## Examples
 

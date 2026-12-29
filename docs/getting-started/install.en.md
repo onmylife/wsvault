@@ -49,8 +49,9 @@ wasmtime run --dir . wsvault-decode.wasm unbundle bundle.wsvault out/
 wasmtime run --dir . wsvault-decode.wasm verify archive.wsvault
 ```
 
-It reads every container the CLI writes (WSA3 and WSA4 with or without a catalog). Keep a copy
-next to long-term archives.
+It reads WSA3 and WSA4 with or without a catalog. It cannot decode `.jsonl.zst` files stored as they are at level 1, so
+[raise archives to level 4](../guide/merging-and-migration.md#upgrade) for long-term storage. The restorer must be of the same version
+as the program that wrote the archive, or newer. Keep a copy next to long-term archives.
 
 ## Building from source
 

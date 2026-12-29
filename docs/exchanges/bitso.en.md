@@ -1,6 +1,6 @@
 # Bitso
 
-Exchange name in archives and options: `bitso` · Markets: spot (`btc_mxn`, `btc_usd`, `btc_usdt`, `btc_ars`, `btc_usds` → `BTC-MXN` and so on)
+Exchange name in archives and options: `bitso` · Markets: spot (`btc_mxn`, `btc_usd`, `btc_usdt`, `btc_ars`, `btc_usds`, `usd_mxn` → `BTC-MXN` and so on)
 
 ## Support matrix
 
@@ -18,7 +18,7 @@ Exchange name in archives and options: `bitso` · Markets: spot (`btc_mxn`, `btc
 | `orders`: the 20 best orders | not normalized (raw kept losslessly) |
 | `ka` (keep-alive), subscription replies | not normalized (raw kept losslessly) |
 
-A1 sample (2026-12-18, 10:00 UTC hour): of 240,094 rows the 74 trade rows give records; 239,840 `diff-orders` rows and 180 `ka` rows are not normalized.
+Sample (2026-12-18, 10:00 UTC hour): of 240,094 rows the 74 trade rows give records; 239,840 `diff-orders` rows and 180 `ka` rows are not normalized.
 
 ## Collection and envelope
 
@@ -48,6 +48,37 @@ A1 sample (2026-12-18, 10:00 UTC hour): of 240,094 rows the 74 trade rows give r
 - That `t` is the taker's side was checked by finding the trade's maker order id (`mo`) in `diff-orders`: in all 146 cases the maker order is on the other side. `a` is in the base currency (`v` = `a` × `r`).
 - The book is only the REST snapshot taken on connecting; later changes (`diff-orders`) are per order and are not converted.
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+
+## Collecting notes
+
+- The address is `wss://ws.bitso.com`.
+- The built-in collector takes `trades` of every market. All 50 were asked on one connection and none was refused (2026-12-29). We found no documented limit. Subscription requests go out 0.12 seconds apart.
+- `diff-orders` is asked for the bitcoin markets (`btc_*`) only. At every connection the whole book of each of them is fetched once from `https://api.bitso.com/v3/order_book/?book=…` and written alongside.
+- `orders` is not asked. Keep-alive rows (`ka`) are no longer stored; older files still have them.
+- Nearly all rows are `diff-orders`. It is normal that there are far fewer records than rows.
+
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+## Size and speed
+
+Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **all channels** | 67.1 MB | 23% | 13% | 100% | 14% | 7.0% | 5.7% | 5.6% | 4.1× smaller |
+| messages without records | 66.3 MB | 23% | 13% | 100% | 14% | 6.9% | 5.6% | 5.6% | 4.1× smaller |
+
+Time and memory for the 67.1 MB of all spot channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 15.6 | 0.17 | 163 | 0.06 | 320 |
+| Parquet zstd | 8.95 | 0.28 | 164 | 0.10 | 304 |
+| WSVault level 1 | 67.1 | 0.66 | 141 | 0.55 | 172 |
+| WSVault level 2 | 9.23 | 0.98 | 163 | 0.58 | 221 |
+| WSVault level 3 | 4.69 | 3.8 | 299 | 0.95 | 271 |
+| WSVault level 4 | 3.82 | 9.4 | 265 | 0.98 | 265 |
+| WSVault level 5 | 3.79 | 47.4 | 281 | 0.75 | 265 |
+<!-- /size-table -->
 
 ## Examples
 

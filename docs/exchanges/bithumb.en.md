@@ -22,10 +22,10 @@ Exchange name in archives and options: `bithumb` · Markets: spot (KRW and BTC q
 | `ticker` (stream `ticker`) | ticker |
 | `orderbook` (stream `orderbook`) | orderbook (snapshot) |
 | collector best-quote rows `{"c","a","as","b","bs","t",…}` (stream `top`) | bbo |
-| `ty` values other than the above | not normalized (raw kept losslessly); none in the A1 data |
-| `candle.*` | not collected (no A1 data, not verified) |
+| `ty` values other than the above | not normalized (raw kept losslessly); none in the measured data |
+| `candle.*` | not collected live (no measured data, not confirmed) |
 
-A1 measurement (2026-12-18, the 03:00 UTC hour, whole files): `trade` 34,292 rows → 34,292 trade,
+Measurement (2026-12-18, the 03:00 UTC hour, whole files): `trade` 34,292 rows → 34,292 trade,
 `ticker` 9,358 → 9,358 ticker, `orderbook` 237,475 → 237,475 orderbook, `top` 790,572 → 790,572
 bbo. Not normalized, unknown and bad rows: 0.
 
@@ -60,7 +60,7 @@ KRW markets, BTC on BTC markets), quantities in the base currency.
 | `ab` (`BID` / `ASK`) | side `1` / `-1` | taker side (`BID` = buying taker) |
 | `sid` | trade_id | `{event_ts_us}_0` when missing |
 | `ttms` (ms), else `tms` | event_ts_us | converted to µs |
-| `st` = `SNAPSHOT` | is_snapshot | every A1 trade is `REALTIME` |
+| `st` = `SNAPSHOT` | is_snapshot | every measured trade is `REALTIME` |
 | — | is_liquidation, raw_contracts | `null` (spot) |
 | `pcp`, `c`, `cp`, `td`, `ttm` | (not used) | previous close and change, kept in the raw row only |
 
@@ -83,7 +83,7 @@ KRW markets, BTC on BTC markets), quantities in the base currency.
 |---|---|---|
 | `obu[].bp` / `obu[].bs` | bids `[price, qty]` | price descending |
 | `obu[].ap` / `obu[].as` | asks `[price, qty]` | price ascending |
-| number of `obu` units | depth_limit | 15 in the A1 data |
+| number of `obu` units | depth_limit | 15 in the measured data |
 | `tms` (**µs**) | event_ts_us | Bithumb sends book times in µs (trades and tickers in ms) |
 | — | is_snapshot | always `true` (every message is a full snapshot) |
 | — | seq_start, seq_end, seq_prev, checksum | `null`: not sent |
@@ -113,6 +113,48 @@ KRW markets, BTC on BTC markets), quantities in the base currency.
 - **Tickers carry no best quotes;** use the bbo records of the `top` stream.
 - Rows that are not normalized are still in the archive, byte for byte (`read --raw`).
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+
+## Collecting notes
+
+- The address is `wss://ws-api.bithumb.com/websocket/v1`. The built-in collector asks for `trade` and `orderbook` on one connection and `ticker` on others.
+- From 2026-12-29 17:00 KST one connection may hold at most 250 `codes`, counted over `ticker`, `trade` and `orderbook` together. The collector plans for 200 and never goes above 220, so a connection for trades and books holds about 100 markets.
+- More than 10 connection requests a second bring a 429 and block the IP for 10 minutes. After a refusal the collector stays away for 600 s.
+- Some books have a best level with a price and the quantity `0.0000` (202 of 5,412). Such levels are left out of the record.
+- The trading day of the ticker follows KST. See [Known limits](#known-limits).
+
+## History
+
+- Candles that can be downloaded: 1, 3, 5, 15 and 30 minutes, 1 and 4 hours, day, week, month. One answer gives 200. There is no yearly candle.
+- The `to` time of a request is read as KST. A UTC time is off by nine hours.
+- Daily candles begin at 15:00 UTC (00:00 KST). Daily candles back to 2019 were received; anything earlier is not confirmed.
+- The documented limit for public requests is 150 a second.
+- A delisted market answers 404. The list held 504 markets (2026-12-26).
+- Daily volumes do not add up exactly to the weekly or monthly volume.
+
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+## Size and speed
+
+Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **all channels** | 67.1 MB | 26% | 9.4% | 100% | 9.1% | 2.3% | 1.9% | 1.9% | 14× smaller |
+| order book | 60.3 MB | 25% | 8.5% | 100% | 8.3% | 1.8% | 1.5% | 1.5% | 16× smaller |
+| trades | 5.17 MB | 21% | 12% | 100% | 12% | 4.5% | 4.0% | 3.9% | 5.2× smaller |
+| ticker | 1.66 MB | 42% | 20% | 100% | 19% | 11% | 9.9% | 9.9% | 4.2× smaller |
+
+Time and memory for the 67.1 MB of all spot channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 17.6 | 0.14 | 125 | 0.05 | 307 |
+| Parquet zstd | 6.34 | 0.18 | 126 | 0.06 | 250 |
+| WSVault level 1 | 67.1 | 0.66 | 250 | 0.36 | 204 |
+| WSVault level 2 | 6.11 | 2.2 | 154 | 0.52 | 224 |
+| WSVault level 3 | 1.53 | 4.3 | 381 | 0.83 | 398 |
+| WSVault level 4 | 1.30 | 12.6 | 426 | 1.0 | 331 |
+| WSVault level 5 | 1.27 | 30.8 | 422 | 1.1 | 397 |
+<!-- /size-table -->
 
 ## Examples
 

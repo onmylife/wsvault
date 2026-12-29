@@ -17,13 +17,13 @@ Exchange name in archives and options: `indepres` · Markets: spot (`xbt-aud`, `
 | `orderbook-*` `NewOrder` / `OrderChanged` / `OrderCanceled` | not normalized (raw kept losslessly) · changes of single orders, with no snapshot to apply them to |
 | `Subscriptions` | not normalized (raw kept losslessly) |
 
-A1 sample (2026-12-18, 10:00 UTC hour): of 487,378 rows, 46 trades give records; the rest (order events and second copies of trades) are not normalized.
+Sample (2026-12-18, 10:00 UTC hour): of 487,378 rows, 46 trades give records; the rest (order events and second copies of trades) are not normalized.
 
 ## Collection and envelope
 
 - File name: `indepres_spot_20261218T100000Z_raw_run-1-1.jsonl.zst` (see [Collector spec](../guide/collector-spec.md)).
 - `{"Channel","Nonce","Data","Time","Event"}`.
-- A trade comes once on every subscribed ticker channel, the copies back to back (trades of unsubscribed pairs such as `xbt-usd` and `xbt-nzd` too). A copy with the `TradeGuid` of the trade just before is skipped. In three days of A1 data all 2,739 trades came twice, always adjacent.
+- A trade comes once on every subscribed ticker channel, the copies back to back (trades of unsubscribed pairs such as `xbt-usd` and `xbt-nzd` too). A copy with the `TradeGuid` of the trade just before is skipped. In a three-day sample all 2,739 trades came twice, always adjacent.
 
 ## Field mapping
 
@@ -41,6 +41,38 @@ A1 sample (2026-12-18, 10:00 UTC hour): of 487,378 rows, 46 trades give records;
 - That `Side` is the taker's was checked by which of the two orders rested first (61 of 64).
 - The book is not normalized (order events only, no snapshot).
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+
+## Collecting notes
+
+- There is no subscribe message. The `subscribe=` part of the address names the channels.
+- The built-in collector takes `ticker-<coin>-aud` of every coin. One ticker channel brings the coin's trades against every currency, so one channel a coin is enough. With two, each trade comes twice.
+- Order events (`orderbook-*`) are taken for `xbt-aud` and `xbt-sgd` only.
+- We found no channel limit in the exchange's documents. On 2026-12-29 all 74 coins were asked in one address and none was refused.
+- Order events come all the time, but often only one trade in several minutes. No trades does not mean a dead connection. The collector reconnects after 75 seconds without any data.
+- Bitcoin is written `xbt`; in `symbol` it is `BTC`.
+
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+## Size and speed
+
+Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **all channels** | 67.1 MB | 17% | 8.7% | 100% | 8.8% | 4.2% | 2.8% | 2.8% | 6.0× smaller |
+| messages without records | 66.8 MB | 17% | 8.6% | 100% | 8.7% | 4.0% | 2.7% | 2.7% | 6.2× smaller |
+
+Time and memory for the 67.1 MB of all spot channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 11.3 | 0.09 | 126 | 0.04 | 298 |
+| Parquet zstd | 5.87 | 0.16 | 129 | 0.07 | 332 |
+| WSVault level 1 | 67.1 | 0.61 | 219 | 0.95 | 140 |
+| WSVault level 2 | 5.90 | 0.80 | 158 | 0.98 | 173 |
+| WSVault level 3 | 2.81 | 3.0 | 210 | 1.1 | 153 |
+| WSVault level 4 | 1.89 | 20.0 | 359 | 0.88 | 182 |
+| WSVault level 5 | 1.89 | 25.0 | 325 | 1.1 | 182 |
+<!-- /size-table -->
 
 ## Examples
 

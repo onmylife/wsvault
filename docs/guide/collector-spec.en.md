@@ -13,7 +13,7 @@ okx_deriv_20261216T220000Z_raw_run-1797442218226-686816.jsonl.zst
 
 | Part | Rule |
 |---|---|
-| `exchange` | lower-case letters and digits only (no `_`, `.`, `-`); never change the spelling once chosen. The 43 names with a parser are listed in [Exchanges](../exchanges/index.md). The legacy `binancef` reads as Binance `perp`. |
+| `exchange` | lower-case letters and digits only (no `_`, `.`, `-`); never change the spelling once chosen. The 59 names with a parser are listed in [Exchanges](../exchanges/index.md). The legacy `binancef` reads as Binance `perp`. |
 | `market` | `spot`, `perp` (perpetual), `futures` (dated), or `deriv` (several markets on one connection). Keep the same word for the same connection over time. |
 | time | the start of the UTC hour bucket, exactly 16 characters (`20261217T010000Z`). |
 | `stream` | one word without `_`: `raw`, `trade`, `orderbook`, `top`, `ticker`, `candle`, `liq`, `mark`, `backfill`, … |
@@ -22,12 +22,12 @@ okx_deriv_20261216T220000Z_raw_run-1797442218226-686816.jsonl.zst
   pattern. Folder names are never used.
 - The market is taken from the second part only.
 - Write a file being filled as `<name>.tmp` and rename it when the hour closes; `*.tmp` files
-  are skipped by every command.
+  are skipped by every command. Reading or packing a folder also skips side files with lower-case `_meta_` in the name.
 
 Labels may also be given explicitly (`pack --exchange okx --market perp --stream raw`). Once
 packed, they live inside the archive, so renaming the file does not lose them.
 
-## Row envelope
+## Row envelope {#row-envelope}
 
 One WebSocket message per line, UTF-8 JSON, ending with `\n`. Three shapes are read:
 
@@ -48,8 +48,8 @@ One WebSocket message per line, UTF-8 JSON, ending with `\n`. Three shapes are r
 
 Placement rules:
 
-- Put `m` **last** in the envelope. Several parsers take the first `"m":{` of the line as the
-  payload.
+- Put `m` **last** in the envelope. The parsers of Upbit, Bithumb, Binance, Coinone, Korbit, MEXC and Hyperliquid take
+  the first `"m":{` of the line as the payload; their `m` must be an object.
 - Do not use the top-level keys `stream`, `raw`, `ts_utc` or `source`; they identify other row
   formats (a Hyperliquid recorder layout and REST backfill rows).
 - Decompress text frames (gzip) before writing. Write binary frames (protobuf) as base64 inside
@@ -70,6 +70,48 @@ wsvault read --summary FILE.wsvault  # rows_unknown and rows_bad should be 0
 ```
 
 Delete the source only after `verify` passes.
+
+`read --summary` also takes `.jsonl` and `.jsonl.zst` files that are not packed yet. A `.zst` still being written ends in
+`read failed (a zstd file cut short?)`. An exchange without a parser gives `unsupported exchange`; `read --raw` shows its
+lines.
+
+## Exchanges whose sockets leave trades out
+
+Some exchanges send only part of their trades over WebSocket (LBank about half). Ask their REST list of trades as well
+and write the new ones as one row:
+
+```json
+{"r":1798428036100,"m":{"type":"rest_trades","pair":"gm_usdt","hole":false,"data":[{"date_ms":1798428035747,"amount":3989,"price":0.0009579,"type":"sell_ioc"}]}}
+```
+
+`hole` is `true` when more trades happened between two questions than the list can hold, so some were missed. The
+collector that comes with WSVault fits the pause between questions to how fast each symbol trades. A trade that came
+both ways is given once when read.
+
+## Data collected over REST {#rest-sources}
+
+Notices, indicators, rates, funding history and other data without a WebSocket are asked for on a schedule by
+`wsvault sources`. Each source is a declaration: address, symbols, interval and the pause between questions.
+
+```sh
+wsvault sources list                               # what is asked how often, and why one is off
+wsvault sources run                                # ask once what is due, then end
+wsvault sources status                             # exit code 2 when something is late
+wsvault sources backfill fear-greed --from 2018-02-01
+wsvault read --raw BUNDLE.wsvault                  # the answers as received, one question a line
+```
+
+- Call `run` every hour. What was missed is asked from where the data ended. `--brief` ends with a one-line summary.
+- What is stored is the answer. A row has the receive time `r`, the source `src`, the question `key` and `url`,
+  `status`, `sha256`, `bytes` and `body`; `same_as` instead of the body when the answer equals the one before, `error`
+  when it failed. So "nothing changed" and "not collected" can be told apart.
+- There are three kinds. `backfillable` can be asked again at any time. `window` gives only recent days and `snapshot`
+  only the moment; what these two miss for long is lost.
+- After a 429, 418, 403 or 451 the host is not asked again in that run, then rests for 1, 12 and 24 hours in turn.
+- Keys are read from environment variables. A stored address holds only the variable's name, and a source without its
+  key is off.
+- The market word of these bundles is `rest`. They have no canonical records; read them with `--raw`.
+- `sources views --out DIR` makes the summaries for the Hub's [market data screens](../integration/hub.md#screens).
 
 ## Adding an exchange or a channel
 

@@ -5,6 +5,10 @@ compressors on the same bytes. Measured on one Windows x64 machine (16 cores) wi
 process (`-j 1`). Times are wall-clock seconds and include reading and writing the files.
 Every archive was restored and compared byte for byte.
 
+!!! note "Measured with a build before 0.8.0"
+    Level 4 of 0.8.0 is faster than this, and smaller for some exchanges. These streams were not measured again. Values measured
+    with 0.8.0 are [below](#080).
+
 | Stream | Content |
 |---|---|
 | Upbit best quotes | spot, all KRW markets, best bid / ask rows |
@@ -12,6 +16,219 @@ Every archive was restored and compared byte for byte.
 | MEXC trades | spot, protobuf trade frames (base64 in the envelope) |
 | OKX mixed derivatives | one connection: trades, books, tickers, funding, open interest of swaps and spot |
 | Binance tickers | `!miniTicker@arr` arrays, spot and USDⓈ-M |
+
+## Against Parquet (levels 1 to 5) {#parquet}
+
+Live messages of many exchanges stored as Parquet and as WSVault levels 1 to 5. Both kinds of Parquet and every WSVault
+level keep the received lines so that they restore to the same bytes, and that was checked.
+
+### Which to choose
+
+| When | Choose | Why |
+|---|---|---|
+| Keeping data for long | level 4 (default) | smaller than zstd Parquet in every market and every kind of data |
+| Compressing while collecting | level 3 | far less processor time than level 4, and in most markets much smaller than Parquet |
+| Bundling now, compressing later | level 1 or 2 | level 1 does not compress; level 2 is about the size of zstd Parquet |
+| Every byte counts | level 5 | the same as level 4 or a little smaller, usually for more time: try it on your data first |
+| Reading the same data many times in analysis tools | Parquet | much faster to write and to read, and many tools open it directly |
+
+Keeping the originals in WSVault and turning only the period in use into Parquet, from the output of `read`, gives the
+strengths of both.
+
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+### At a glance
+
+Medians over 72 markets of 57 exchanges, all channels together, on one core. Speed is MB of original rows a second.
+
+| Format | Size against the original | Write speed | Speed of reading all | Write memory (MB) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 25.8% | 380 | 1,110 | 126 | 317 |
+| Parquet zstd | 12.8% | 270 | 800 | 125 | 302 |
+| WSVault level 1 | 100.0% | 74 | 86 | 248 | 204 |
+| WSVault level 2 | 11.9% | 36 | 80 | 165 | 222 |
+| WSVault level 3 | 5.4% | 11 | 59 | 341 | 307 |
+| WSVault level 4 | 3.7% | 2.3 | 56 | 378 | 280 |
+| WSVault level 5 | 3.7% | 1.0 | 59 | 392 | 282 |
+
+### By kind of data
+
+Median size against the original. "Values only" keeps the fields such as price and quantity and drops the message, which cannot be restored from it.
+
+| Data | Markets | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Parquet, values only (zstd) | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| all channels | 72 | 25.8% | 12.8% | 100.0% | 11.9% | 5.4% | 3.7% | 3.7% | – | 7.4× |
+| order book | 66 | 26.0% | 12.2% | 100.0% | 12.0% | 5.1% | 3.6% | 3.6% | 10.4% | 7.3× |
+| trades | 52 | 22.0% | 12.5% | 100.0% | 12.0% | 5.2% | 3.4% | 3.4% | 12.0% | 6.3× |
+| ticker | 36 | 23.4% | 9.0% | 100.0% | 8.1% | 4.0% | 2.5% | 2.5% | 6.7% | 7.4× |
+| best bid/ask | 9 | 18.1% | 10.5% | 100.0% | 10.6% | 3.2% | 2.7% | 2.7% | 9.6% | 6.6× |
+| funding, open interest | 7 | 17.6% | 8.4% | 100.0% | 8.3% | 2.2% | 1.6% | 1.6% | 5.7% | 10.5× |
+| candles | 9 | 17.4% | 10.2% | 100.1% | 8.8% | 4.0% | 2.7% | 2.7% | 9.4% | 6.9× |
+| messages without records | 13 | 21.1% | 12.5% | 100.0% | 11.6% | 6.9% | 4.3% | 4.3% | – | 5.6× |
+
+### Processor and memory by thread count
+
+Binance perpetual, 1,122 MB of original rows. "Cores used" is processor time divided by elapsed time.
+
+| Level | `-j` | Write (s) | Cores used | Write memory (MB) | Read `--raw` (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 1 | 9.3 | 0.6 | 315 | 6.5 | 168 |
+| 1 | 2 | 12.1 | 0.7 | 433 | 3.2 | 280 |
+| 1 | 4 | 11.3 | 0.8 | 668 | 3.0 | 489 |
+| 1 | 8 | 8.7 | 0.9 | 994 | 3.0 | 1,097 |
+| 2 | 1 | 34.0 | 1.0 | 174 | 8.0 | 251 |
+| 2 | 2 | 26.9 | 1.1 | 223 | 2.7 | 399 |
+| 2 | 4 | 25.4 | 1.2 | 348 | 3.2 | 675 |
+| 2 | 8 | 28.2 | 1.3 | 623 | 2.8 | 1,165 |
+| 3 | 1 | 137.4 | 1.0 | 367 | 15.8 | 273 |
+| 3 | 2 | 91.6 | 1.7 | 643 | 11.9 | 457 |
+| 3 | 4 | 66.4 | 2.7 | 1,164 | 6.8 | 815 |
+| 3 | 8 | 50.3 | 4.3 | 2,300 | 4.0 | 1,522 |
+| 4 | 1 | 563.2 | 1.0 | 1,081 | 11.4 | 650 |
+| 4 | 2 | 331.3 | 1.8 | 2,129 | 4.5 | 1,165 |
+| 4 | 4 | 212.7 | 3.2 | 3,819 | 4.5 | 2,270 |
+| 4 | 8 | 146.8 | 5.4 | 7,560 | 4.4 | 3,914 |
+| 5 | 1 | 1,611.4 | 1.0 | 1,102 | 10.3 | 651 |
+| 5 | 2 | 1,048.3 | 1.8 | 2,062 | 4.9 | 1,231 |
+| 5 | 4 | 666.4 | 3.4 | 4,102 | 3.7 | 2,220 |
+| 5 | 8 | 440.6 | 5.6 | 7,646 | 4.8 | 3,802 |
+
+Upbit spot, 1,122 MB of original rows. "Cores used" is processor time divided by elapsed time.
+
+| Level | `-j` | Write (s) | Cores used | Write memory (MB) | Read `--raw` (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 1 | 13.4 | 0.6 | 601 | 4.5 | 645 |
+| 1 | 2 | 7.2 | 0.9 | 1,039 | 2.2 | 1,152 |
+| 1 | 4 | 9.5 | 0.8 | 1,658 | 1.7 | 1,842 |
+| 1 | 8 | 9.6 | 1.1 | 3,114 | 1.8 | 2,455 |
+| 2 | 1 | 30.2 | 1.0 | 416 | 5.9 | 734 |
+| 2 | 2 | 27.8 | 1.1 | 578 | 3.2 | 851 |
+| 2 | 4 | 22.3 | 1.2 | 1,078 | 1.9 | 1,423 |
+| 2 | 8 | 27.1 | 1.3 | 2,119 | 2.0 | 2,584 |
+| 3 | 1 | 63.2 | 1.0 | 742 | 15.5 | 829 |
+| 3 | 2 | 47.5 | 1.5 | 1,306 | 6.3 | 1,403 |
+| 3 | 4 | 37.1 | 2.0 | 2,147 | 4.1 | 2,345 |
+| 3 | 8 | 28.8 | 2.6 | 3,841 | 3.2 | 3,080 |
+| 4 | 1 | 148.5 | 1.0 | 720 | 14.1 | 835 |
+| 4 | 2 | 98.3 | 1.7 | 1,290 | 7.5 | 1,321 |
+| 4 | 4 | 65.1 | 2.7 | 2,453 | 4.3 | 2,046 |
+| 4 | 8 | 47.2 | 3.9 | 4,731 | 3.0 | 3,263 |
+| 5 | 1 | 408.1 | 1.0 | 754 | 13.8 | 833 |
+| 5 | 2 | 231.9 | 1.8 | 1,251 | 6.1 | 1,346 |
+| 5 | 4 | 148.3 | 3.1 | 2,447 | 4.5 | 2,208 |
+| 5 | 8 | 101.7 | 5.1 | 4,772 | 3.0 | 2,902 |
+
+### By exchange
+
+All channels stored together, as a share of the original, and the speed of one core in MB of original rows a second. Each name leads to the table by kind of data.
+
+| Exchange | Original MB | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write | Level 4 read |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Aster](../exchanges/aster.md) perpetual | 67.1 | 29.0% | 10.2% | 100.0% | 9.9% | 4.5% | 2.2% | 2.2% | 13× | 1.2 | 110 |
+| [Backpack](../exchanges/backpack.md) spot | 67.1 | 28.9% | 16.4% | 100.0% | 16.1% | 6.7% | 4.8% | 4.7% | 6.0× | 4.0 | 62 |
+| [Backpack](../exchanges/backpack.md) perpetual | 67.1 | 27.8% | 15.6% | 100.0% | 15.4% | 6.6% | 4.8% | 4.6% | 5.8× | 3.5 | 71 |
+| [Binance](../exchanges/binance.md) spot | 67.1 | 31.4% | 14.5% | 100.0% | 13.8% | 13.8% | 3.7% | 3.7% | 8.5× | 1.8 | 49 |
+| [Binance](../exchanges/binance.md) perpetual | 67.1 | 31.4% | 13.9% | 100.0% | 12.0% | 3.4% | 2.9% | 2.9% | 11× | 3.1 | 60 |
+| [BingX](../exchanges/bingx.md) perpetual | 67.1 | 25.8% | 12.8% | 100.0% | 11.8% | 8.2% | 5.3% | 5.3% | 4.9× | 0.4 | 54 |
+| [bitbank](../exchanges/bitbank.md) spot | 51.4 | 24.0% | 11.6% | 100.0% | 11.3% | 7.7% | 5.6% | 5.6% | 4.3× | 0.8 | 42 |
+| [Bitfinex](../exchanges/bitfinex.md) spot | 67.1 | 22.6% | 13.2% | 100.0% | 12.1% | 7.7% | 5.2% | 5.1% | 4.3× | 1.2 | 62 |
+| [Bitfinex](../exchanges/bitfinex.md) perpetual | 53.3 | 21.1% | 12.8% | 100.0% | 11.6% | 7.3% | 5.2% | 5.1% | 4.0× | 1.0 | 63 |
+| [bitFlyer](../exchanges/bitflyer.md) spot | 67.1 | 24.0% | 6.8% | 100.0% | 6.6% | 3.6% | 2.7% | 2.6% | 8.9× | 4.4 | 40 |
+| [Bitget](../exchanges/bitget.md) spot | 67.1 | 17.2% | 7.5% | 100.0% | 7.8% | 3.3% | 2.3% | 2.3% | 7.4× | 3.2 | 34 |
+| [Bitget](../exchanges/bitget.md) perpetual | 67.1 | 16.7% | 7.5% | 100.0% | 7.7% | 2.7% | 2.2% | 2.2% | 7.5× | 2.4 | 45 |
+| [Bithumb](../exchanges/bithumb.md) spot | 67.1 | 26.2% | 9.4% | 100.0% | 9.1% | 2.3% | 1.9% | 1.9% | 14× | 5.3 | 66 |
+| [Bitkub](../exchanges/bitkub.md) spot | 67.1 | 18.5% | 5.2% | 100.0% | 4.8% | 3.6% | 1.5% | 1.5% | 12× | 1.7 | 51 |
+| [BitMart](../exchanges/bitmart.md) spot | 13.5 | 23.8% | 12.9% | 100.0% | 13.1% | 4.9% | 4.0% | 3.7% | 5.9× | 3.3 | 44 |
+| [BitoPro](../exchanges/bitopro.md) spot | 67.1 | 16.5% | 5.2% | 100.0% | 4.9% | 2.1% | 1.5% | 1.4% | 11× | 3.6 | 35 |
+| [Bitrue](../exchanges/bitrue.md) spot | 67.1 | 56.9% | 32.0% | 100.0% | 31.4% | 28.5% | 3.1% | 3.0% | 19× | 3.7 | 36 |
+| [Bitso](../exchanges/bitso.md) spot | 67.1 | 23.2% | 13.3% | 100.0% | 13.8% | 7.0% | 5.7% | 5.6% | 4.1× | 7.1 | 68 |
+| [Bitstamp](../exchanges/bitstamp.md) spot | 67.1 | 30.5% | 17.7% | 100.0% | 17.8% | 10.0% | 6.2% | 6.1% | 4.9× | 4.1 | 42 |
+| [Bitunix](../exchanges/bitunix.md) perpetual | 67.1 | 37.4% | 15.3% | 100.0% | 14.9% | 5.3% | 4.1% | 4.0% | 9.0× | 4.0 | 73 |
+| [Bitvavo](../exchanges/bitvavo.md) spot | 67.1 | 32.0% | 18.6% | 100.0% | 18.5% | 12.5% | 7.8% | 7.8% | 4.1× | 4.3 | 40 |
+| [BloFin](../exchanges/blofin.md) perpetual | 67.1 | 16.6% | 9.2% | 100.0% | 8.2% | 4.0% | 3.4% | 3.4% | 5.0× | 0.5 | 69 |
+| [BTC Markets](../exchanges/btcmarkets.md) spot | 67.1 | 17.4% | 9.9% | 100.0% | 10.3% | 5.6% | 3.5% | 3.5% | 5.0× | 0.8 | 62 |
+| [BtcTurk](../exchanges/btcturk.md) spot | 67.1 | 13.9% | 2.1% | 100.0% | 2.0% | 0.9% | 0.7% | 0.7% | 20× | 4.2 | 33 |
+| [Bybit](../exchanges/bybit.md) spot | 67.1 | 28.8% | 16.8% | 100.0% | 16.9% | 6.9% | 5.0% | 5.0% | 5.7× | 3.7 | 62 |
+| [Bybit](../exchanges/bybit.md) perpetual | 67.1 | 32.1% | 18.4% | 100.0% | 18.5% | 9.3% | 7.4% | 7.4% | 4.3× | 2.3 | 80 |
+| [Coinbase](../exchanges/coinbase.md) spot | 67.1 | 32.2% | 18.2% | 100.0% | 18.1% | 11.5% | 8.1% | 8.0% | 4.0× | 1.9 | 37 |
+| [Coincheck](../exchanges/coincheck.md) spot | 22.0 | 29.1% | 18.7% | 100.0% | 18.5% | 10.2% | 7.6% | 7.4% | 3.8× | 2.2 | 28 |
+| [CoinDCX](../exchanges/coindcx.md) spot | 67.1 | 16.5% | 8.0% | 100.0% | 7.9% | 6.6% | 4.6% | 4.0% | 3.6× | 1.1 | 84 |
+| [Coinone](../exchanges/coinone.md) spot | 67.1 | 23.2% | 7.7% | 100.0% | 6.4% | 1.4% | 1.2% | 1.2% | 19× | 5.5 | 69 |
+| [Coins.ph](../exchanges/coinsph.md) spot | 67.1 | 35.1% | 13.1% | 100.0% | 12.7% | 5.6% | 4.7% | 4.6% | 7.5× | 3.3 | 81 |
+| [Crypto.com](../exchanges/cryptocom.md) spot | 67.1 | 38.9% | 8.1% | 100.0% | 7.2% | 6.2% | 1.7% | 1.7% | 22× | 4.0 | 27 |
+| [Crypto.com](../exchanges/cryptocom.md) perpetual | 67.1 | 23.6% | 8.1% | 100.0% | 7.4% | 3.6% | 1.2% | 1.2% | 19× | 1.9 | 38 |
+| [Deribit](../exchanges/deribit.md) perpetual | 67.1 | 23.4% | 12.8% | 100.0% | 12.8% | 7.6% | 6.2% | 6.1% | 3.8× | 2.4 | 29 |
+| [DigiFinex](../exchanges/digifinex.md) spot | 67.1 | 36.7% | 19.2% | 100.0% | 18.5% | 10.9% | 8.3% | 8.2% | 4.4× | 1.7 | 49 |
+| [Foxbit](../exchanges/foxbit.md) spot | 67.1 | 21.6% | 13.2% | 100.0% | 14.3% | 14.3% | 7.5% | 7.4% | 2.9× | 0.8 | 43 |
+| [Gate](../exchanges/gate.md) spot | 67.1 | 35.1% | 21.8% | 100.0% | 21.8% | 5.2% | 3.7% | 3.7% | 9.4× | 2.9 | 56 |
+| [Gate](../exchanges/gate.md) perpetual | 67.1 | 19.7% | 11.0% | 100.0% | 10.7% | 3.9% | 2.3% | 2.3% | 8.5× | 5.6 | 50 |
+| [Gemini](../exchanges/gemini.md) spot | 67.1 | 14.9% | 8.7% | 100.0% | 8.8% | 2.8% | 2.0% | 2.0% | 7.5× | 2.9 | 110 |
+| [GMO Coin](../exchanges/gmocoin.md) spot | 67.1 | 13.3% | 6.5% | 100.0% | 6.4% | 2.9% | 2.3% | 2.3% | 5.8× | 5.7 | 69 |
+| [HashKey Global](../exchanges/hashkey.md) spot | 67.1 | 24.7% | 4.2% | 100.0% | 3.9% | 1.7% | 1.2% | 1.2% | 21× | 1.1 | 73 |
+| [HTX](../exchanges/htx.md) spot | 67.1 | 36.3% | 10.4% | 100.0% | 9.6% | 7.6% | 4.8% | 4.8% | 7.6× | 0.5 | 52 |
+| [HTX](../exchanges/htx.md) perpetual | 67.1 | 20.9% | 3.1% | 100.0% | 2.9% | 1.2% | 0.9% | 0.9% | 22× | 0.9 | 75 |
+| [Hyperliquid](../exchanges/hyperliquid.md) spot | 22.0 | 32.5% | 17.4% | 100.0% | 17.2% | 11.3% | 8.7% | 8.7% | 3.7× | 0.3 | 65 |
+| [Hyperliquid](../exchanges/hyperliquid.md) perpetual | 67.1 | 32.6% | 16.4% | 100.0% | 16.0% | 12.9% | 9.8% | 9.6% | 3.3× | 0.8 | 56 |
+| [Independent Reserve](../exchanges/indepres.md) spot | 67.1 | 16.8% | 8.7% | 100.0% | 8.8% | 4.2% | 2.8% | 2.8% | 6.0× | 3.4 | 76 |
+| [Indodax](../exchanges/indodax.md) spot | 67.1 | 19.2% | 5.0% | 100.0% | 4.7% | 4.7% | 1.9% | 1.5% | 10× | 1.5 | 44 |
+| [Korbit](../exchanges/korbit.md) spot | 67.1 | 23.8% | 5.1% | 100.0% | 4.1% | 0.9% | 0.6% | 0.6% | 37× | 6.8 | 96 |
+| [Kraken](../exchanges/kraken.md) spot | 67.1 | 18.5% | 10.5% | 100.0% | 10.3% | 5.3% | 3.7% | 3.7% | 5.0× | 1.1 | 97 |
+| [Kraken](../exchanges/kraken.md) perpetual | 67.1 | 16.7% | 9.4% | 100.0% | 9.5% | 4.1% | 2.2% | 2.2% | 7.4× | 3.4 | 67 |
+| [KuCoin](../exchanges/kucoin.md) spot | 67.1 | 16.0% | 3.7% | 100.0% | 3.4% | 1.4% | 1.1% | 1.1% | 14× | 0.9 | 71 |
+| [KuCoin](../exchanges/kucoin.md) perpetual | 67.1 | 12.4% | 5.9% | 100.0% | 5.9% | 1.9% | 1.5% | 1.5% | 8.2× | 0.6 | 62 |
+| [LBank](../exchanges/lbank.md) spot | 67.1 | 28.1% | 16.4% | 100.0% | 16.4% | 9.9% | 3.8% | 3.7% | 7.5× | 1.4 | 49 |
+| [Lighter](../exchanges/lighter.md) perpetual | 67.1 | 25.8% | 13.1% | 100.0% | 12.9% | 8.1% | 6.4% | 6.1% | 4.0× | 3.3 | 71 |
+| [MAX](../exchanges/max.md) spot | 62.4 | 22.8% | 13.9% | 100.0% | 14.7% | 5.3% | 3.0% | 3.0% | 7.6× | 1.7 | 46 |
+| [MEXC](../exchanges/mexc.md) spot | 67.1 | 30.3% | 14.7% | 100.0% | 12.9% | 2.4% | 2.0% | 1.9% | 15× | 6.6 | 38 |
+| [MEXC](../exchanges/mexc.md) perpetual | 67.1 | 37.8% | 23.1% | 100.0% | 22.2% | 13.4% | 6.4% | 6.4% | 5.9× | 2.3 | 44 |
+| [NDAX](../exchanges/ndax.md) spot | 67.1 | 33.0% | 18.1% | 100.0% | 18.0% | 18.0% | 10.8% | 10.8% | 3.0× | 0.5 | 41 |
+| [OKX](../exchanges/okx.md) spot | 67.1 | 31.8% | 18.6% | 100.0% | 18.4% | 8.1% | 5.5% | 5.4% | 5.8× | 2.8 | 30 |
+| [OKX](../exchanges/okx.md) perpetual | 67.1 | 26.3% | 14.7% | 100.0% | 14.1% | 6.9% | 4.0% | 4.0% | 6.6× | 2.2 | 29 |
+| [Orderly](../exchanges/orderly.md) perpetual | 67.1 | 34.2% | 3.9% | 100.0% | 3.6% | 3.6% | 0.8% | 0.8% | 43× | 3.7 | 81 |
+| [Phemex](../exchanges/phemex.md) spot | 67.1 | 25.6% | 11.9% | 100.0% | 12.1% | 7.5% | 5.2% | 5.1% | 4.9× | 1.6 | 60 |
+| [Phemex](../exchanges/phemex.md) perpetual | 67.1 | 34.1% | 15.4% | 100.0% | 15.3% | 10.4% | 7.2% | 7.0% | 4.7× | 1.1 | 34 |
+| [Pionex](../exchanges/pionex.md) spot | 67.1 | 39.3% | 13.8% | 100.0% | 13.7% | 4.5% | 4.0% | 3.8% | 9.9× | 4.0 | 56 |
+| [Poloniex](../exchanges/poloniex.md) spot | 67.1 | 26.2% | 12.5% | 100.0% | 11.1% | 4.0% | 2.9% | 2.8% | 9.1× | 3.5 | 65 |
+| [Polymarket](../exchanges/polymarket.md) spot | 67.1 | 11.4% | 4.9% | 100.0% | 4.8% | 1.9% | 1.0% | 1.0% | 11× | 2.2 | 49 |
+| [Tokocrypto](../exchanges/tokocrypto.md) spot | 67.1 | 16.9% | 8.2% | 100.0% | 8.5% | 2.8% | 2.4% | 2.3% | 7.1× | 3.9 | 49 |
+| [Toobit](../exchanges/toobit.md) spot | 67.1 | 48.2% | 10.0% | 100.0% | 9.4% | 2.7% | 2.1% | 2.0% | 23× | 3.9 | 81 |
+| [Upbit](../exchanges/upbit.md) spot | 67.1 | 34.5% | 11.1% | 100.0% | 10.4% | 2.3% | 1.9% | 1.9% | 18× | 4.6 | 57 |
+| [WEEX](../exchanges/weex.md) perpetual | 67.1 | 26.8% | 13.7% | 100.0% | 13.2% | 8.6% | 2.9% | 2.9% | 9.2× | 2.0 | 60 |
+| [WhiteBIT](../exchanges/whitebit.md) spot | 67.1 | 31.5% | 18.5% | 100.0% | 17.6% | 13.5% | 4.8% | 4.8% | 6.6× | 0.8 | 39 |
+| [WhiteBIT](../exchanges/whitebit.md) perpetual | 67.1 | 25.1% | 14.9% | 100.0% | 14.3% | 9.6% | 3.7% | 3.7% | 6.8× | 1.3 | 49 |
+<!-- /size-table -->
+
+### Good to know
+
+- **Threads help from level 3 up.** On 1.1 GB of input, `-j 8` was 3.1 to 3.8 times as fast as `-j 1` at level 4 and 3.7
+  to 4.0 times at level 5. Levels 1 and 2 hardly change, because the file's catalog is built on one thread after the
+  blocks are compressed.
+- **More threads need more memory.** Binance perpetuals at level 4 took 1.1 GB with `-j 1` and 7.6 GB with `-j 8`. Lower
+  `-j` on a machine with little memory.
+- Blocks hold up to 128 MB, so on an input of a few hundred MB, threads beyond the number of blocks add nothing.
+- `read --raw`, which returns the original lines, was mostly 2 to 5 times as fast with `-j 8`; `read`, which returns
+  decoded records, only 1.3 to 1.6 times.
+- On data with many channels mixed, level 3 can come out about the size of level 2 (Binance spot, Bitrue, Foxbit,
+  Indodax, NDAX, Orderly). Level 4 makes such data much smaller.
+- The samples are 67 MB, one or two blocks, so reading only trades or only one symbol takes about as long as reading
+  everything. In a large archive the blocks that are not needed are skipped: see [Finding and reading
+  data](../guide/reading.md).
+- A file of one block gets the codec search of level 5 at level 4 too. That is why levels 4 and 5 come out nearly the same
+  in size and time on samples as small as these. On large files of many blocks level 5 takes 2.7 to 2.9 times as long.
+- `inspect`, which shows what a file holds, finished within 0.03 s.
+- Live data changes with the market, so the ratios can differ a little on another day.
+
+### Method
+
+- **Samples:** from the last six hours of each market's newest archive, consecutive rows up to 67 MB, or as many as there
+  were. For the tables by kind, those rows were divided by the kind of record `read` gives and stored separately.
+- **Parquet:** pyarrow 25. The receive time is an integer column, the rest of the envelope and the message are text
+  columns. Only the codec was chosen: snappy is pyarrow's default, zstd is level 3.
+- **Time:** processor time on one core. For WSVault it includes reading and writing files; for Parquet it is writing and
+  reading a table already in memory, so splitting the JSONL lines into columns is not counted.
+- **Memory:** the peak of the program. The Parquet figures include 38 MB for Python and pyarrow themselves.
+- **Machine:** Intel Core Ultra 7 356H, Windows 11, a development build of 0.8.0. Other work was running.
+- CoinEx and dYdX are left out: too little data had been collected.
+- To repeat it, use `scripts/bench/venue_parquet.py` in the repository.
 
 ## Size
 
@@ -89,3 +306,14 @@ From level 3, `--fast` gives the same size in a quarter of the time to level 4; 
 ranges from 6% slower (OKX, one block) to 1.7× quicker. From levels 1–2 the rows are not in
 columns, so `--fast` keeps that layout and is much larger: use a full re-encode there (`pack`
 warns).
+
+## Measured with 0.8.0 {#080}
+
+| What | Value | Measured |
+|---|---|---|
+| level 4, 700 MB of Binance futures | 691 s → 151 s, same bytes | 2026-12-28 |
+| level 1, eight `.jsonl.zst` files of 151 MB | 6–11 s (level 4: 122 s) | 2026-12-27 |
+| rows split into fields, 69 markets | 45 smaller, none larger | 2026-12-28 |
+
+Sizes per exchange are in [Compression levels](../guide/compression-levels.md), reading speed in [Finding and reading
+data](../guide/reading.md). Other work was running on the PC, so the times are approximate.

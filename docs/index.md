@@ -9,11 +9,12 @@ WSVault는 이 파일들을 원래 크기의 몇 퍼센트로 줄여 몇 년이�
 - **`pack`**: 파일을 `.wsvault` 아카이브로 만듭니다. 거래소·스트림별 컬럼 블록으로 저장하며,
   거래가 많은 스트림은 기본 레벨에서 JSONL의 약 1–5%가 됩니다(아래 표 참고).
 - **`unpack`**: 원본 바이트를 복원합니다. 블록·멤버·파일마다 SHA-256으로 확인합니다.
-- **`read`**: [43개 거래소](exchanges/index.md)의 데이터를 [Canonical 스키마](spec/canonical.md)
+- **`read`**: [59개 거래소](exchanges/index.md)의 데이터를 [Canonical 스키마](spec/canonical.md)
   레코드(체결, 최우선 호가, 티커, 호가창, 파생상품, 캔들)로 내보냅니다. 소수 자릿수는 거래소가
   보낸 그대로입니다.
 - **`inspect`**: 아카이브 폴더에 무엇이 들어 있는지(거래소, 심볼, 레코드 종류, 시간 범위, 분 단위
   커버리지) 각 파일 끝의 몇 KB만 읽고 알려 줍니다.
+- **`get`**: 파일을 고르지 않고 거래소, 종류, 종목, 날짜만으로 읽습니다. 없는 과거 자료는 내려받을 수도 있습니다.
 
 ## 설계부터 무손실
 
@@ -38,4 +39,6 @@ CLI와 별도로 빌드한 순수 Rust WASI 복원기가 같은 바이트를 복
 
 - [설치](getting-started/install.md): CLI, Python·Node.js 패키지, WASI 복원기.
 - [빠른 시작](getting-started/quickstart.md): 수집기에서 압축하고, 보관용으로 다시 압축하고, 읽기.
+- [자료 찾고 읽기](guide/reading.md): 등록, 한 줄로 읽기, 내려받기.
 - [수집기 규격](guide/collector-spec.md): 수집기가 써야 할 파일 이름과 행 봉투.
+- [통합 허브](integration/hub.md): 수집기 운영과 화면.

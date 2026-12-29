@@ -1,8 +1,10 @@
-# Consuming data from coin-trader and ControlHub
+# Consumer guide
 
-WSVault operators own collection and venue credentials. Consumers locate files, enforce policy and verification, then stream local rows. Keep existing collectors during this stage. Moving the live agents is a separate step.
+WSVault operators own collection and venue credentials. Consumers locate files, enforce policy and verification, then stream local rows.
 
-## Central inventory in RC1
+On the PC that holds the data, `wsvault get` is the easiest: no file has to be chosen. See [Finding and reading data](../guide/reading.md). This page is about the Hub's list and reading from a program.
+
+## Inventory of the central Hub
 
 Query the loopback Hub with `GET /api/v1/catalog/files?venue=binance&kind=live&exclude_nc=true`. Join each volume ID to `GET /api/v1/catalog/state` volumes and check mounted and node before resolving the relative path. For a disconnected disk queue a retry. Treat the volume and path pair as a location, and sha as the incoming artifact identifier. Multiple input segments may resolve to one monthly file. Read each distinct location once. For live mixed streams select the desired Canonical record type while reading. The CLI catalog commands below target the offline catalog.
 
@@ -79,6 +81,6 @@ Add `crates/wsvault-core` from an authorized local checkout as a Rust path depen
 
 ## 5. Schema and units
 
-Streaming time ranges include the start and exclude the end. `recv_ts_us` is in microseconds. Official Bybit and OKX books substitute exchange time when receive time is missing. Preserve decimal strings and use decimal arithmetic. Spot levels use `["price","qty_base"]`. Inverse OKX levels use `["price",null,{"qty_contracts":"5"}]`. Inverse Bybit and Deribit levels use `["price",null,{"qty_quote":"20"}]`. Missing base quantity is not zero. Never infer a contract multiplier from price. Initialize the book from a snapshot and apply subsequent deltas in order. After a gap wait for a new snapshot.
+Streaming time ranges include the start and exclude the end. `recv_ts_ns` is in nanoseconds and `event_ts_us` in microseconds. Official Bybit and OKX books substitute exchange time when receive time is missing. Preserve decimal strings and use decimal arithmetic. Spot levels use `["price","qty_base"]`. Inverse OKX levels, and linear contracts of unknown size, use `["price",null,{"qty_contracts":"5"}]`. Inverse Bybit and Deribit levels use `["price",null,{"qty_quote":"20"}]`. Missing base quantity is not zero. Never infer a contract multiplier from price. Initialize the book from a snapshot and apply subsequent deltas in order. After a gap wait for a new snapshot.
 
 [Full Canonical schema](../spec/canonical.md) · [Venues and access](venues.md) · [Hub operations](hub.md)

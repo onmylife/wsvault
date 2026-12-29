@@ -71,3 +71,13 @@ assert wsvault.verify("archive/upbit_spot_20261217_trade.wsvault")["ok"]
 `events(paths, …, exact=False)`는 JSON 파싱 없이 `(kind, ts_us, recv_us, symbol, price, qty, side, bid0,
 bid0_qty, ask0, ask0_qty)` 튜플(`wsvault.EVENT_FIELDS`)을 돌려줍니다. 숫자는 `float`이며, `exact=True`면 정확한
 `str`입니다.
+
+`wsvault get`, `library`, `table`, `upgrade`에 해당하는 함수는 없습니다. 그때는 실행 파일을 부르세요.
+
+```python
+import json, subprocess
+cmd = ["wsvault", "get", "upbit", "trade", "BTC", "2026-12-24"]
+with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True, encoding="utf-8") as p:
+    for line in p.stdout:
+        rec = json.loads(line)
+```

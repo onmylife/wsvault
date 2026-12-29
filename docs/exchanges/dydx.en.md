@@ -57,6 +57,23 @@ Exchange name in archives and options: `dydx` · Markets: perp
 - Order book rows carry no exchange time or sequence.
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
 
+## Collecting notes
+
+- The address is `wss://indexer.dydx.trade/v4/ws`. The built-in collector asks only `v4_trades` and `v4_orderbook` of BTC-USD. `v4_candles` and `v4_markets` can be read but are not asked.
+- The limits on connections and subscriptions are not confirmed.
+
+Traps in the data:
+
+- The first answer, `subscribed`, holds past trades and the whole book. Those trades have `is_snapshot` true. They come again after every reconnect, so remove duplicates by `trade_id`.
+- After that the book comes as changes. There is no sequence, so a missing row cannot be noticed.
+- Price levels have two shapes: `{price, size}` in the first answer, `[price, size]` in changes.
+- The exchange sends only the oracle price, so `mark_px` is `null`.
+
+## History
+
+- WSVault has no download of past candles or trades for this exchange.
+- `/v4/perpetualMarkets` gives oracle price, open interest, volume and next funding of the moment only. Past values cannot be had from it.
+
 ## Examples
 
 ```sh

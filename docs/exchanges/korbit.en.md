@@ -17,7 +17,7 @@ Exchange name in archives and options: `korbit` · Markets: spot (KRW)
 | `orderbook` | orderbook (snapshot) |
 | collector best-quote rows | bbo |
 
-A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 0 rows not normalized.
+Sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 0 rows not normalized.
 
 ## Collection and envelope
 
@@ -64,6 +64,43 @@ A1 sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 0 rows n
 
 - No sequence numbers in order books.
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
+
+## Collecting notes
+
+- The address is `wss://ws-api.korbit.co.kr/v2/public`. The built-in collector asks for `trade`, `orderbook` and `ticker` of every market with the status `launched` on one connection.
+- After a drop the collector waits 1, 2, 4 s and so on, up to 5 minutes, before it connects again. After a refusal (429 and the like) it waits at least 60 s.
+- The first messages after a subscription carry `snapshot: true`. Tell those trades apart by `is_snapshot`; they may repeat trades already received.
+
+## History
+
+- Candles that can be downloaded: 1, 5, 15 and 30 minutes, 1 and 4 hours, day, week. One answer gives 200. There are no 3-minute and no monthly candles.
+- Daily candles begin at 15:00 UTC (00:00 KST).
+- The answer does not name the market.
+- Answers hold candles from outside the period asked for: 27% of the rows when asking year by year. Filter them by time.
+
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+## Size and speed
+
+Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **all channels** | 67.1 MB | 24% | 5.1% | 100% | 4.1% | 0.86% | 0.64% | 0.60% | 37× smaller |
+| order book | 61.5 MB | 22% | 4.2% | 100% | 3.8% | 0.76% | 0.57% | 0.54% | 39× smaller |
+| ticker | 5.46 MB | 29% | 6.1% | 100% | 5.4% | 1.7% | 1.3% | 1.2% | 23× smaller |
+
+Time and memory for the 67.1 MB of all spot channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 16.0 | 0.12 | 126 | 0.04 | 310 |
+| Parquet zstd | 3.40 | 0.10 | 123 | 0.03 | 262 |
+| WSVault level 1 | 67.1 | 0.67 | 257 | 0.50 | 204 |
+| WSVault level 2 | 2.78 | 2.4 | 155 | 0.52 | 220 |
+| WSVault level 3 | 0.58 | 3.8 | 346 | 0.56 | 301 |
+| WSVault level 4 | 0.43 | 9.9 | 337 | 0.70 | 231 |
+| WSVault level 5 | 0.41 | 35.6 | 317 | 0.81 | 231 |
+<!-- /size-table -->
 
 ## Examples
 
