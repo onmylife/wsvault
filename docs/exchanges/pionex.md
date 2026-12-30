@@ -11,6 +11,32 @@
 
 변환하지 않는 메시지도 원본은 그대로 보관되며 `read --raw`로 볼 수 있습니다. 필드의 뜻은 [Canonical 스키마](../spec/canonical.md)에 있습니다.
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1798359722292,"us":1798359722292948,"v":"pionex","c":"spot1","m":{"topic":"TRADE","symbol":"1INCH_USDT","data":[{"symbol":"1INCH_USDT","tradeId":"200000000012508323","price":"0.0509","size":"0.1874","side":"SELL","timestamp":1798359722226}],"timestamp":1798359722237}}
+```
+
+```json
+{"record_type":"trade","exchange":"pionex","market_type":"spot","symbol":"1INCH-USDT","raw_symbol":"1INCH_USDT","recv_ts_ns":1798359722292948000,"event_ts_us":1798359722226000,"recv_seq":2,"sub_idx":0,"trade_id":"200000000012508323","price":"0.0509","base_qty":"0.1874","quote_qty":"0.00953866","side":-1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1798359729618,"us":1798359729618287,"v":"pionex","c":"spot7","m":{"topic":"DEPTH","symbol":"WIF_USDT","data":{"bids":[["0.1128","30333.08"],["0.1127","27887.07"],"… 18 more"],"asks":[["0.1129","10.88"],["0.1130","10338.24"],"… 18 more"]},"timestamp":1798359729540}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"pionex","market_type":"spot","symbol":"WIF-USDT","raw_symbol":"WIF_USDT","recv_ts_ns":1798359729618287000,"event_ts_us":1798359729540000,"recv_seq":6,"sub_idx":0,"is_snapshot":true,"depth_limit":20,"bids":[["0.1128","30333.08"],["0.1127","27887.07"],"… 18 more"],"asks":[["0.1129","10.88"],["0.1130","10338.24"],"… 18 more"]}
+```
+<!-- /samples -->
+
 ## 수집할 때 알아둘 점
 
 - 기본은 거래 중인 모든 종목입니다. 종목 목록은 6시간마다 다시 읽습니다. 소켓 9개에 담기는 450종목까지입니다.

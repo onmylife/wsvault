@@ -66,6 +66,52 @@ Sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 14,540 rows
 | — | depth_limit = the longer side; seq_*, checksum `null` |
 | `time` | event_ts_us |
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**perp · trade**
+
+```json
+{"r":1797467266334,"us":1797467266334497,"v":"hyperliquid","c":"btc","m":{"channel":"trades","data":[{"coin":"BTC","side":"A","px":"43898.0","sz":"0.00068","time":1797467265842,"hash":"0x68…","tid":600969503440667,"users":["0x65…","0xfc…"]}]}}
+```
+
+```json
+{"record_type":"trade","exchange":"hyperliquid","market_type":"perp","symbol":"BTC-USDC","raw_symbol":"BTC","recv_ts_ns":1797467266334497000,"event_ts_us":1797467265842000,"recv_seq":6,"sub_idx":0,"trade_id":"600969503440667","price":"43898.0","base_qty":"0.00068","quote_qty":"29.85064","side":-1,"is_snapshot":false}
+```
+
+**perp · orderbook**
+
+```json
+{"r":1797467283525,"us":1797467283525400,"v":"hyperliquid","c":"btc","m":{"channel":"l2Book","data":{"coin":"BTC","time":1797467283227,"levels":[[{"px":"44041.0","sz":"12.48106","n":54},{"px":"44040.0","sz":"1.78468","n":5},"… 18 more"],[{"px":"44042.0","sz":"2.75727","n":14},{"px":"44043.0","sz":"0.01817","n":1},"… 18 more"]]}}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"hyperliquid","market_type":"perp","symbol":"BTC-USDC","raw_symbol":"BTC","recv_ts_ns":1797467283525400000,"event_ts_us":1797467283227000,"recv_seq":13,"sub_idx":0,"is_snapshot":true,"depth_limit":20,"bids":[["44041.0","12.48106"],["44040.0","1.78468"],"… 18 more"],"asks":[["44042.0","2.75727"],["44043.0","0.01817"],"… 18 more"]}
+```
+
+**perp · derivative**
+
+```json
+{"r":1797467267419,"us":1797467267419274,"v":"hyperliquid","c":"btc","m":{"channel":"activeAssetCtx","data":{"coin":"BTC","ctx":{"funding":"0.0000125","openInterest":"48754.093","prevDayPx":"44483.0","dayNtlVlm":"4009785384.675154686","premium":"-0.0001935535","oraclePx":"43915.5","markPx":"43898.0","midPx":"43906.5","impactPxs":["43906.0","43907.0"],"dayBaseVlm":"91642.4256899999"}}}}
+```
+
+```json
+{"record_type":"derivative","exchange":"hyperliquid","market_type":"perp","symbol":"BTC-USDC","raw_symbol":"BTC","recv_ts_ns":1797467267419274000,"event_ts_us":1797467267419274,"recv_seq":11,"sub_idx":0,"sub_event":"mark_funding","mark_px":"43898.0","index_px":"43915.5","funding_rate":"0.0000125"}
+```
+
+**perp · candle**
+
+```json
+{"r":1797467266411,"us":1797467266411534,"v":"hyperliquid","c":"btc","m":{"channel":"candle","data":{"t":1797467220000,"T":1797467279999,"s":"BTC","i":"1m","o":"43906.0","c":"43898.0","h":"43906.0","l":"43889.0","v":"8.2186","n":137}}}
+```
+
+```json
+{"record_type":"candle","exchange":"hyperliquid","market_type":"perp","symbol":"BTC-USDC","raw_symbol":"BTC","recv_ts_ns":1797467266411534000,"event_ts_us":1797467266411534,"recv_seq":9,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797467220000000,"open":"43906.0","high":"43906.0","low":"43889.0","close":"43898.0","vol_base":"8.2186","trade_count":137}
+```
+<!-- /samples -->
+
 ## Known limits
 
 - 24-hour context fields (`prevDayPx`, `dayBaseVlm`, `dayNtlVlm`) are not mapped: their window is not settled by the data.

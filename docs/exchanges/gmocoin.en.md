@@ -12,6 +12,72 @@
 
 A bare coin name such as `BTC` is spot. A name with `_JPY`, such as `BTC_JPY`, is a leveraged product and uses the market bucket `perp`. For consecutive trades per product with identical timestamp, price and size and opposite sides, keep the first leg once. A missing leg at a file boundary cannot be identified.
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**perp · trade**
+
+```json
+{"r":1797476410746,"us":1797476410746391,"v":"gmocoin","c":"btc","m":{"channel":"trades","price":"7240133","side":"SELL","size":"0.004","symbol":"BTC_JPY","timestamp":"2026-12-17T03:00:10.737Z"}}
+```
+
+```json
+{"record_type":"trade","exchange":"gmocoin","market_type":"perp","symbol":"BTC-JPY","raw_symbol":"BTC_JPY","recv_ts_ns":1797476410746391000,"event_ts_us":1797476410737000,"recv_seq":5,"sub_idx":0,"trade_id":"1797476410737000_0","price":"7240133","base_qty":"0.004","quote_qty":"28960.532","side":-1,"is_snapshot":false}
+```
+
+**perp · orderbook**
+
+```json
+{"r":1797476400261,"us":1797476400261177,"v":"gmocoin","c":"btc","m":{"channel":"orderbooks","asks":[{"price":"7242852","size":"0.01"},{"price":"7242853","size":"0.002"}],"bids":[{"price":"7240267","size":"0.01"},{"price":"7240266","size":"0.012"}],"symbol":"BTC_JPY","timestamp":"2026-12-17T03:00:00.119Z","grouping":"1"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"gmocoin","market_type":"perp","symbol":"BTC-JPY","raw_symbol":"BTC_JPY","recv_ts_ns":1797476400261177000,"event_ts_us":1797476400119000,"recv_seq":0,"sub_idx":0,"is_snapshot":true,"bids":[["7240267","0.01"],["7240266","0.012"]],"asks":[["7242852","0.01"],["7242853","0.002"]]}
+```
+
+**perp · ticker**
+
+```json
+{"r":1797476410747,"us":1797476410747251,"v":"gmocoin","c":"btc","m":{"channel":"ticker","ask":"7241945","bid":"7240133","high":"7337884","last":"7240133","low":"7081306","symbol":"BTC_JPY","timestamp":"2026-12-17T03:00:10.737Z","volume":"2450.917"}}
+```
+
+```json
+{"record_type":"ticker","exchange":"gmocoin","market_type":"perp","symbol":"BTC-JPY","raw_symbol":"BTC_JPY","recv_ts_ns":1797476410747251000,"event_ts_us":1797476410737000,"recv_seq":7,"sub_idx":0,"last_px":"7240133","bid_px":"7240133","ask_px":"7241945","high_24h":"7337884","low_24h":"7081306","vol_24h_base":"2450.917","window_type":"rolling_24h"}
+```
+
+**spot · trade**
+
+```json
+{"r":1797476401547,"us":1797476401547092,"v":"gmocoin","c":"btc","m":{"channel":"trades","price":"7249099","side":"BUY","size":"0.00055","symbol":"BTC","timestamp":"2026-12-17T03:00:01.535Z"}}
+```
+
+```json
+{"record_type":"trade","exchange":"gmocoin","market_type":"spot","symbol":"BTC-JPY","raw_symbol":"BTC","recv_ts_ns":1797476401547092000,"event_ts_us":1797476401535000,"recv_seq":2,"sub_idx":0,"trade_id":"1797476401535000_0","price":"7249099","base_qty":"0.00055","quote_qty":"3987.00445","side":1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1797476400362,"us":1797476400362458,"v":"gmocoin","c":"btc","m":{"channel":"orderbooks","asks":[{"price":"7249099","size":"0.005"},{"price":"7249100","size":"0.004"}],"bids":[{"price":"7246924","size":"0.07155"},{"price":"7246923","size":"0.06979"}],"symbol":"BTC","timestamp":"2026-12-17T03:00:00.356Z","grouping":"1"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"gmocoin","market_type":"spot","symbol":"BTC-JPY","raw_symbol":"BTC","recv_ts_ns":1797476400362458000,"event_ts_us":1797476400356000,"recv_seq":1,"sub_idx":0,"is_snapshot":true,"bids":[["7246924","0.07155"],["7246923","0.06979"]],"asks":[["7249099","0.005"],["7249100","0.004"]]}
+```
+
+**spot · ticker**
+
+```json
+{"r":1797476401548,"us":1797476401548906,"v":"gmocoin","c":"btc","m":{"channel":"ticker","ask":"7249099","bid":"7246924","high":"7340000","last":"7249099","low":"7090218","symbol":"BTC","timestamp":"2026-12-17T03:00:01.535Z","volume":"546.69888"}}
+```
+
+```json
+{"record_type":"ticker","exchange":"gmocoin","market_type":"spot","symbol":"BTC-JPY","raw_symbol":"BTC","recv_ts_ns":1797476401548906000,"event_ts_us":1797476401535000,"recv_seq":4,"sub_idx":0,"last_px":"7249099","bid_px":"7246924","ask_px":"7249099","high_24h":"7340000","low_24h":"7090218","vol_24h_base":"546.69888","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## Collecting notes
 
 - The built-in collector takes trades of every trading symbol. Books and tickers are taken for `BTC` and `BTC_JPY` only. There were 33 symbols on 2026-12-29.

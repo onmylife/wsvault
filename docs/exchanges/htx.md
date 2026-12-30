@@ -76,6 +76,122 @@
 | 현물 `seqNum`, 없으면 `version`. 무기한 `mrid` | seq_start = seq_end |
 | `tick.ts`, else `ts` | event_ts_us |
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**무기한 · orderbook**
+
+```json
+{"p":"{\"ch\":\"market.BTC-USDT.depth.step0\",\"ts\":1798070401508,\"tick\":{\"mrid\":100138555125819,\"id\":179807040… (4012 characters)","s":"linear","t":1798070401515428,"v":"htx"}
+```
+
+```json
+{"record_type":"orderbook","exchange":"htx","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"BTC-USDT","recv_ts_ns":1798070401515428000,"event_ts_us":1798070401507000,"recv_seq":18,"sub_idx":0,"is_snapshot":true,"seq_start":100138555125819,"seq_end":100138555125819,"bids":[["47029.9","0.498"],["47026.6","0.001"],"… 148 more"],"asks":[["47030","0.67"],["47033.1","0.086"],"… 148 more"]}
+```
+
+**무기한 · ticker**
+
+```json
+{"p":"{\"ch\":\"market.BTC-USDT.detail\",\"ts\":1798070400003,\"tick\":{\"id\":1798070400,\"mrid\":100138555124121,\"op… (275 characters)","s":"linear","t":1798070400106408,"v":"htx"}
+```
+
+```json
+{"record_type":"ticker","exchange":"htx","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"BTC-USDT","recv_ts_ns":1798070400106408000,"event_ts_us":1798070400003000,"recv_seq":2,"sub_idx":0,"last_px":"47023.8","bid_px":"47029.9","bid_qty":"2.172","ask_px":"47030","ask_qty":"0.669","vol_24h_base":"6873.754","turnover_24h_quote":"323357229.3326","window_type":"rolling_24h"}
+```
+
+**무기한 · candle**
+
+```json
+{"p":"{\"ch\":\"market.BTC-USDT.kline.1min\",\"ts\":1798070400003,\"tick\":{\"id\":1798070400,\"mrid\":100138555124121… (214 characters)","s":"linear","t":1798070400106394,"v":"htx"}
+```
+
+```json
+{"record_type":"candle","exchange":"htx","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"BTC-USDT","recv_ts_ns":1798070400106394000,"event_ts_us":1798070400003000,"recv_seq":1,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1798070400000000,"open":"47023.8","high":"47023.8","low":"47023.8","close":"47023.8","vol_base":"0.0","turnover_quote":"0.0","trade_count":0}
+```
+
+**무기한 · trade**
+
+```json
+{"r":1797432407012,"local_ts_us":1797432407012947,"m":{"ch":"market.ETH-USDT.trade.detail","ts":1797432407007,"tick":{"id":100122541229431,"ts":1797432407004,"data":[{"amount":4,"quantity":0.04,"trade_turnover":53.8,"ts":1797432407004,"id":1001225412294310000,"price":1345.0,"direction":"buy","is_rpi_trade":false}]}}}
+```
+
+```json
+{"record_type":"trade","exchange":"htx","market_type":"perp","symbol":"ETH-USDT","raw_symbol":"ETH-USDT","recv_ts_ns":1797432407012947000,"event_ts_us":1797432407004000,"recv_seq":21,"sub_idx":0,"trade_id":"1001225412294310000","price":"1345.0","base_qty":"0.04","quote_qty":"53.8","side":1,"is_snapshot":false,"raw_contracts":"4"}
+```
+
+**무기한 · bbo**
+
+```json
+{"r":1797432406895,"local_ts_us":1797432406895884,"m":{"ch":"market.ETH-USDT.bbo","ts":1797432406883,"tick":{"mrid":100122541229252,"id":1797432406,"bid":[1344.99,18923],"ask":[1345,258],"ts":1797432406882,"version":100122541229252,"ch":"market.ETH-USDT.bbo"}}}
+```
+
+```json
+{"record_type":"bbo","exchange":"htx","market_type":"perp","symbol":"ETH-USDT","raw_symbol":"ETH-USDT","recv_ts_ns":1797432406895884000,"event_ts_us":1797432406882000,"recv_seq":13,"sub_idx":0,"bid_px":"1344.99","bid_qty":"189.23","ask_px":"1345","ask_qty":"2.58","mid_px":"1344.995","spread":"0.01","update_id":100122541229252}
+```
+
+**무기한 · derivative**
+
+```json
+{"r":1797432407654,"local_ts_us":1797432407654005,"m":{"ch":"market.ETH-USDT.index.1min","tick":{"id":1797432360,"open":"1343.065","close":"1345.206","high":"1345.206","low":"1342.8925","amount":"0","vol":"0","count":0},"ts":1797432407648}}
+```
+
+```json
+{"record_type":"derivative","exchange":"htx","market_type":"perp","symbol":"ETH-USDT","raw_symbol":"ETH-USDT","recv_ts_ns":1797432407654005000,"event_ts_us":1797432407648000,"recv_seq":9,"sub_idx":0,"sub_event":"mark_funding","index_px":"1345.206"}
+```
+
+**현물 · trade**
+
+```json
+{"r":1797432407041,"local_ts_us":1797432407041277,"m":{"ch":"market.ethusdt.trade.detail","ts":1797432407034,"tick":{"id":178208392714,"ts":1797432407033,"data":[{"id":1782083927141757377973458460,"ts":1797432407033,"tradeId":102512876673,"amount":0.8063,"price":1345.99,"direction":"buy","isRpiTrade":false}]}}}
+```
+
+```json
+{"record_type":"trade","exchange":"htx","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"ethusdt","recv_ts_ns":1797432407041277000,"event_ts_us":1797432407033000,"recv_seq":24,"sub_idx":0,"trade_id":"102512876673","price":"1345.99","base_qty":"0.8063","quote_qty":"1085.271737","side":1,"is_snapshot":false}
+```
+
+**현물 · bbo**
+
+```json
+{"r":1797432406904,"local_ts_us":1797432406904567,"m":{"ch":"market.ethusdt.bbo","ts":1797432406896,"tick":{"seqId":178208392614,"ask":1345.85,"askSize":1.8226,"bid":1345.83,"bidSize":0.9661,"quoteTime":1797432406895,"symbol":"ethusdt"}}}
+```
+
+```json
+{"record_type":"bbo","exchange":"htx","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"ethusdt","recv_ts_ns":1797432406904567000,"event_ts_us":1797432406895000,"recv_seq":15,"sub_idx":0,"bid_px":"1345.83","bid_qty":"0.9661","ask_px":"1345.85","ask_qty":"1.8226","mid_px":"1345.84","spread":"0.02","update_id":178208392614}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1797432406895,"local_ts_us":1797432406895419,"m":{"ch":"market.ethusdt.mbp.refresh.20","ts":1797432406844,"tick":{"seqNum":178208392579,"bids":[[1345.81,11.6705],[1345.66,9.712],"… 18 more"],"asks":[[1345.82,1.8226],[1345.83,1.8226],"… 18 more"]}}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"htx","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"ethusdt","recv_ts_ns":1797432406895419000,"event_ts_us":1797432406844000,"recv_seq":11,"sub_idx":0,"is_snapshot":true,"depth_limit":20,"seq_start":178208392579,"seq_end":178208392579,"bids":[["1345.81","11.6705"],["1345.66","9.712"],"… 18 more"],"asks":[["1345.82","1.8226"],["1345.83","1.8226"],"… 18 more"]}
+```
+
+**현물 · ticker**
+
+```json
+{"r":1797432406966,"local_ts_us":1797432406966709,"m":{"ch":"market.ethusdt.ticker","ts":1797432406957,"tick":{"open":1391.92,"high":1422.71,"low":1334.25,"close":1345.11,"amount":54957.48640672246,"vol":7.609545141451128E7,"count":17041,"bid":1345.97,"bidSize":9.712,"ask":1345.98,"askSize":1.8226,"lastPrice":1345.11,"lastSize":38.1203}}}
+```
+
+```json
+{"record_type":"ticker","exchange":"htx","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"ethusdt","recv_ts_ns":1797432406966709000,"event_ts_us":1797432406957000,"recv_seq":18,"sub_idx":0,"last_px":"1345.11","last_qty":"38.1203","bid_px":"1345.97","bid_qty":"9.712","ask_px":"1345.98","ask_qty":"1.8226","open_24h":"1391.92","high_24h":"1422.71","low_24h":"1334.25","vol_24h_base":"54957.48640672246","turnover_24h_quote":"76095451.41451128","window_type":"rolling_24h"}
+```
+
+**현물 · candle**
+
+```json
+{"r":1797432406895,"local_ts_us":1797432406895468,"m":{"ch":"market.ethusdt.kline.1min","ts":1797432399204,"tick":{"id":1797432360,"open":1343.78,"close":1345.11,"low":1343.78,"high":1345.11,"amount":20.4454,"vol":27499.313552,"count":16}}}
+```
+
+```json
+{"record_type":"candle","exchange":"htx","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"ethusdt","recv_ts_ns":1797432406895468000,"event_ts_us":1797432399204000,"recv_seq":12,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797432360000000,"open":"1343.78","high":"1345.11","low":"1343.78","close":"1345.11","vol_base":"20.4454","turnover_quote":"27499.313552","trade_count":16}
+```
+<!-- /samples -->
+
 ## 알려진 한계
 
 - 사용하는 계약 크기: `BTC-USDT` 0.001, `ETH-USDT` 0.01. 그 밖의 스왑도 체결, 마크 가격, 지수는 레코드가 되고 `depth.*` 호가창은 계약 수로 줍니다. `bbo`, `detail`, `kline`은 레코드를 만들지 않습니다(`rows_bad`로 집계, 원본 무손실 저장).

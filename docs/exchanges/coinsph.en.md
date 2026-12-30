@@ -13,6 +13,32 @@ Messages resemble those of [Binance](binance.md) spot. `m` true gives side -1.
 
 Messages that are not converted are archived all the same; `read --raw` shows them. Field meanings: [canonical schema](../spec/canonical.md).
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1798359631089,"us":1798359631089085,"v":"coinsph","c":"spot","m":{"e":"trade","E":1798359627143,"s":"ADAPHP","t":2379207426681038337,"p":"8.14","q":"11.7","b":2379207426681038336,"a":2379207426664261120,"T":1798359627028,"m":false,"M":false}}
+```
+
+```json
+{"record_type":"trade","exchange":"coinsph","market_type":"spot","symbol":"ADA-PHP","raw_symbol":"ADAPHP","recv_ts_ns":1798359631089085000,"event_ts_us":1798359627028000,"recv_seq":5,"sub_idx":0,"trade_id":"2379207426681038337","price":"8.14","base_qty":"11.7","quote_qty":"95.238","side":1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1798359631089,"us":1798359631089081,"v":"coinsph","c":"spot","m":{"s":"AAVEUSDT","e":"depth","E":1798359629183,"lastUpdateId":232068756717,"bids":[["95.34","1.3242"],["95.31","1.4992"],"… 18 more"],"asks":[["95.52","1.2673"],["95.55","1.3610"],"… 18 more"]}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"coinsph","market_type":"spot","symbol":"AAVE-USDT","raw_symbol":"AAVEUSDT","recv_ts_ns":1798359631089081000,"event_ts_us":1798359629183000,"recv_seq":4,"sub_idx":0,"is_snapshot":true,"depth_limit":20,"seq_start":232068756717,"seq_end":232068756717,"bids":[["95.34","1.3242"],["95.31","1.4992"],"… 18 more"],"asks":[["95.52","1.2673"],["95.55","1.3610"],"… 18 more"]}
+```
+<!-- /samples -->
+
 ## Collecting notes
 
 - By default every trading symbol is asked. The symbol list is read again every six hours.

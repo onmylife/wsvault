@@ -61,6 +61,102 @@ Exchange name in archives and options: `cryptocom` · Markets: spot, perps (`-PE
 | `v` | vol_base |
 | `ut` | event_ts_us |
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**perp · trade**
+
+```json
+{"r":1797432408862,"local_ts_us":1797432408862762,"m":{"id":-1,"method":"subscribe","code":0,"result":{"instrument_name":"BTCUSD-PERP","subscription":"trade.BTCUSD-PERP","channel":"trade","data":[{"d":"1797432408849347516","t":1797432408849,"p":"43530.0","q":"0.0336","s":"BUY","i":"BTCUSD-PERP","m":"4611686018810395530"}]}}}
+```
+
+```json
+{"record_type":"trade","exchange":"cryptocom","market_type":"perp","symbol":"BTC-USD","raw_symbol":"BTCUSD-PERP","recv_ts_ns":1797432408862762000,"event_ts_us":1797432408849000,"recv_seq":21,"sub_idx":0,"trade_id":"1797432408849347516","price":"43530.0","base_qty":"0.0336","quote_qty":"1462.608","side":1,"is_snapshot":false}
+```
+
+**perp · orderbook**
+
+```json
+{"r":1797432408862,"local_ts_us":1797432408862732,"m":{"id":-1,"method":"subscribe","code":0,"result":{"instrument_name":"ETHUSD-PERP","subscription":"book.ETHUSD-PERP.10","channel":"book","depth":10,"data":[{"asks":[["1344.27","0.7000","1"],["1344.33","0.5719","2"],"… 8 more"],"bids":[["1344.23","0.0001","1"],["1344.18","0.2015","2"],"… 8 more"],"t":1797432408803,"tt":1797432408791,"u":414656990334496,"cs":-159872817}]}}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"cryptocom","market_type":"perp","symbol":"ETH-USD","raw_symbol":"ETHUSD-PERP","recv_ts_ns":1797432408862732000,"event_ts_us":1797432408803000,"recv_seq":20,"sub_idx":0,"is_snapshot":true,"depth_limit":10,"seq_start":414656990334496,"seq_end":414656990334496,"bids":[["1344.23","0.0001"],["1344.18","0.2015"],"… 8 more"],"asks":[["1344.27","0.7000"],["1344.33","0.5719"],"… 8 more"]}
+```
+
+**perp · ticker**
+
+```json
+{"r":1797432408562,"local_ts_us":1797432408562518,"m":{"id":1,"method":"subscribe","code":0,"result":{"instrument_name":"BTCUSD-PERP","subscription":"ticker.BTCUSD-PERP","channel":"ticker","data":[{"h":"45820.3","l":"43220.4","a":"43532.0","c":"-0.0337","b":"43528.2","bs":"0.0138","k":"43529.2","ks":"0.0751","i":"BTCUSD-PERP","v":"5241.1504","vv":"232602692.73","oi":"6069.6128","t":1797432408537}]}}}
+```
+
+```json
+{"record_type":"ticker","exchange":"cryptocom","market_type":"perp","symbol":"BTC-USD","raw_symbol":"BTCUSD-PERP","recv_ts_ns":1797432408562518000,"event_ts_us":1797432408537000,"recv_seq":4,"sub_idx":0,"last_px":"43532.0","bid_px":"43528.2","bid_qty":"0.0138","ask_px":"43529.2","ask_qty":"0.0751","high_24h":"45820.3","low_24h":"43220.4","vol_24h_base":"5241.1504","turnover_24h_quote":"232602692.73","window_type":"rolling_24h"}
+```
+
+**perp · derivative**
+
+```json
+{"r":1797432408571,"local_ts_us":1797432408571188,"m":{"id":1,"method":"subscribe","code":0,"result":{"instrument_name":"BTCUSD-PERP","subscription":"mark.BTCUSD-PERP","channel":"mark","data":[{"v":"43514.7","t":1797432408000}]}}}
+```
+
+```json
+{"record_type":"derivative","exchange":"cryptocom","market_type":"perp","symbol":"BTC-USD","raw_symbol":"BTCUSD-PERP","recv_ts_ns":1797432408571188000,"event_ts_us":1797432408000000,"recv_seq":10,"sub_idx":0,"sub_event":"mark_funding","mark_px":"43514.7"}
+```
+
+**perp · candle**
+
+```json
+{"r":1797432409073,"local_ts_us":1797432409073824,"m":{"id":-1,"method":"subscribe","code":0,"result":{"instrument_name":"BTCUSD-PERP","subscription":"candlestick.1m.BTCUSD-PERP","channel":"candlestick","interval":"1m","data":[{"o":"43482.6","h":"43534.8","l":"43466.5","c":"43534.8","v":"8.5923","t":1797432360000,"ut":1797432408877}]}}}
+```
+
+```json
+{"record_type":"candle","exchange":"cryptocom","market_type":"perp","symbol":"BTC-USD","raw_symbol":"BTCUSD-PERP","recv_ts_ns":1797432409073824000,"event_ts_us":1797432408877000,"recv_seq":29,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797432360000000,"open":"43482.6","high":"43534.8","low":"43466.5","close":"43534.8","vol_base":"8.5923"}
+```
+
+**spot · trade**
+
+```json
+{"r":1797432409283,"local_ts_us":1797432409283315,"m":{"id":-1,"method":"subscribe","code":0,"result":{"instrument_name":"BTC_USDT","subscription":"trade.BTC_USDT","channel":"trade","data":[{"d":"1797432409091934330","t":1797432409091,"p":"43577.33","q":"0.00005","s":"BUY","i":"BTC_USDT","m":"4611686018703357382"}]}}}
+```
+
+```json
+{"record_type":"trade","exchange":"cryptocom","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTC_USDT","recv_ts_ns":1797432409283315000,"event_ts_us":1797432409091000,"recv_seq":24,"sub_idx":0,"trade_id":"1797432409091934330","price":"43577.33","base_qty":"0.00005","quote_qty":"2.1788665","side":1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1797432408290,"local_ts_us":1797432408290491,"m":{"id":-1,"method":"subscribe","code":0,"result":{"instrument_name":"ETH_USDT","subscription":"book.ETH_USDT.10","channel":"book","depth":10,"data":[{"asks":[["1345.55","0.4177","2"],["1345.62","0.0009","1"],"… 8 more"],"bids":[["1345.54","0.3590","2"],["1345.47","0.0028","1"],"… 8 more"],"t":1797432408281,"tt":1797432408270,"u":414656985894272,"cs":933472064}]}}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"cryptocom","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"ETH_USDT","recv_ts_ns":1797432408290491000,"event_ts_us":1797432408281000,"recv_seq":12,"sub_idx":0,"is_snapshot":true,"depth_limit":10,"seq_start":414656985894272,"seq_end":414656985894272,"bids":[["1345.54","0.3590"],["1345.47","0.0028"],"… 8 more"],"asks":[["1345.55","0.4177"],["1345.62","0.0009"],"… 8 more"]}
+```
+
+**spot · ticker**
+
+```json
+{"r":1797432407863,"local_ts_us":1797432407863125,"m":{"id":1,"method":"subscribe","code":0,"result":{"instrument_name":"ETH_USDT","subscription":"ticker.ETH_USDT","channel":"ticker","data":[{"h":"1423.08","l":"1333.30","a":"1345.74","c":"-0.0314","b":"1345.58","bs":"0.2070","k":"1345.59","ks":"0.4919","i":"ETH_USDT","v":"30544.7895","vv":"42390517.06","oi":"0","t":1797432407854}]}}}
+```
+
+```json
+{"record_type":"ticker","exchange":"cryptocom","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"ETH_USDT","recv_ts_ns":1797432407863125000,"event_ts_us":1797432407854000,"recv_seq":2,"sub_idx":0,"last_px":"1345.74","bid_px":"1345.58","bid_qty":"0.2070","ask_px":"1345.59","ask_qty":"0.4919","high_24h":"1423.08","low_24h":"1333.30","vol_24h_base":"30544.7895","turnover_24h_quote":"42390517.06","window_type":"rolling_24h"}
+```
+
+**spot · candle**
+
+```json
+{"r":1797432409086,"local_ts_us":1797432409086509,"m":{"id":-1,"method":"subscribe","code":0,"result":{"instrument_name":"ETH_USDT","subscription":"candlestick.1m.ETH_USDT","channel":"candlestick","interval":"1m","data":[{"o":"1343.35","h":"1345.82","l":"1342.65","c":"1345.82","v":"11.131","t":1797432360000,"ut":1797432408877}]}}}
+```
+
+```json
+{"record_type":"candle","exchange":"cryptocom","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"ETH_USDT","recv_ts_ns":1797432409086509000,"event_ts_us":1797432408877000,"recv_seq":23,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797432360000000,"open":"1343.35","high":"1345.82","low":"1342.65","close":"1345.82","vol_base":"11.131"}
+```
+<!-- /samples -->
+
 ## Known limits
 
 - Tickers send no open.

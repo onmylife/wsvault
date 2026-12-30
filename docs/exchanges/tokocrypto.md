@@ -45,6 +45,42 @@
 |---|---|
 | `c`, `o`, `h`, `l` / `v` / `q` | last_px, open_24h, high_24h, low_24h / vol_24h_base / turnover_24h_quote |
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1797638400000,"us":1797638400000000,"v":"tokocrypto","c":"btc","m":{"stream":"btcidr@aggTrade","data":{"s":"BTCIDR","a":8,"p":"10","q":"2","m":false,"T":1797638400000}}}
+```
+
+```json
+{"record_type":"trade","exchange":"tokocrypto","market_type":"spot","symbol":"BTC-IDR","raw_symbol":"BTCIDR","recv_ts_ns":1797638400000000000,"event_ts_us":1797638400000000,"recv_seq":19,"sub_idx":0,"trade_id":"8","price":"10","base_qty":"2","quote_qty":"20","side":1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1797638400000,"us":1797638400000000,"v":"tokocrypto","c":"btc","m":{"stream":"btcidr@depth20@1000ms","data":{"lastUpdateId":7,"bids":[["10","2"]],"asks":[]}}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"tokocrypto","market_type":"spot","symbol":"BTC-IDR","raw_symbol":"BTCIDR","recv_ts_ns":1797638400000000000,"event_ts_us":1797638400000000,"recv_seq":18,"sub_idx":0,"is_snapshot":true,"depth_limit":20,"seq_start":7,"seq_end":7,"bids":[["10","2"]],"asks":[]}
+```
+
+**현물 · ticker**
+
+```json
+{"r":1797443029465,"us":1797443029465543,"v":"tokocrypto","c":"btc","m":{"stream":"btcidr@miniTicker","data":{"e":"24hrMiniTicker","E":1797443029460,"s":"BTCIDR","c":"793649713.00","o":"830806237.00","h":"843871726.00","l":"786931533.00","v":"13.54048000","q":"10905119432.44"}}}
+```
+
+```json
+{"record_type":"ticker","exchange":"tokocrypto","market_type":"spot","symbol":"BTC-IDR","raw_symbol":"BTCIDR","recv_ts_ns":1797443029465543000,"event_ts_us":1797443029460000,"recv_seq":12,"sub_idx":0,"last_px":"793649713.00","open_24h":"830806237.00","high_24h":"843871726.00","low_24h":"786931533.00","vol_24h_base":"13.54048000","turnover_24h_quote":"10905119432.44","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## 알려진 한계
 
 - `m`이 체결 방향을 정한다는 것은 직전 1초 호가와의 비교로 확인했습니다(약 91%가 맞는 쪽, 나머지는 1초 사이의 호가 변화). 티커의 `q` / `v`는 가격 근처여서 `v`가 기초자산 수량입니다.

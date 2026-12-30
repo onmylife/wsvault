@@ -71,6 +71,122 @@ Sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 0 rows not 
 | `seq` | update_id |
 | `ts` | event_ts_us |
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**perp · trade**
+
+```json
+{"r":1797432407944,"local_ts_us":1797432407944529,"m":{"action":"update","arg":{"instType":"USDT-FUTURES","channel":"trade","instId":"ETHUSDT"},"data":[{"ts":"1797432407924","price":"1344.66","size":"1.6","side":"buy","tradeId":"1517106966288908288"}],"ts":1797432407925}}
+```
+
+```json
+{"record_type":"trade","exchange":"bitget","market_type":"perp","symbol":"ETH-USDT","raw_symbol":"ETHUSDT","recv_ts_ns":1797432407944529000,"event_ts_us":1797432407924000,"recv_seq":42,"sub_idx":0,"trade_id":"1517106966288908288","price":"1344.66","base_qty":"1.6","quote_qty":"2151.456","side":1,"is_snapshot":false}
+```
+
+**perp · bbo**
+
+```json
+{"r":1797432407239,"local_ts_us":1797432407239712,"m":{"action":"snapshot","arg":{"instType":"USDT-FUTURES","channel":"books1","instId":"ETHUSDT"},"data":[{"asks":[["1344.77","50.8"]],"bids":[["1344.76","0.2"]],"ts":"1797432407190","seq":1145275636768,"pseq":0}],"ts":1797432407191}}
+```
+
+```json
+{"record_type":"bbo","exchange":"bitget","market_type":"perp","symbol":"ETH-USDT","raw_symbol":"ETHUSDT","recv_ts_ns":1797432407239712000,"event_ts_us":1797432407190000,"recv_seq":15,"sub_idx":0,"bid_px":"1344.76","bid_qty":"0.2","ask_px":"1344.77","ask_qty":"50.8","mid_px":"1344.765","spread":"0.01","update_id":1145275636768}
+```
+
+**perp · orderbook**
+
+```json
+{"r":1797432407416,"local_ts_us":1797432407416395,"m":{"action":"snapshot","arg":{"instType":"USDT-FUTURES","channel":"books5","instId":"ETHUSDT"},"data":[{"asks":[["1344.66","67.29"],["1344.67","0.15"],"… 3 more"],"bids":[["1344.65","6.5"],["1344.61","0.02"],"… 3 more"],"ts":"1797432407400","seq":1145275648147,"pseq":0}],"ts":1797432407401}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bitget","market_type":"perp","symbol":"ETH-USDT","raw_symbol":"ETHUSDT","recv_ts_ns":1797432407416395000,"event_ts_us":1797432407400000,"recv_seq":37,"sub_idx":0,"is_snapshot":true,"depth_limit":5,"seq_start":1145275648147,"seq_end":1145275648147,"bids":[["1344.65","6.5"],["1344.61","0.02"],"… 3 more"],"asks":[["1344.66","67.29"],["1344.67","0.15"],"… 3 more"]}
+```
+
+**perp · ticker**
+
+```json
+{"r":1797432407273,"local_ts_us":1797432407273605,"m":{"action":"snapshot","arg":{"instType":"USDT-FUTURES","channel":"ticker","instId":"ETHUSDT"},"data":[{"instId":"ETHUSDT","lastPr":"1344.74","bidPr":"1344.59","askPr":"1344.6","bidSz":"92.44","askSz":"0.02","open24h":"1390.70","high24h":"1422.37","low24h":"1332.49","change24h":"-0.03305","fundingRate":"0.000057","nextFundingTime":"1797436800000","markPrice":"1344.51","indexPrice":"1345.4741304347826087","holdingAmount":"761337.70000000415","baseVolume":"774621.72","quoteVolume":"1070291676.9217","openUtc":"1380.40","symbolType":"1","symbol":"ETHUSDT","ts":"1797432407231"}],"ts":1797432407232}}
+```
+
+```json
+{"record_type":"ticker","exchange":"bitget","market_type":"perp","symbol":"ETH-USDT","raw_symbol":"ETHUSDT","recv_ts_ns":1797432407273605000,"event_ts_us":1797432407231000,"recv_seq":25,"sub_idx":0,"last_px":"1344.74","bid_px":"1344.59","bid_qty":"92.44","ask_px":"1344.6","ask_qty":"0.02","open_24h":"1390.70","high_24h":"1422.37","low_24h":"1332.49","vol_24h_base":"774621.72","turnover_24h_quote":"1070291676.9217","window_type":"rolling_24h"}
+```
+
+**perp · derivative**
+
+```json
+{"r":1797432407273,"local_ts_us":1797432407273605,"m":{"action":"snapshot","arg":{"instType":"USDT-FUTURES","channel":"ticker","instId":"ETHUSDT"},"data":[{"instId":"ETHUSDT","lastPr":"1344.74","bidPr":"1344.59","askPr":"1344.6","bidSz":"92.44","askSz":"0.02","open24h":"1390.70","high24h":"1422.37","low24h":"1332.49","change24h":"-0.03305","fundingRate":"0.000057","nextFundingTime":"1797436800000","markPrice":"1344.51","indexPrice":"1345.4741304347826087","holdingAmount":"761337.70000000415","baseVolume":"774621.72","quoteVolume":"1070291676.9217","openUtc":"1380.40","symbolType":"1","symbol":"ETHUSDT","ts":"1797432407231"}],"ts":1797432407232}}
+```
+
+```json
+{"record_type":"derivative","exchange":"bitget","market_type":"perp","symbol":"ETH-USDT","raw_symbol":"ETHUSDT","recv_ts_ns":1797432407273605000,"event_ts_us":1797432407231000,"recv_seq":25,"sub_idx":0,"sub_event":"mark_funding","mark_px":"1344.51","index_px":"1345.4741304347826087","funding_rate":"0.000057","next_funding_ts_us":1797436800000000}
+```
+
+**perp · candle**
+
+```json
+{"r":1797432411049,"local_ts_us":1797432411049623,"m":{"action":"update","arg":{"instType":"USDT-FUTURES","channel":"candle1m","instId":"ETHUSDT"},"data":[["1797432360000","1342.29","1345.13","1341.91","1344.97","235.7","316743.4385","316743.4385"]],"ts":1797432411014}}
+```
+
+```json
+{"record_type":"candle","exchange":"bitget","market_type":"perp","symbol":"ETH-USDT","raw_symbol":"ETHUSDT","recv_ts_ns":1797432411049623000,"event_ts_us":1797432411049623,"recv_seq":49,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797432360000000,"open":"1342.29","high":"1345.13","low":"1341.91","close":"1344.97","vol_base":"235.7","turnover_quote":"316743.4385"}
+```
+
+**spot · trade**
+
+```json
+{"r":1797432407759,"local_ts_us":1797432407759042,"m":{"action":"update","arg":{"instType":"SPOT","channel":"trade","instId":"ETHUSDT"},"data":[{"ts":"1797432407743","price":"1345.6","size":"0.0089","side":"buy","tradeId":"1517106965529772032"}],"ts":1797432407743}}
+```
+
+```json
+{"record_type":"trade","exchange":"bitget","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"ETHUSDT","recv_ts_ns":1797432407759042000,"event_ts_us":1797432407743000,"recv_seq":42,"sub_idx":0,"trade_id":"1517106965529772032","price":"1345.6","base_qty":"0.0089","quote_qty":"11.97584","side":1,"is_snapshot":false}
+```
+
+**spot · bbo**
+
+```json
+{"r":1797432407025,"local_ts_us":1797432407025106,"m":{"action":"snapshot","arg":{"instType":"SPOT","channel":"books1","instId":"ETHUSDT"},"data":[{"asks":[["1345.73","4.8236"]],"bids":[["1345.72","1.0857"]],"ts":"1797432407010","seq":1425171838984,"pseq":0}],"ts":1797432407010}}
+```
+
+```json
+{"record_type":"bbo","exchange":"bitget","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"ETHUSDT","recv_ts_ns":1797432407025106000,"event_ts_us":1797432407010000,"recv_seq":26,"sub_idx":0,"bid_px":"1345.72","bid_qty":"1.0857","ask_px":"1345.73","ask_qty":"4.8236","mid_px":"1345.725","spread":"0.01","update_id":1425171838984}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1797432407012,"local_ts_us":1797432407012427,"m":{"action":"snapshot","arg":{"instType":"SPOT","channel":"books5","instId":"ETHUSDT"},"data":[{"asks":[["1345.62","0.8191"],["1345.63","90.7137"],"… 3 more"],"bids":[["1345.61","15.1462"],["1345.6","0.3229"],"… 3 more"],"ts":"1797432407000","seq":1425171837015,"pseq":0}],"ts":1797432407000}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bitget","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"ETHUSDT","recv_ts_ns":1797432407012427000,"event_ts_us":1797432407000000,"recv_seq":25,"sub_idx":0,"is_snapshot":true,"depth_limit":5,"seq_start":1425171837015,"seq_end":1425171837015,"bids":[["1345.61","15.1462"],["1345.6","0.3229"],"… 3 more"],"asks":[["1345.62","0.8191"],["1345.63","90.7137"],"… 3 more"]}
+```
+
+**spot · ticker**
+
+```json
+{"r":1797432407769,"local_ts_us":1797432407769014,"m":{"action":"snapshot","arg":{"instType":"SPOT","channel":"ticker","instId":"ETHUSDT"},"data":[{"instId":"ETHUSDT","lastPr":"1345.6","open24h":"1385.22","high24h":"1423","low24h":"1333.73","change24h":"-0.03295","bidPr":"1345.59","askPr":"1345.6","bidSz":"1.0857","askSz":"80.329","baseVolume":"140160.9006","quoteVolume":"194108398.3974","openUtc":"1381.19","changeUtc24h":"-0.02627","ts":"1797432407748"}],"ts":1797432407753}}
+```
+
+```json
+{"record_type":"ticker","exchange":"bitget","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"ETHUSDT","recv_ts_ns":1797432407769014000,"event_ts_us":1797432407748000,"recv_seq":44,"sub_idx":0,"last_px":"1345.6","bid_px":"1345.59","bid_qty":"1.0857","ask_px":"1345.6","ask_qty":"80.329","open_24h":"1385.22","high_24h":"1423","low_24h":"1333.73","vol_24h_base":"140160.9006","turnover_24h_quote":"194108398.3974","window_type":"rolling_24h"}
+```
+
+**spot · candle**
+
+```json
+{"r":1797432409512,"local_ts_us":1797432409512902,"m":{"action":"update","arg":{"instType":"SPOT","channel":"candle1m","instId":"ETHUSDT"},"data":[["1797432360000","1343.31","1345.75","1342.97","1345.72","130.8775","175999.08885","175999.08885"]],"ts":1797432409492}}
+```
+
+```json
+{"record_type":"candle","exchange":"bitget","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"ETHUSDT","recv_ts_ns":1797432409512902000,"event_ts_us":1797432409512902,"recv_seq":48,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797432360000000,"open":"1343.31","high":"1345.75","low":"1342.97","close":"1345.72","vol_base":"130.8775","turnover_quote":"175999.08885"}
+```
+<!-- /samples -->
+
 ## Known limits
 
 - Coin-margined (`BTCUSD`) contracts are not covered.

@@ -71,6 +71,74 @@
 | `t` | event_ts_us |
 | — | update_id `null` |
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1798258959907,"us":1798258959907425,"v":"mexc","c":"public38","m":{"channel":"spot@public.aggre.deals.v3.api.pb@100ms@KTAUSDT","protobufBase64":"Ci9zcG90QHB1YmxpYy5hZ2dyZS5kZWFscy52My5hcGkucGJAMTAwbXNAS1RBVVNEVBoHS1RBVVNEVDCUzNiEqzTSE28KRAoHMC4w… (240 characters)","publicAggreDeals":{"deals":[{"price":"0.03217","quantity":"82.65","time":1798258959879,"tradeId":"765362853451386880X0_765362853451386881X0","tradeType":2}],"eventType":"spot@public.aggre.deals.v3.api.pb@100ms"},"sendTime":1798258959892,"symbol":"KTAUSDT"}}
+```
+
+```json
+{"record_type":"trade","exchange":"mexc","market_type":"spot","symbol":"KTA-USDT","raw_symbol":"KTAUSDT","recv_ts_ns":1798258959907425000,"event_ts_us":1798258959879000,"recv_seq":7,"sub_idx":0,"trade_id":"765362853451386880X0_765362853451386881X0","price":"0.03217","base_qty":"82.65","quote_qty":"2.6588505","side":-1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1798258959761,"us":1798258959761286,"v":"mexc","c":"public51","m":{"channel":"spot@public.limit.depth.v3.api.pb@PEARLUSDT@20","protobufBase64":"Ci5zcG90QHB1YmxpYy5saW1pdC5kZXB0aC52My5hcGkucGJAUEVBUkxVU0RUQDIwGglQRUFSTFVTRFQwgcvYhKs0+hKgBQoNCgUx… (992 characters)","publicLimitDepths":{"asks":[{"price":"1.460","quantity":"0.92"},{"price":"1.463","quantity":"1.16"},"… 18 more"],"bids":[{"price":"1.448","quantity":"13.84"},{"price":"1.447","quantity":"1.48"},"… 18 more"],"eventType":"spot@public.limit.depth.v3.api.pb","lastOrderCreateTime":1798258959607,"version":"6233632"},"sendTime":1798258959745,"symbol":"PEARLUSDT"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"mexc","market_type":"spot","symbol":"PEARL-USDT","raw_symbol":"PEARLUSDT","recv_ts_ns":1798258959761286000,"event_ts_us":1798258959745000,"recv_seq":42,"sub_idx":0,"is_snapshot":true,"depth_limit":20,"seq_start":6233632,"seq_end":6233632,"bids":[["1.448","13.84"],["1.447","1.48"],"… 18 more"],"asks":[["1.460","0.92"],["1.463","1.16"],"… 18 more"]}
+```
+
+**현물 · ticker**
+
+```json
+{"r":1798258964098,"us":1798258964098664,"v":"mexc","c":"tickers","m":{"channel":"spot@public.miniTickers.v3.api.pb@UTC+0","protobufBase64":"CidzcG90QHB1YmxpYy5taW5pVGlja2Vycy52My5hcGkucGJAVVRDKzAw3uzYhKs0shP9DgpcCgdVTlBVU0RUEgcwLjEzMDAxGgct… (2628 characters)","publicMiniTickers":{"items":[{"high":"0.131","lastCloseHigh":"0.131","lastCloseLow":"0.13","lastCloseRate":"-0.0001","lastCloseZonedRate":"0","low":"0.13","price":"0.13001","quantity":"758906.87","rate":"-0.0001","symbol":"UNPUSDT","volume":"98669.38531","zonedRate":"0"},{"high":"0.1367","lastCloseHigh":"0.1367","lastCloseLow":"0.1317","lastCloseRate":"0.0022","lastCloseZonedRate":"-0.0081","low":"0.1317","price":"0.1332","quantity":"460015.87","rate":"0.0015","symbol":"SUSHIUSDT","volume":"61441.3912","zonedRate":"-0.0089"},"… 15 more"]},"sendTime":1798258964062}}
+```
+
+```json
+{"record_type":"ticker","exchange":"mexc","market_type":"spot","symbol":"UNP-USDT","raw_symbol":"UNPUSDT","recv_ts_ns":1798258964098664000,"event_ts_us":1798258964062000,"recv_seq":65,"sub_idx":0,"last_px":"0.13001","high_24h":"0.131","low_24h":"0.13","vol_24h_base":"758906.87","turnover_24h_quote":"98669.38531","window_type":"rolling_24h"}
+```
+
+**무기한 · push.deal**
+
+```json
+{"r":1798538347071,"us":1798538347071810,"v":"mexcperp","c":"perp4","m":{"symbol":"BR_USDT","data":[{"p":0.314,"v":3,"T":2,"O":3,"M":1,"t":1798538347061,"i":"17575002727","cts":"1798538347061"}],"channel":"push.deal","ts":1798538347061}}
+```
+
+아직 레코드로 바꾸지 않습니다. `read --raw`로 원문을 읽습니다.
+
+**무기한 · push.depth**
+
+```json
+{"r":1798538350051,"us":1798538350051085,"v":"mexcperp","c":"perp19","m":{"symbol":"XRP_USDT","data":{"cts":1798538350036,"asks":[],"bids":[[0.68480,2,1]],"end":8411762201,"begin":8411762201,"version":8411762201},"channel":"push.depth","ts":1798538350038}}
+```
+
+아직 레코드로 바꾸지 않습니다. `read --raw`로 원문을 읽습니다.
+
+**무기한 · push.depth.full**
+
+```json
+{"r":1798538356511,"us":1798538356511715,"v":"mexcperp","c":"perp1","m":{"symbol":"ALKSSTOCK_USDT","data":{"cts":1798538356501,"asks":[[66.60,23,1],[67.08,23,1],"… 18 more"],"bids":[[65.64,23,1],[65.16,23,1],"… 18 more"],"version":28244510},"channel":"push.depth.full","ts":1798538356504}}
+```
+
+아직 레코드로 바꾸지 않습니다. `read --raw`로 원문을 읽습니다.
+
+**무기한 · push.ticker**
+
+```json
+{"r":1798538354606,"us":1798538354606455,"v":"mexcperp","c":"perp7","m":{"symbol":"EWZ_USDT","data":{"symbol":"EWZ_USDT","lastPrice":30.4,"riseFallRate":0.0113,"fairPrice":30.4,"indexPrice":30.42,"volume24":36467,"amount24":109841.846,"maxBidPrice":36.5,"minAskPrice":24.33,"lower24Price":29.83,"high24Price":30.41,"timestamp":1798538351612,"bid1":30.39,"ask1":30.41,"holdVol":320320,"riseFallValue":0.34,"fundingRate":0,"zone":"UTC+8","riseFallRates":[0.0113,0.0163,-0.0930,-0.1581,-0.1142,null],"riseFallRatesOfTimezone":[0.0150,0.0089,0.0113]},"channel":"push.ticker","ts":1798538351612}}
+```
+
+아직 레코드로 바꾸지 않습니다. `read --raw`로 원문을 읽습니다.
+<!-- /samples -->
+
 ## 알려진 한계
 
 - 백필 체결은 같은 시간대의 WebSocket 체결과 겹칠 수 있어 기본으로 제외합니다(요약의 `backfill_excluded`).

@@ -15,6 +15,42 @@ Messages have the shape of [Binance](binance.md) futures. `m` true gives side -1
 
 Messages that are not converted are archived all the same; `read --raw` shows them. Field meanings: [canonical schema](../spec/canonical.md).
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**perp · trade**
+
+```json
+{"r":1798428017335,"us":1798428017335288,"v":"aster","c":"perp7","m":{"e":"aggTrade","E":1798428017285,"a":38412,"s":"REDUSDT","p":"0.0778500","q":"65","f":44713,"l":44713,"T":1798428017100,"m":true}}
+```
+
+```json
+{"record_type":"trade","exchange":"aster","market_type":"perp","symbol":"RED-USDT","raw_symbol":"REDUSDT","recv_ts_ns":1798428017335288000,"event_ts_us":1798428017100000,"recv_seq":4,"sub_idx":0,"trade_id":"38412","price":"0.0778500","base_qty":"65","quote_qty":"5.06025","side":-1,"is_snapshot":false}
+```
+
+**perp · orderbook**
+
+```json
+{"r":1798428017094,"us":1798428017094721,"v":"aster","c":"perp2","m":{"e":"depthUpdate","E":1798428017084,"T":1798428017000,"s":"BCHUSDT","U":731333275141,"u":731333282200,"pu":731333273109,"b":[["183.36","0.030"],["183.31","5.455"],"… 18 more"],"a":[["183.41","5.452"],["183.42","8.033"],"… 18 more"]}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"aster","market_type":"perp","symbol":"BCH-USDT","raw_symbol":"BCHUSDT","recv_ts_ns":1798428017094721000,"event_ts_us":1798428017000000,"recv_seq":3,"sub_idx":0,"is_snapshot":true,"depth_limit":20,"seq_start":731333275141,"seq_end":731333282200,"seq_prev":731333273109,"bids":[["183.36","0.030"],["183.31","5.455"],"… 18 more"],"asks":[["183.41","5.452"],["183.42","8.033"],"… 18 more"]}
+```
+
+**perp · derivative**
+
+```json
+{"r":1798428017025,"us":1798428017025998,"v":"aster","c":"perp4","m":{"e":"markPriceUpdate","E":1798428017001,"s":"GENIUSUSDT","p":"0.19541906","P":"0.19640518","i":"0.19544250","r":"0.00005000","T":1798430400000}}
+```
+
+```json
+{"record_type":"derivative","exchange":"aster","market_type":"perp","symbol":"GENIUS-USDT","raw_symbol":"GENIUSUSDT","recv_ts_ns":1798428017025998000,"event_ts_us":1798428017001000,"recv_seq":0,"sub_idx":0,"sub_event":"mark_funding","mark_px":"0.19541906","index_px":"0.19544250","funding_rate":"0.00005000","next_funding_ts_us":1798430400000000}
+```
+<!-- /samples -->
+
 ## Collecting notes
 
 - By default every trading symbol is asked. The symbol list is read again every six hours.

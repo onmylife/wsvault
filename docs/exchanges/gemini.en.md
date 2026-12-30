@@ -42,6 +42,42 @@ Exchange name in archives and options: `gemini` · Markets: spot
 |---|---|
 | `changes` `[MTS, OPEN, HIGH, LOW, CLOSE, VOLUME]` | candle fields |
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1797432485109,"local_ts_us":1797432485109772,"m":{"event_id":1794984568522414,"price":"1339.36","quantity":"0.53631","side":"buy","symbol":"ETHUSD","tid":2840141040718155,"timestamp":1797432484876,"type":"trade"}}
+```
+
+```json
+{"record_type":"trade","exchange":"gemini","market_type":"spot","symbol":"ETH-USD","raw_symbol":"ETHUSD","recv_ts_ns":1797432485109772000,"event_ts_us":1797432484876000,"recv_seq":20,"sub_idx":0,"trade_id":"2840141040718155","price":"1339.36","base_qty":"0.53631","quote_qty":"718.3121616","side":1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1797432408238,"local_ts_us":1797432408238572,"m":{"changes":[["buy","1343.02","0.0"]],"symbol":"ETHUSD","type":"l2_updates"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"gemini","market_type":"spot","symbol":"ETH-USD","raw_symbol":"ETHUSD","recv_ts_ns":1797432408238572000,"event_ts_us":1797432408238572,"recv_seq":2,"sub_idx":0,"is_snapshot":false,"bids":[["1343.02","0.0"]],"asks":[]}
+```
+
+**spot · candle**
+
+```json
+{"r":1797432420725,"local_ts_us":1797432420725498,"m":{"changes":[[1797432360000,1340.17,1344.46,1340.17,1344.46,0.016451]],"symbol":"ETHUSD","type":"candles_1m_updates"}}
+```
+
+```json
+{"record_type":"candle","exchange":"gemini","market_type":"spot","symbol":"ETH-USD","raw_symbol":"ETHUSD","recv_ts_ns":1797432420725498000,"event_ts_us":1797432420725498,"recv_seq":13,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797432360000000,"open":"1340.17","high":"1344.46","low":"1340.17","close":"1344.46","vol_base":"0.016451"}
+```
+<!-- /samples -->
+
 ## Known limits
 
 - Order book rows carry no exchange time or sequence.

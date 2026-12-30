@@ -12,6 +12,42 @@ Exchange name in archives and options: `poloniex` · Market: spot · Symbols: `B
 
 Messages that are not converted are archived all the same; `read --raw` shows them. Field meanings: [canonical schema](../spec/canonical.md).
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1798359631444,"us":1798359631444837,"v":"poloniex","c":"spot2","m":{"channel":"trades","data":[{"symbol":"DASH_USDT","amount":"71.365045","quantity":"2.37725","takerSide":"buy","createTime":1798359631428,"price":"30.02","id":"140809609","ts":1798359631438}]}}
+```
+
+```json
+{"record_type":"trade","exchange":"poloniex","market_type":"spot","symbol":"DASH-USDT","raw_symbol":"DASH_USDT","recv_ts_ns":1798359631444837000,"event_ts_us":1798359631428000,"recv_seq":3,"sub_idx":0,"trade_id":"140809609","price":"30.02","base_qty":"2.37725","quote_qty":"71.365045","side":1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1798359631581,"us":1798359631581253,"v":"poloniex","c":"spot1","m":{"channel":"book","data":[{"symbol":"ASTEROIDETH_USDT","createTime":1798359297653,"asks":[["0.00107","4627.22"],["0.003333","1088.42"],"… 3 more"],"bids":[],"id":23694924,"ts":1798359297690}]}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"poloniex","market_type":"spot","symbol":"ASTEROIDETH-USDT","raw_symbol":"ASTEROIDETH_USDT","recv_ts_ns":1798359631581253000,"event_ts_us":1798359297653000,"recv_seq":5,"sub_idx":0,"is_snapshot":true,"depth_limit":5,"seq_start":23694924,"seq_end":23694924,"bids":[],"asks":[["0.00107","4627.22"],["0.003333","1088.42"],"… 3 more"]}
+```
+
+**spot · ticker**
+
+```json
+{"r":1798359632616,"us":1798359632616019,"v":"poloniex","c":"spot3","m":{"channel":"ticker","data":[{"symbol":"MANTRA_USDT","startTime":1798272060000,"open":"0.00114","high":"0.00114","low":"0.00114","close":"0.00114","quantity":"0","amount":"0","tradeCount":0,"dailyChange":"0","markPrice":"0.0012","closeTime":1798358479278,"ts":1798359632606}]}}
+```
+
+```json
+{"record_type":"ticker","exchange":"poloniex","market_type":"spot","symbol":"MANTRA-USDT","raw_symbol":"MANTRA_USDT","recv_ts_ns":1798359632616019000,"event_ts_us":1798359632606000,"recv_seq":10,"sub_idx":0,"last_px":"0.00114","open_24h":"0.00114","high_24h":"0.00114","low_24h":"0.00114","vol_24h_base":"0","turnover_24h_quote":"0","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## Collecting notes
 
 - By default every trading symbol is asked. The symbol list is read again every six hours.

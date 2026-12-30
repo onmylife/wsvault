@@ -11,6 +11,32 @@
 
 변환하지 않는 메시지도 원본은 그대로 보관되며 `read --raw`로 볼 수 있습니다. 필드의 뜻은 [Canonical 스키마](../spec/canonical.md)에 있습니다.
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1798359634491,"us":1798359634491416,"v":"toobit","c":"spot3","m":{"symbol":"O1USDT","symbolName":"O1USDT","topic":"trade","params":{"realtimeInterval":"24h","binary":"false"},"data":[{"v":"5011380485570587344","t":1798359634373,"p":"0.18362","q":"50","m":false}],"f":false,"sendTime":1798359634468}}
+```
+
+```json
+{"record_type":"trade","exchange":"toobit","market_type":"spot","symbol":"O1-USDT","raw_symbol":"O1USDT","recv_ts_ns":1798359634491416000,"event_ts_us":1798359634373000,"recv_seq":4,"sub_idx":0,"trade_id":"5011380485570587344","price":"0.18362","base_qty":"50","quote_qty":"9.181","side":0,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1798359637437,"us":1798359637437272,"v":"toobit","c":"spot4","m":{"symbol":"W3FUSDT","symbolName":"W3FUSDT","topic":"depth","params":{"realtimeInterval":"24h","binary":"false"},"data":[{"e":301,"s":"W3FUSDT","t":1798359514535,"v":"1798359514654_0.000000000000000001","b":[["0.48967","14.225"],["0.48512","11.364"],"… 14 more"],"a":[["0.49375","14.023"],["0.50035","15.617"],"… 13 more"],"o":0}],"f":true,"sendTime":1798359637428}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"toobit","market_type":"spot","symbol":"W3F-USDT","raw_symbol":"W3FUSDT","recv_ts_ns":1798359637437272000,"event_ts_us":1798359514535000,"recv_seq":7,"sub_idx":0,"is_snapshot":true,"bids":[["0.48967","14.225"],["0.48512","11.364"],"… 14 more"],"asks":[["0.49375","14.023"],["0.50035","15.617"],"… 13 more"]}
+```
+<!-- /samples -->
+
 ## 수집할 때 알아둘 점
 
 - 기본은 거래 중인 모든 종목입니다. 종목 목록은 6시간마다 다시 읽습니다. 현물만 받습니다. 같은 목록의 무기한 계약(`BTC-SWAP-USDT`)은 받지 않습니다.

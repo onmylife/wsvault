@@ -15,6 +15,42 @@ Exchange name in archives and options: `bitmart` · Market: spot · Symbols: `BT
 
 Messages that are not converted are archived all the same; `read --raw` shows them. Field meanings: [canonical schema](../spec/canonical.md).
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1798359766993,"us":1798359766993294,"v":"bitmart","c":"spot","m":{"data":[{"ms_t":1798359766979,"price":"49675.32","s_t":1798359766,"side":"buy","size":"0.02651","symbol":"BTC_USDT"}],"table":"spot/trade"}}
+```
+
+```json
+{"record_type":"trade","exchange":"bitmart","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTC_USDT","recv_ts_ns":1798359766993294000,"event_ts_us":1798359766979000,"recv_seq":5,"sub_idx":0,"trade_id":"1798359766979000_0","price":"49675.32","base_qty":"0.02651","quote_qty":"1316.8927332","side":1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1798359766859,"us":1798359766859387,"v":"bitmart","c":"spot","m":{"data":[{"asks":[["49675.34","2.97759"],["49675.35","0.37292"],"… 3 more"],"bids":[["49675.31","2.66070"],["49675.30","0.20091"],"… 3 more"],"ms_t":1798359766852,"symbol":"BTC_USDT"}],"table":"spot/depth5"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bitmart","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTC_USDT","recv_ts_ns":1798359766859387000,"event_ts_us":1798359766852000,"recv_seq":2,"sub_idx":0,"is_snapshot":true,"depth_limit":5,"bids":[["49675.31","2.66070"],["49675.30","0.20091"],"… 3 more"],"asks":[["49675.34","2.97759"],["49675.35","0.37292"],"… 3 more"]}
+```
+
+**spot · ticker**
+
+```json
+{"r":1798359766859,"us":1798359766859394,"v":"bitmart","c":"spot","m":{"data":[{"ask_px":"49675.34","ask_sz":"3.23497","base_volume_24h":"3959.41308","bid_px":"49675.31","bid_sz":"3.27762","fluctuation":"+0.0097","high_24h":"49733.95","last_price":"49675.33","low_24h":"48688.02","ms_t":1798359765691,"open_24h":"49198.48","quote_volume_24h":"195289968.00","s_t":1798359765,"symbol":"BTC_USDT"}],"table":"spot/ticker"}}
+```
+
+```json
+{"record_type":"ticker","exchange":"bitmart","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTC_USDT","recv_ts_ns":1798359766859394000,"event_ts_us":1798359765691000,"recv_seq":4,"sub_idx":0,"last_px":"49675.33","bid_px":"49675.31","bid_qty":"3.27762","ask_px":"49675.34","ask_qty":"3.23497","open_24h":"49198.48","high_24h":"49733.95","low_24h":"48688.02","vol_24h_base":"3959.41308","turnover_24h_quote":"195289968.00","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## Collecting notes
 
 - The host of the symbol list (`api-cloud.bitmart.com`) has no address in public DNS (2026-12-27), so the built-in collector subscribes BTC-USDT only.

@@ -12,6 +12,42 @@ Exchange name in archives and options: `bitrue` · Market: spot · Symbols: `btc
 
 Messages that are not converted are archived all the same; `read --raw` shows them. Field meanings: [canonical schema](../spec/canonical.md).
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1798428018676,"us":1798428018676773,"v":"bitrue","c":"spot2","m":{"channel":"market_bnbusd1_trade_ticker","tick":{"data":[{"id":73161405,"price":460.81,"amount":17.510,"side":"SELL","vol":0.038,"ts":1798428017842,"ds":"2026-12-28 11:20:17"}]},"ts":1798428018576}}
+```
+
+```json
+{"record_type":"trade","exchange":"bitrue","market_type":"spot","symbol":"BNB-USD1","raw_symbol":"bnbusd1","recv_ts_ns":1798428018676773000,"event_ts_us":1798428017842000,"recv_seq":1,"sub_idx":0,"trade_id":"73161405","price":"460.81","base_qty":"0.038","quote_qty":"17.51078","side":0,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1798428021850,"us":1798428021850404,"v":"bitrue","c":"spot10","m":{"channel":"market_xanusdt_depth_step0","tick":{"buys":[["0.00089",1200,1200,1.068,0.00089,1.068]],"asks":[["0.01274",11035,11035,140.585,0.01274,140.585],["0.01819",220,11255,4.001,0.01285,144.586],"… 4 more"]},"ts":1798428021361}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bitrue","market_type":"spot","symbol":"XAN-USDT","raw_symbol":"xanusdt","recv_ts_ns":1798428021850404000,"event_ts_us":1798428021361000,"recv_seq":4,"sub_idx":0,"is_snapshot":true,"bids":[["0.00089","1200"]],"asks":[["0.01274","11035"],["0.01819","220"],"… 4 more"]}
+```
+
+**spot · ticker**
+
+```json
+{"r":1798397787303,"us":1798397787303456,"v":"bitrue","c":"spot11","m":{"tick":{"amount":225088.895,"rose":-0.0032,"close":0.8054,"vol":279967.8,"high":0.8099,"low":0.7955,"open":0.808},"channel":"market_xrpusdc_ticker","ts":1798397787269}}
+```
+
+```json
+{"record_type":"ticker","exchange":"bitrue","market_type":"spot","symbol":"XRP-USDC","raw_symbol":"xrpusdc","recv_ts_ns":1798397787303456000,"event_ts_us":1798397787269000,"recv_seq":0,"sub_idx":0,"last_px":"0.8054","open_24h":"0.808","high_24h":"0.8099","low_24h":"0.7955","vol_24h_base":"279967.8","turnover_24h_quote":"225088.895","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## Collecting notes
 
 - By default every trading symbol is asked. The symbol list is read again every six hours.

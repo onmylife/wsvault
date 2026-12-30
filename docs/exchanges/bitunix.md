@@ -13,6 +13,42 @@
 
 변환하지 않는 메시지도 원본은 그대로 보관되며 `read --raw`로 볼 수 있습니다. 필드의 뜻은 [Canonical 스키마](../spec/canonical.md)에 있습니다.
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**무기한 · trade**
+
+```json
+{"r":1798427890798,"us":1798427890798403,"v":"bitunix","c":"perp2","m":{"ch":"trade","symbol":"BNBUSD","ts":1798427890792,"data":[{"t":"2026-12-28T03:18:10Z","p":"460.14","v":"16.25","s":"sell"}]}}
+```
+
+```json
+{"record_type":"trade","exchange":"bitunix","market_type":"perp","symbol":"BNB-USD","raw_symbol":"BNBUSD","recv_ts_ns":1798427890798403000,"event_ts_us":1798427890000000,"recv_seq":9,"sub_idx":0,"trade_id":"1798427890000000_0","price":"460.14","side":-1,"is_snapshot":false}
+```
+
+**무기한 · orderbook**
+
+```json
+{"r":1798427890482,"us":1798427890482489,"v":"bitunix","c":"perp8","m":{"ch":"depth_book15","symbol":"TRXUSDC","ts":1798427890476,"data":{"b":[["0.28515","57028"],["0.28513","51995"],"… 13 more"],"a":[["0.28527","63989"],["0.28528","39799"],"… 13 more"]}}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bitunix","market_type":"perp","symbol":"TRX-USDC","raw_symbol":"TRXUSDC","recv_ts_ns":1798427890482489000,"event_ts_us":1798427890476000,"recv_seq":0,"sub_idx":0,"is_snapshot":true,"depth_limit":15,"bids":[["0.28515","57028"],["0.28513","51995"],"… 13 more"],"asks":[["0.28527","63989"],["0.28528","39799"],"… 13 more"]}
+```
+
+**무기한 · ticker**
+
+```json
+{"r":1798427890587,"us":1798427890587904,"v":"bitunix","c":"perp6","m":{"ch":"ticker","symbol":"OKBUSDT","ts":1798427890581,"data":{"s":"OKBUSDT","o":"82.81","la":"83.3","h":"84.97","l":"82.79","b":"3981.02","q":"334188.9128","r":"0.5917159763"}}}
+```
+
+```json
+{"record_type":"ticker","exchange":"bitunix","market_type":"perp","symbol":"OKB-USDT","raw_symbol":"OKBUSDT","recv_ts_ns":1798427890587904000,"event_ts_us":1798427890581000,"recv_seq":6,"sub_idx":0,"last_px":"83.3","open_24h":"82.81","high_24h":"84.97","low_24h":"82.79","vol_24h_base":"3981.02","turnover_24h_quote":"334188.9128","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## 수집할 때 알아둘 점
 
 - 기본은 거래 중인 모든 종목입니다. 종목 목록은 6시간마다 다시 읽습니다.

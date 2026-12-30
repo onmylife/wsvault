@@ -57,6 +57,52 @@ Sample (2026-12-18, 10:00 UTC hour): 43,028 rows, 0 rows not normalized.
 | `interval` | interval |
 | `[open time, open, high, low, close, volume]` | open_ts_us, open, high, low, close, vol_base |
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1797440289853,"us":1797440289853056,"v":"bitvavo","c":"btc","m":{"event":"trade","id":"00000000-0000-0431-0000-000003be1f27","amount":"0.00014256","price":"40097","timestamp":1797440289728,"market":"BTC-EUR","side":"buy","timestampNs":1797440289728652532}}
+```
+
+```json
+{"record_type":"trade","exchange":"bitvavo","market_type":"spot","symbol":"BTC-EUR","raw_symbol":"BTC-EUR","recv_ts_ns":1797440289853056000,"event_ts_us":1797440289728652,"recv_seq":8,"sub_idx":0,"trade_id":"00000000-0000-0431-0000-000003be1f27","price":"40097","base_qty":"0.00014256","quote_qty":"5.71622832","side":1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1797440286617,"us":1797440286617193,"v":"bitvavo","c":"btc","m":{"event":"book","market":"BTC-EUR","nonce":485910450,"bids":[["40090.00","0"],["39945.00","0"],"… 5 more"],"asks":[["40090.00","0.35867800"],["40091.00","0.70831845"],"… 4 more"],"timestamp":1797440286496105187}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bitvavo","market_type":"spot","symbol":"BTC-EUR","raw_symbol":"BTC-EUR","recv_ts_ns":1797440286617193000,"event_ts_us":1797440286496105,"recv_seq":3,"sub_idx":0,"is_snapshot":false,"seq_start":485910450,"seq_end":485910450,"bids":[["40090.00","0"],["40089.00","0.49351140"],"… 5 more"],"asks":[["40090.00","0.35867800"],["40091.00","0.70831845"],"… 4 more"]}
+```
+
+**spot · ticker**
+
+```json
+{"r":1797440287072,"us":1797440287072722,"v":"bitvavo","c":"btc","m":{"event":"ticker24h","data":[{"market":"BTC-EUR","timestamp":1797440283520,"open":"41784","high":"42525","low":"39822","last":"40093","bid":"40084","bidSize":"0.32427241","ask":"40085","askSize":"0.98830122","volume":"1932.82783315","volumeQuote":"79369035.46"}]}}
+```
+
+```json
+{"record_type":"ticker","exchange":"bitvavo","market_type":"spot","symbol":"BTC-EUR","raw_symbol":"BTC-EUR","recv_ts_ns":1797440287072722000,"event_ts_us":1797440283520000,"recv_seq":4,"sub_idx":0,"last_px":"40093","bid_px":"40084","bid_qty":"0.32427241","ask_px":"40085","ask_qty":"0.98830122","open_24h":"41784","high_24h":"42525","low_24h":"39822","vol_24h_base":"1932.82783315","turnover_24h_quote":"79369035.46","window_type":"rolling_24h"}
+```
+
+**spot · candle**
+
+```json
+{"r":1797440287075,"us":1797440287075713,"v":"bitvavo","c":"btc","m":{"event":"candle","market":"BTC-EUR","interval":"1m","candle":[[1797440280000,"40086","40093","40086","40091","0.16235121"]]}}
+```
+
+```json
+{"record_type":"candle","exchange":"bitvavo","market_type":"spot","symbol":"BTC-EUR","raw_symbol":"BTC-EUR","recv_ts_ns":1797440287075713000,"event_ts_us":1797440287075713,"recv_seq":5,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797440280000000,"open":"40086","high":"40093","low":"40086","close":"40091","vol_base":"0.16235121"}
+```
+<!-- /samples -->
+
 ## Known limits
 
 - That `side` is the taker's was checked by the price direction of trades at one time (6 of 2,827 the other way). A 1-minute candle's volume equals the minute's trades (335 of 361 minutes).

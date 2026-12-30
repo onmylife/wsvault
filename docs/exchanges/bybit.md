@@ -80,6 +80,122 @@
 | `u` | update_id |
 | `cts`, else `ts` | event_ts_us |
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**무기한 · orderbook**
+
+```json
+{"topic":"orderbook.500.BTCUSDT","type":"delta","ts":1674024184777,"data":{"s":"BTCUSDT","b":[["20999.50","2.053"],["20998.50","0.333"],"… 4 more"],"a":[["21001.50","0"],["21002.00","1.200"],"… 4 more"],"u":77,"seq":576}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bybit","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"BTCUSDT","recv_ts_ns":1674024184777000000,"event_ts_us":1674024184777000,"recv_seq":76,"sub_idx":0,"is_snapshot":false,"depth_limit":500,"seq_start":77,"seq_end":77,"bids":[["20999.50","2.053"],["20998.50","0.333"],"… 4 more"],"asks":[["21001.50","0"],["21002.00","1.200"],"… 4 more"]}
+```
+
+**무기한 · trade**
+
+```json
+{"r":1797462004895,"us":1797462004895842,"v":"bybit","c":"inverse","m":{"topic":"publicTrade.BTCUSD","type":"snapshot","ts":1797462004888,"data":[{"T":1797462004886,"s":"BTCUSD","S":"Buy","v":"500","p":"43813.50","L":"MinusTick","i":"4edeffa1-8d1f-564a-8b67-fc207d34e025","BT":false,"RPI":false,"seq":125131835517}]}}
+```
+
+```json
+{"record_type":"trade","exchange":"bybit","market_type":"perp","symbol":"BTC-USD","raw_symbol":"BTCUSD","recv_ts_ns":1797462004895842000,"event_ts_us":1797462004886000,"recv_seq":36,"sub_idx":0,"trade_id":"4edeffa1-8d1f-564a-8b67-fc207d34e025","price":"43813.50","quote_qty":"500","side":1,"is_snapshot":false,"raw_contracts":"500"}
+```
+
+**무기한 · ticker**
+
+```json
+{"r":1797462000320,"us":1797462000320078,"v":"bybit","c":"inverse","m":{"topic":"tickers.BTCUSD","type":"delta","data":{"symbol":"BTCUSD","ask1Price":"43823.10","ask1Size":"1500"},"cs":125131827727,"ts":1797462000285}}
+```
+
+```json
+{"record_type":"ticker","exchange":"bybit","market_type":"perp","symbol":"BTC-USD","raw_symbol":"BTCUSD","recv_ts_ns":1797462000320078000,"event_ts_us":1797462000285000,"recv_seq":22,"sub_idx":0,"bid_px":"43823.00","ask_px":"43823.10","window_type":"rolling_24h"}
+```
+
+**무기한 · derivative**
+
+```json
+{"r":1797463386350,"us":1797463386350465,"v":"bybit","c":"linear","m":{"topic":"allLiquidation.BTCUSDT","type":"snapshot","ts":1797463386344,"data":[{"T":1797463386338,"s":"BTCUSDT","S":"Sell","v":"0.001","p":"44204.50"}]}}
+```
+
+```json
+{"record_type":"derivative","exchange":"bybit","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"BTCUSDT","recv_ts_ns":1797463386350465000,"event_ts_us":1797463386338000,"recv_seq":48,"sub_idx":0,"sub_event":"liquidation","liq_side":-1,"liq_px":"44204.50","liq_base_qty":"0.001"}
+```
+
+**무기한 · candle**
+
+```json
+{"r":1797462004359,"us":1797462004359793,"v":"bybit","c":"inverse","m":{"topic":"kline.1.BTCUSD","data":[{"start":1797462000000,"end":1797462059999,"interval":"1","open":"43819.7","close":"43826.5","high":"43826.5","low":"43819.7","volume":"382","turnover":"0.00871618","confirm":false,"timestamp":1797462004352}],"ts":1797462004352,"type":"snapshot"}}
+```
+
+```json
+{"record_type":"candle","exchange":"bybit","market_type":"perp","symbol":"BTC-USD","raw_symbol":"BTCUSD","recv_ts_ns":1797462004359793000,"event_ts_us":1797462004352000,"recv_seq":34,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797462000000000,"open":"43819.7","high":"43826.5","low":"43819.7","close":"43826.5","vol_base":"0.00871618","turnover_quote":"382","is_closed":false}
+```
+
+**현물 · trade**
+
+```json
+{"r":1797462000101,"us":1797462000101154,"v":"bybit","c":"spot","m":{"topic":"publicTrade.BTCUSDT","ts":1797462000029,"type":"snapshot","data":[{"i":"2290000001308150018","T":1797462000027,"p":"43918","v":"0.000003","S":"Sell","seq":121883218467,"s":"BTCUSDT","BT":false,"RPI":false}]}}
+```
+
+```json
+{"record_type":"trade","exchange":"bybit","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTCUSDT","recv_ts_ns":1797462000101154000,"event_ts_us":1797462000027000,"recv_seq":11,"sub_idx":0,"trade_id":"2290000001308150018","price":"43918","base_qty":"0.000003","quote_qty":"0.131754","side":-1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1797462000100,"us":1797462000100997,"v":"bybit","c":"spot","m":{"topic":"orderbook.50.BTCUSDT","ts":1797462000000,"type":"delta","data":{"s":"BTCUSDT","b":[["43901.6","0.031924"],["43901.1","0"],"… 4 more"],"a":[["43922.1","0.091218"],["43923.1","0.022803"],"… 6 more"],"u":44447728,"seq":121883218385},"cts":1797461999998}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bybit","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTCUSDT","recv_ts_ns":1797462000100997000,"event_ts_us":1797461999998000,"recv_seq":8,"sub_idx":0,"is_snapshot":false,"depth_limit":50,"seq_start":44447728,"seq_end":44447728,"bids":[["43901.6","0.031924"],["43901.1","0"],"… 4 more"],"asks":[["43922.1","0.091218"],["43923.1","0.022803"],"… 6 more"]}
+```
+
+**현물 · ticker**
+
+```json
+{"r":1797462000211,"us":1797462000211533,"v":"bybit","c":"spot","m":{"topic":"tickers.BTCUSDT","ts":1797462000119,"type":"snapshot","cs":121883218793,"data":{"symbol":"BTCUSDT","lastPrice":"43915","highPrice24h":"45242.4","lowPrice24h":"42508.3","prevPrice24h":"45076.7","volume24h":"20287.80536","turnover24h":"890668828.3800506","price24hPcnt":"-0.0258","usdIndexPrice":""}}}
+```
+
+```json
+{"record_type":"ticker","exchange":"bybit","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTCUSDT","recv_ts_ns":1797462000211533000,"event_ts_us":1797462000119000,"recv_seq":17,"sub_idx":0,"last_px":"43915","open_24h":"45076.7","high_24h":"45242.4","low_24h":"42508.3","vol_24h_base":"20287.80536","turnover_24h_quote":"890668828.3800506","window_type":"rolling_24h"}
+```
+
+**현물 · candle**
+
+```json
+{"r":1797462000387,"us":1797462000387623,"v":"bybit","c":"spot","m":{"type":"snapshot","topic":"kline.1.BTCUSDT","data":[{"start":1797462000000,"end":1797462059999,"interval":"1","open":"43918","close":"43915","high":"43918","low":"43915","volume":"0.218683","turnover":"9603.8628192","confirm":false,"timestamp":1797462000381}],"ts":1797462000381}}
+```
+
+```json
+{"record_type":"candle","exchange":"bybit","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTCUSDT","recv_ts_ns":1797462000387623000,"event_ts_us":1797462000381000,"recv_seq":27,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797462000000000,"open":"43918","high":"43918","low":"43915","close":"43915","vol_base":"0.218683","turnover_quote":"9603.8628192","is_closed":false}
+```
+
+**무기한 · bbo**
+
+```json
+{"r":1797432406750,"local_ts_us":1797432406750055,"m":{"topic":"orderbook.1.ETHUSDT","ts":1797432406363,"type":"snapshot","data":{"s":"ETHUSDT","b":[["1344.59","97.02"]],"a":[["1344.6","1.25"]],"u":16333824,"seq":490383571413},"cts":1797432406360}}
+```
+
+```json
+{"record_type":"bbo","exchange":"bybit","market_type":"perp","symbol":"ETH-USDT","raw_symbol":"ETHUSDT","recv_ts_ns":1797432406750055000,"event_ts_us":1797432406360000,"recv_seq":1,"sub_idx":0,"bid_px":"1344.59","bid_qty":"97.02","ask_px":"1344.6","ask_qty":"1.25","mid_px":"1344.595","spread":"0.01","update_id":16333824}
+```
+
+**현물 · bbo**
+
+```json
+{"r":1797432406895,"local_ts_us":1797432406895961,"m":{"topic":"orderbook.1.ETHUSDT","ts":1797432406846,"type":"snapshot","data":{"s":"ETHUSDT","b":[["1345.36","5.51092"]],"a":[["1345.37","4.24059"]],"u":21697236,"seq":190726525185},"cts":1797432406841}}
+```
+
+```json
+{"record_type":"bbo","exchange":"bybit","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"ETHUSDT","recv_ts_ns":1797432406895961000,"event_ts_us":1797432406841000,"recv_seq":2,"sub_idx":0,"bid_px":"1345.36","bid_qty":"5.51092","ask_px":"1345.37","ask_qty":"4.24059","mid_px":"1345.365","spread":"0.01","update_id":21697236}
+```
+<!-- /samples -->
+
 ## 알려진 한계
 
 - 인버스 티커의 매수·매도 수량은 null입니다. 인버스 호가창 수량은 USD(`qty_quote`)입니다.

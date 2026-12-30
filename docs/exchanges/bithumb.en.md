@@ -102,6 +102,42 @@ KRW markets, BTC on BTC markets), quantities in the base currency.
 | — | update_id | `null` |
 | `tas`, `tbs` | (not used) | kept in the raw row only |
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · orderbook**
+
+```json
+{"r":1797300000138,"m":{"ty":"orderbook","cd":"KRW-GRAM","tas":9865.7758,"tbs":14387.9561,"obu":[{"ap":976,"bp":973,"as":229.2849,"bs":2804.2821},{"ap":978,"bp":972,"as":147.4447,"bs":5565.8598},"… 13 more"],"lv":1,"tms":1797300000093409,"st":"REALTIME"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bithumb","market_type":"spot","symbol":"GRAM-KRW","raw_symbol":"KRW-GRAM","recv_ts_ns":1797300000138000000,"event_ts_us":1797300000093409,"recv_seq":8,"sub_idx":0,"is_snapshot":true,"depth_limit":15,"bids":[["973","2804.2821"],["972","5565.8598"],"… 13 more"],"asks":[["976","229.2849"],["978","147.4447"],"… 13 more"]}
+```
+
+**spot · trade**
+
+```json
+{"r":1798530221256,"us":1798530221256439,"v":"bithumb","c":"trade+orderbook3","m":{"ty":"trade","cd":"KRW-CC","tp":116,"tv":636,"ab":"ASK","pcp":116,"c":"EVEN","cp":0,"td":"2026-12-29","ttm":"16:43:41","ttms":1798530221193,"sid":1798530221193602,"tms":1798530221237,"st":"REALTIME"}}
+```
+
+```json
+{"record_type":"trade","exchange":"bithumb","market_type":"spot","symbol":"CC-KRW","raw_symbol":"KRW-CC","recv_ts_ns":1798530221256439000,"event_ts_us":1798530221193000,"recv_seq":0,"sub_idx":0,"trade_id":"1798530221193602","price":"116","base_qty":"636","quote_qty":"73776","side":-1,"is_snapshot":false}
+```
+
+**spot · ticker**
+
+```json
+{"r":1798530233405,"us":1798530233405222,"v":"bithumb","c":"ticker1","m":{"ty":"ticker","cd":"KRW-MTL","op":235,"hp":240,"lp":231,"tp":234,"pcp":234,"c":"EVEN","cp":0,"scp":0,"cr":0E-8,"scr":0E-8,"tv":22,"atv":17815.44438267,"atv24h":185161.85731608,"atp":4173356.60508377,"atp24h":42245034.13755464,"tdt":"20261229","ttm":"164353","ttms":1798530233344,"ab":"BID","aav":12750.87763766,"abv":5064.56674501,"h52wp":677,"h52wdt":"2026-01-13","l52wp":199,"l52wdt":"2026-12-28","ms":"ACTIVE","its":false,"dd":"","mw":"NONE","tms":1798530233386,"st":"REALTIME"}}
+```
+
+```json
+{"record_type":"ticker","exchange":"bithumb","market_type":"spot","symbol":"MTL-KRW","raw_symbol":"KRW-MTL","recv_ts_ns":1798530233405222000,"event_ts_us":1798530233386000,"recv_seq":1,"sub_idx":0,"last_px":"234","last_qty":"22","open_24h":"235","high_24h":"240","low_24h":"231","vol_24h_base":"185161.85731608","turnover_24h_quote":"42245034.13755464","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## Known limits {#known-limits}
 
 - **Ticker open / high / low follow Bithumb's trading day**, which starts at 00:00 KST (15:00 UTC;

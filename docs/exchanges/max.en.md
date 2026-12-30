@@ -54,6 +54,52 @@ Sample (2026-12-18, 10:00 UTC hour): 49,366 rows, 0 rows not normalized.
 |---|---|
 | `k`: `ST` / `R` / `O`, `H`, `L`, `C` / `v` / `qv` / `x` | open_ts_us / interval / open, high, low, close / vol_base / turnover_quote / is_closed |
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1797440358308,"us":1797440358308345,"v":"max","c":"btc","m":{"c":"trade","M":"btctwd","e":"update","t":[{"p":"1422331.3","v":"0.005","T":1797440358246,"tr":"up","rpi":false}],"T":1797440358270}}
+```
+
+```json
+{"record_type":"trade","exchange":"max","market_type":"spot","symbol":"BTC-TWD","raw_symbol":"btctwd","recv_ts_ns":1797440358308345000,"event_ts_us":1797440358246000,"recv_seq":25,"sub_idx":0,"trade_id":"1797440358246_0","price":"1422331.3","base_qty":"0.005","quote_qty":"7111.6565","side":1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1797440285817,"us":1797440285817341,"v":"max","c":"btc","m":{"c":"book","M":"btcusdt","e":"update","a":[["42975.7","0.0036"],["43238.09","0"]],"b":[],"T":1797440285778,"fi":335601,"li":335601,"v":1797410730835}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"max","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"btcusdt","recv_ts_ns":1797440285817341000,"event_ts_us":1797440285778000,"recv_seq":10,"sub_idx":0,"is_snapshot":false,"seq_start":335601,"seq_end":335601,"bids":[],"asks":[["42975.7","0.0036"],["43238.09","0"]]}
+```
+
+**spot · ticker**
+
+```json
+{"r":1797440287422,"us":1797440287422944,"v":"max","c":"btc","m":{"c":"ticker","M":"btcusdt","e":"update","tk":{"M":"btcusdt","O":"45091.6","H":"45841.58","L":"42565.0","C":"42807.35","v":"14.7451","V":"14.7451"},"T":1797440287385}}
+```
+
+```json
+{"record_type":"ticker","exchange":"max","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"btcusdt","recv_ts_ns":1797440287422944000,"event_ts_us":1797440287385000,"recv_seq":15,"sub_idx":0,"last_px":"42807.35","open_24h":"45091.6","high_24h":"45841.58","low_24h":"42565.0","vol_24h_base":"14.7451","window_type":"rolling_24h"}
+```
+
+**spot · candle**
+
+```json
+{"r":1797588001086,"us":1797588001086623,"v":"max","c":"btc","m":{"c":"kline","M":"btcusdt","e":"update","T":1797588001042,"k":{"ST":1797587940000,"ET":1797587999999,"M":"btcusdt","R":"1m","O":"44400","H":"44400","L":"44400","C":"44400","v":"0","qv":"0","ti":158699435,"x":true}}}
+```
+
+```json
+{"record_type":"candle","exchange":"max","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"btcusdt","recv_ts_ns":1797588001086623000,"event_ts_us":1797588001042000,"recv_seq":27,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797587940000000,"open":"44400","high":"44400","low":"44400","close":"44400","vol_base":"0","turnover_quote":"0","is_closed":true}
+```
+<!-- /samples -->
+
 ## Known limits
 
 - That `tr` gives the taker's side was checked by the book side that shrank in the update right after each trade (up: ask shrank 849 times, bid 0; down: bid 663, ask 0). A 1-minute candle's volume equals the minute's trades (248 of 327 minutes).

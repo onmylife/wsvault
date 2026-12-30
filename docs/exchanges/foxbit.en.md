@@ -10,6 +10,42 @@
 
 The channel is n and o contains JSON text. Messages name an instrument only by its number (InstrumentId). Names come from the exchange's public list of 2026-12-29; a number not in the list stays a number. Indices start at zero. Trade [8] is 0 for buy and 1 for sell. Book [9] is 0 for bid and 1 for ask. Subscription rows form snapshots. Deltas retain event order and deletions require action=2 with zero size. Session highs and lows do not populate rolling fields.
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1797477061806,"us":1797477061806460,"v":"foxbit","c":"btc","m":{"m":3,"i":1817262,"n":"TradeDataUpdateEvent","o":"[[49806905,1,\"0.0019587\",\"258206.0\",15641091072,15641091217,1797477061487,2,1,false,0]]"}}
+```
+
+```json
+{"record_type":"trade","exchange":"foxbit","market_type":"spot","symbol":"BTC-BRL","raw_symbol":"btcbrl","recv_ts_ns":1797477061806460000,"event_ts_us":1797477061487000,"recv_seq":5,"sub_idx":0,"trade_id":"49806905","price":"258206.0","base_qty":"0.0019587","quote_qty":"505.7480922","side":-1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1797476400007,"us":1797476400007183,"v":"foxbit","c":"btc","m":{"m":3,"i":1817104,"n":"Level2UpdateEvent","o":"[[69543459,0,1797476399917,2,258223,0,258417,1,0,1]]"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"foxbit","market_type":"spot","symbol":"BTC-BRL","raw_symbol":"btcbrl","recv_ts_ns":1797476400007183000,"event_ts_us":1797476399917000,"recv_seq":3,"sub_idx":0,"is_snapshot":false,"seq_start":69543459,"seq_end":69543459,"bids":[],"asks":[["258417","0"]]}
+```
+
+**spot · ticker**
+
+```json
+{"r":1797476402763,"us":1797476402763357,"v":"foxbit","c":"btc","m":{"m":3,"i":1817130,"n":"Level1UpdateEvent","o":"{\"OMSId\":1,\"InstrumentId\":1,\"MarketId\":\"btcbrl\",\"BestBid\":258206,\"BestOffer\":258222,\"LastTradedPx\":2… (476 characters)"}}
+```
+
+```json
+{"record_type":"ticker","exchange":"foxbit","market_type":"spot","symbol":"BTC-BRL","raw_symbol":"btcbrl","recv_ts_ns":1797476402763357000,"event_ts_us":1797476403000000,"recv_seq":4,"sub_idx":0,"last_px":"258223","last_qty":"0.00076576","bid_px":"258206","ask_px":"258222","vol_24h_base":"128.08797156","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## Collecting notes
 
 - The built-in collector takes trades of every running instrument. Ticker and book (20 levels) are taken for bitcoin (number 1) only.

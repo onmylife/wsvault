@@ -10,6 +10,42 @@
 
 숫자 코드와 객체의 type을 대조합니다. 421은 체결 이력, 422는 실시간 체결입니다. S=0은 매수, 1은 매도입니다. 431은 가격별 BTC 잔량 스냅샷입니다. 티커의 D는 가격 변화량이므로 시각으로 읽지 않습니다. 티커·호가는 수신 시각을 씁니다. 100과 991은 제어 메시지입니다.
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1797476496662,"us":1797476496662035,"v":"btcturk","c":"btc","m":[422,{"D":"1797476496480","I":"100163842129585570","A":"0.0750567300","P":"2292998.0000000000","PS":"BTCTRY","S":0,"channel":"trade","event":"BTCTRY","type":422}]}
+```
+
+```json
+{"record_type":"trade","exchange":"btcturk","market_type":"spot","symbol":"BTC-TRY","raw_symbol":"BTCTRY","recv_ts_ns":1797476496662035000,"event_ts_us":1797476496480000,"recv_seq":4,"sub_idx":0,"trade_id":"100163842129585570","price":"2292998.0000000000","base_qty":"0.0750567300","quote_qty":"172104.93177654","side":1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1797476400525,"us":1797476400525623,"v":"btcturk","c":"btc","m":[431,{"CS":3737429,"PS":"BTCUSDT","AO":[{"A":"0.00279202","P":"44776"},{"A":"0.02995696","P":"44777"}],"BO":[{"A":"2.42463697","P":"44758"},{"A":"0.11592983","P":"44757"}],"channel":"orderbook","event":"BTCUSDT","type":431}]}
+```
+
+```json
+{"record_type":"orderbook","exchange":"btcturk","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTCUSDT","recv_ts_ns":1797476400525623000,"event_ts_us":1797476400525623,"recv_seq":2,"sub_idx":0,"is_snapshot":true,"bids":[["44758","2.42463697"],["44757","0.11592983"]],"asks":[["44776","0.00279202"],["44777","0.02995696"]]}
+```
+
+**현물 · ticker**
+
+```json
+{"r":1797476400144,"us":1797476400144031,"v":"btcturk","c":"btc","m":[402,{"B":"44757","A":"44776","BA":"0.11592983","AA":"0.00279202","PS":"BTCUSDT","H":"45332","L":"42542","LA":"44825","O":"44839","V":"30.40822514","AV":"43483.441258780000","D":"-63","DP":"-0.03","DS":"USDT","NS":"BTC","PId":19,"channel":"ticker","event":"BTCUSDT","type":402}]}
+```
+
+```json
+{"record_type":"ticker","exchange":"btcturk","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTCUSDT","recv_ts_ns":1797476400144031000,"event_ts_us":1797476400144031,"recv_seq":1,"sub_idx":0,"last_px":"44825","bid_px":"44757","bid_qty":"0.11592983","ask_px":"44776","ask_qty":"0.00279202","open_24h":"44839","high_24h":"45332","low_24h":"42542","vol_24h_base":"30.40822514","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## 수집할 때 알아둘 점
 
 - 내장 수집기는 거래 중인 모든 종목의 체결을 받습니다. 호가와 시세는 `BTCTRY`와 `BTCUSDT`만 받습니다.

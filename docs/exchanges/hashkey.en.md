@@ -13,6 +13,32 @@ Exchange name in archives and options: `hashkey` · Market: spot · Symbols: `BT
 
 Messages that are not converted are archived all the same; `read --raw` shows them. Field meanings: [canonical schema](../spec/canonical.md).
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1798359647293,"us":1798359647293292,"v":"hashkey","c":"spot","m":{"symbol":"GRAMUSD","symbolName":"GRAMUSD","topic":"trade","params":{"realtimeInterval":"24h","binary":"false"},"data":[{"v":"4679240134597831985","t":1798359647027,"p":"0.722","q":"13.87","m":true}],"f":false,"sendTime":1798359647271,"channelId":"0e282afffedcc9ed-00000001-0004cebc-0b9511446226dc41-026fb788","site":"hk","shared":false}}
+```
+
+```json
+{"record_type":"trade","exchange":"hashkey","market_type":"spot","symbol":"GRAM-USD","raw_symbol":"GRAMUSD","recv_ts_ns":1798359647293292000,"event_ts_us":1798359647027000,"recv_seq":6,"sub_idx":0,"trade_id":"4679240134597831985","price":"0.722","base_qty":"13.87","quote_qty":"10.01414","side":-1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1798359642062,"us":1798359642062123,"v":"hashkey","c":"spot","m":{"symbol":"APTHKD","symbolName":"APTHKD","topic":"depth","params":{"realtimeInterval":"24h","binary":"false"},"data":[{"e":301,"s":"APTHKD","t":1798359630197,"v":"0_18","b":[["2.69","143"],["2.67","214"],"… 21 more"],"a":[["2.7","143"],["2.72","214"],"… 21 more"],"o":0}],"f":true,"sendTime":1798359642040,"channelId":"0e282afffedcc9ed-00000001-0004cebc-0b9511446226dc41-026fb788","site":"hk","shared":false}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"hashkey","market_type":"spot","symbol":"APT-HKD","raw_symbol":"APTHKD","recv_ts_ns":1798359642062123000,"event_ts_us":1798359630197000,"recv_seq":3,"sub_idx":0,"is_snapshot":true,"bids":[["2.69","143"],["2.67","214"],"… 21 more"],"asks":[["2.7","143"],["2.72","214"],"… 21 more"]}
+```
+<!-- /samples -->
+
 ## Collecting notes
 
 - By default every trading symbol is asked. The symbol list is read again every six hours. Spot only: the perpetuals of the same list (`BTCUSDT-PERPETUAL`) are not taken.

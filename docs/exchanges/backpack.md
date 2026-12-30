@@ -64,6 +64,102 @@
 | `t` (ISO, UTC) | open_ts_us |
 | `o`, `h`, `l`, `c` / `v` / `n` / `X` | open, high, low, close / vol_base / trade_count / is_closed |
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**무기한 · trade**
+
+```json
+{"r":1797442231699,"us":1797442231699232,"v":"backpack","c":"btc","m":{"data":{"E":1797442231694058,"T":1797442231693000,"a":"88015480654","b":"88015480182","e":"trade","m":true,"p":"42866.3","q":"0.00002","s":"BTC_USDC_PERP","t":101539015},"stream":"trade.BTC_USDC_PERP"}}
+```
+
+```json
+{"record_type":"trade","exchange":"backpack","market_type":"perp","symbol":"BTC-USDC","raw_symbol":"BTC_USDC_PERP","recv_ts_ns":1797442231699232000,"event_ts_us":1797442231693000,"recv_seq":15,"sub_idx":0,"trade_id":"101539015","price":"42866.3","base_qty":"0.00002","quote_qty":"0.857326","side":-1,"is_snapshot":false}
+```
+
+**무기한 · bbo**
+
+```json
+{"r":1797442219124,"us":1797442219124659,"v":"backpack","c":"btc","m":{"data":{"A":"0.21770","B":"0.15747","E":1797442219044375,"T":1797442219044151,"a":"42844.2","b":"42844.1","e":"bookTicker","s":"BTC_USDC_PERP","u":8974232096},"stream":"bookTicker.BTC_USDC_PERP"}}
+```
+
+```json
+{"record_type":"bbo","exchange":"backpack","market_type":"perp","symbol":"BTC-USDC","raw_symbol":"BTC_USDC_PERP","recv_ts_ns":1797442219124659000,"event_ts_us":1797442219044151,"recv_seq":0,"sub_idx":0,"bid_px":"42844.1","bid_qty":"0.15747","ask_px":"42844.2","ask_qty":"0.21770","mid_px":"42844.15","spread":"0.1","update_id":8974232096}
+```
+
+**무기한 · orderbook**
+
+```json
+{"r":1797442219125,"us":1797442219125388,"v":"backpack","c":"btc","m":{"data":{"E":1797442219073634,"T":1797442219061359,"U":8974232073,"a":[["42844.2","0.21770"],["42845.8","0.02661"],"… 2 more"],"b":[["41558.8","0.00490"],["42839.5","0.00000"],"… 5 more"],"e":"depth","s":"BTC_USDC_PERP","u":8974232100},"stream":"depth.200ms.BTC_USDC_PERP"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"backpack","market_type":"perp","symbol":"BTC-USDC","raw_symbol":"BTC_USDC_PERP","recv_ts_ns":1797442219125388000,"event_ts_us":1797442219061359,"recv_seq":2,"sub_idx":0,"is_snapshot":false,"seq_start":8974232073,"seq_end":8974232100,"bids":[["42840.5","0.04933"],["42840.4","0.01750"],"… 5 more"],"asks":[["42844.2","0.21770"],["42845.8","0.02661"],"… 2 more"]}
+```
+
+**무기한 · derivative**
+
+```json
+{"r":1797442277067,"us":1797442277067441,"v":"backpack","c":"btc","m":{"data":{"E":1797442277062503,"e":"openInterest","o":"187.99058000000000000000000000","s":"BTC_USDC_PERP"},"stream":"openInterest.BTC_USDC_PERP"}}
+```
+
+```json
+{"record_type":"derivative","exchange":"backpack","market_type":"perp","symbol":"BTC-USDC","raw_symbol":"BTC_USDC_PERP","recv_ts_ns":1797442277067441000,"event_ts_us":1797442277062503,"recv_seq":28,"sub_idx":0,"sub_event":"open_interest","open_interest_base":"187.99058000000000000000000000"}
+```
+
+**무기한 · candle**
+
+```json
+{"r":1797442260364,"us":1797442260364458,"v":"backpack","c":"btc","m":{"data":{"E":1797442260358779,"e":"kline","s":"BTC_USDC_PERP","T":"2026-12-16T17:31:00","X":true,"c":"42838.3","h":"42875.0","l":"42838.3","n":3,"o":"42866.3","t":"2026-12-16T17:30:00","v":"0.00524"},"stream":"kline.1m.BTC_USDC_PERP"}}
+```
+
+```json
+{"record_type":"candle","exchange":"backpack","market_type":"perp","symbol":"BTC-USDC","raw_symbol":"BTC_USDC_PERP","recv_ts_ns":1797442260364458000,"event_ts_us":1797442260358779,"recv_seq":27,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797442200000000,"open":"42866.3","high":"42875.0","low":"42838.3","close":"42838.3","vol_base":"0.00524","trade_count":3,"is_closed":true}
+```
+
+**현물 · trade**
+
+```json
+{"r":1797442246599,"us":1797442246599711,"v":"backpack","c":"btc","m":{"data":{"E":1797442246595040,"T":1797442246593000,"a":"88015521773","b":"88015518515","e":"trade","m":true,"p":"42868.6","q":"0.00311","s":"BTC_USDC","t":14500922},"stream":"trade.BTC_USDC"}}
+```
+
+```json
+{"record_type":"trade","exchange":"backpack","market_type":"spot","symbol":"BTC-USDC","raw_symbol":"BTC_USDC","recv_ts_ns":1797442246599711000,"event_ts_us":1797442246593000,"recv_seq":24,"sub_idx":0,"trade_id":"14500922","price":"42868.6","base_qty":"0.00311","quote_qty":"133.321346","side":-1,"is_snapshot":false}
+```
+
+**현물 · bbo**
+
+```json
+{"r":1797442219125,"us":1797442219125349,"v":"backpack","c":"btc","m":{"data":{"A":"0.37535","B":"0.01772","E":1797442219054705,"T":1797442219054467,"a":"42854.8","b":"42854.7","e":"bookTicker","s":"BTC_USDC","u":4909456629},"stream":"bookTicker.BTC_USDC"}}
+```
+
+```json
+{"record_type":"bbo","exchange":"backpack","market_type":"spot","symbol":"BTC-USDC","raw_symbol":"BTC_USDC","recv_ts_ns":1797442219125349000,"event_ts_us":1797442219054467,"recv_seq":1,"sub_idx":0,"bid_px":"42854.7","bid_qty":"0.01772","ask_px":"42854.8","ask_qty":"0.37535","mid_px":"42854.75","spread":"0.1","update_id":4909456629}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1797442219125,"us":1797442219125413,"v":"backpack","c":"btc","m":{"data":{"E":1797442219073742,"T":1797442219065446,"U":4909456619,"a":[["42856.5","0.00000"],["42857.9","0.00341"],"… 9 more"],"b":[["42842.7","0.00000"],["42854.7","0.01772"]],"e":"depth","s":"BTC_USDC","u":4909456633},"stream":"depth.200ms.BTC_USDC"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"backpack","market_type":"spot","symbol":"BTC-USDC","raw_symbol":"BTC_USDC","recv_ts_ns":1797442219125413000,"event_ts_us":1797442219065446,"recv_seq":3,"sub_idx":0,"is_snapshot":false,"seq_start":4909456619,"seq_end":4909456633,"bids":[["42854.7","0.01772"],["42842.7","0.00000"]],"asks":[["42856.5","0.00000"],["42857.9","0.00341"],"… 9 more"]}
+```
+
+**현물 · candle**
+
+```json
+{"r":1797590520973,"us":1797590520973224,"v":"backpack","c":"spot","m":{"data":{"E":1797590520968227,"e":"kline","s":"BTC_USDC","T":"2026-12-18T10:42:00","X":true,"c":null,"h":null,"l":null,"n":0,"o":null,"t":"2026-12-18T10:41:00","v":null},"stream":"kline.1m.BTC_USDC"}}
+```
+
+```json
+{"record_type":"candle","exchange":"backpack","market_type":"spot","symbol":"BTC-USDC","raw_symbol":"BTC_USDC","recv_ts_ns":1797590520973224000,"event_ts_us":1797590520968227,"recv_seq":36,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797590460000000,"trade_count":0,"is_closed":true}
+```
+<!-- /samples -->
+
 ## 알려진 한계
 
 - `m`이 체결 방향을 정한다는 것은 직전 최우선 호가와의 비교로 확인했습니다(현물·무기한 2시간, 2,265건 중 반대 쪽 9건). 1분 캔들의 `v`·`n`은 그 분의 체결 합계·건수와 같습니다(마감된 717분 중 715분).

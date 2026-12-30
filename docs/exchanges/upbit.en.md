@@ -77,6 +77,52 @@ Sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 0 rows not 
 | `t` | event_ts_us |
 | — | update_id `null` |
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1797310801621,"envelope_version":2,"local_ts_us":1797310801621585,"recv_seq":58772850,"collector_id":"coin-wscol-a1:upbit","session_id":"1797240633456869908-424918","conn_epoch":10,"m":{"ty":"trade","cd":"KRW-LINK","tms":1797310801584,"td":"2026-12-15","ttm":"05:00:01","ttms":1797310801540,"tp":9290.00000000,"tv":33.93170660,"ab":"ASK","pcp":9300.00000000,"c":"FALL","cp":10.00000000,"sid":17973108015400000,"bap":9295,"bas":297.18149765,"bbp":9290,"bbs":6E-8,"st":"REALTIME"}}
+```
+
+```json
+{"record_type":"trade","exchange":"upbit","market_type":"spot","symbol":"LINK-KRW","raw_symbol":"KRW-LINK","recv_ts_ns":1797310801621585000,"event_ts_us":1797310801540000,"recv_seq":61,"sub_idx":0,"trade_id":"17973108015400000","price":"9290.00000000","base_qty":"33.93170660","quote_qty":"315225.554314","side":-1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1797303600017,"envelope_version":2,"local_ts_us":1797303600017806,"recv_seq":52418401,"collector_id":"coin-wscol-a1:upbit","session_id":"1797240633456869908-424918","conn_epoch":10,"m":{"ty":"orderbook","cd":"USDT-YB","tms":1797303599939,"tas":383.67839203,"tbs":313149142.17315245,"obu":[{"ap":0.08,"bp":0.05705,"as":48.80057563,"bs":11870.427},{"ap":0.1,"bp":0.05704,"as":20,"bs":3969.4090866},"… 28 more"],"st":"REALTIME","lv":0}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"upbit","market_type":"spot","symbol":"YB-USDT","raw_symbol":"USDT-YB","recv_ts_ns":1797303600017806000,"event_ts_us":1797303599939000,"recv_seq":0,"sub_idx":0,"is_snapshot":true,"depth_limit":30,"bids":[["0.05705","11870.427"],["0.05704","3969.4090866"],"… 20 more"],"asks":[["0.08","48.80057563"],["0.1","20"],"… 11 more"]}
+```
+
+**spot · ticker**
+
+```json
+{"r":1797310803031,"envelope_version":2,"local_ts_us":1797310803031671,"recv_seq":58774134,"collector_id":"coin-wscol-a1:upbit","session_id":"1797240633456869908-424918","conn_epoch":6,"m":{"ty":"ticker","cd":"BTC-EDEN","op":0.00000353,"hp":0.00000397,"lp":0.00000305,"tp":0.00000383,"pcp":0.00000347,"atp":7.4731129475537683,"c":"RISE","cp":3.6E-7,"scp":3.6E-7,"cr":0.1037463977,"scr":0.1037463977,"ab":"ASK","tv":389.02226299,"atv":2197626.51841609,"tdt":"20261215","ttm":"045749","ttms":1797310669374,"aav":1031598.17607934,"abv":1166028.34233675,"h52wp":0.00000482,"h52wdt":"2026-12-14","l52wp":5.9E-7,"l52wdt":"2026-08-25","ms":"ACTIVE","its":false,"dd":null,"mw":"NONE","tms":1797310802984,"atp24h":21.49782631,"atv24h":6428005.04351983,"st":"REALTIME"}}
+```
+
+```json
+{"record_type":"ticker","exchange":"upbit","market_type":"spot","symbol":"EDEN-BTC","raw_symbol":"BTC-EDEN","recv_ts_ns":1797310803031671000,"event_ts_us":1797310802984000,"recv_seq":65,"sub_idx":0,"last_px":"0.00000383","last_qty":"389.02226299","open_24h":"0.00000353","high_24h":"0.00000397","low_24h":"0.00000305","vol_24h_base":"6428005.04351983","turnover_24h_quote":"21.49782631","window_type":"rolling_24h"}
+```
+
+**spot · candle**
+
+```json
+{"r":1797432412089,"local_ts_us":1797432412089820,"m":{"ty":"candle.1s","cd":"KRW-ETH","cdttmu":"2026-12-16T14:46:51","cdttmk":"2026-12-16T23:46:51","op":1848000.00000000,"hp":1848000.00000000,"lp":1848000.00000000,"tp":1848000.00000000,"catv":0.02380000,"catp":43982.40000000,"tms":1797432411887,"st":"REALTIME"}}
+```
+
+```json
+{"record_type":"candle","exchange":"upbit","market_type":"spot","symbol":"ETH-KRW","raw_symbol":"KRW-ETH","recv_ts_ns":1797432412089820000,"event_ts_us":1797432411887000,"recv_seq":7,"sub_idx":0,"interval":"1s","interval_sec":1,"open_ts_us":1797432411000000,"open":"1848000.00000000","high":"1848000.00000000","low":"1848000.00000000","close":"1848000.00000000","vol_base":"0.02380000","turnover_quote":"43982.40000000"}
+```
+<!-- /samples -->
+
 ## Known limits
 
 - `open_24h`, `high_24h`, `low_24h` are the exchange trading day from 00:00 UTC, not a rolling 24 hours; the volumes are rolling 24 hours. `window_type` is `rolling_24h`.

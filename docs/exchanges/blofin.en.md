@@ -19,6 +19,62 @@ wsvault read --summary blofin_perp_20261218T030000Z.jsonl
 wsvault read blofin_perp_20261218T030000Z.jsonl --limit 5
 ```
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**perp · trade**
+
+```json
+{"t":1797476402191025,"v":"blofin","s":"swap","p":"{\"arg\":{\"channel\":\"trades\",\"instId\":\"BTC-USDT\"},\"data\":[{\"instId\":\"BTC-USDT\",\"tradeId\":\"54051558873\"… (166 characters)"}
+```
+
+```json
+{"record_type":"trade","exchange":"blofin","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"BTC-USDT","recv_ts_ns":1797476402191025000,"event_ts_us":1797476402170000,"recv_seq":3,"sub_idx":0,"trade_id":"54051558873","price":"44755.1","base_qty":"0.003","quote_qty":"134.2653","side":1,"is_snapshot":false,"raw_contracts":"3"}
+```
+
+**perp · orderbook**
+
+```json
+{"t":1797476400194402,"v":"blofin","s":"swap","p":"{\"arg\":{\"channel\":\"books5\",\"instId\":\"BTC-USDT\"},\"action\":\"snapshot\",\"data\":{\"asks\":[[\"44754.8\",\"2346… (285 characters)"}
+```
+
+```json
+{"record_type":"orderbook","exchange":"blofin","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"BTC-USDT","recv_ts_ns":1797476400194402000,"event_ts_us":1797476399874000,"recv_seq":0,"sub_idx":0,"is_snapshot":true,"depth_limit":5,"bids":[["44754.7","3.272"],["44754.6","0.004"],"… 3 more"],"asks":[["44754.8","2.346"],["44754.9","0.262"],"… 3 more"]}
+```
+
+**perp · ticker**
+
+```json
+{"t":1797476400354946,"v":"blofin","s":"swap","p":"{\"arg\":{\"channel\":\"tickers\",\"instId\":\"BTC-USDT\"},\"data\":[{\"askPrice\":\"44754.8\",\"askSize\":\"2346\",\"bid… (322 characters)"}
+```
+
+```json
+{"record_type":"ticker","exchange":"blofin","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"BTC-USDT","recv_ts_ns":1797476400354946000,"event_ts_us":1797476398529000,"recv_seq":1,"sub_idx":0,"last_px":"44754.7","last_qty":"0.0004","bid_px":"44754.7","bid_qty":"4.075","ask_px":"44754.8","ask_qty":"2.346","open_24h":"44816.3","high_24h":"45372.8","low_24h":"42487.6","vol_24h_base":"10880.6253","window_type":"rolling_24h"}
+```
+
+**perp · derivative**
+
+```json
+{"t":1797476417173267,"v":"blofin","s":"swap","p":"{\"arg\":{\"channel\":\"funding-rate\",\"instId\":\"BTC-USDT\"},\"data\":[{\"instId\":\"BTC-USDT\",\"fundingRate\":\"-0.000020511828067245386\",\"fundingTime\":\"1797494400000\"}]}"}
+```
+
+```json
+{"record_type":"derivative","exchange":"blofin","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"BTC-USDT","recv_ts_ns":1797476417173267000,"event_ts_us":1797476417173267,"recv_seq":5,"sub_idx":0,"sub_event":"mark_funding","funding_rate":"-0.000020511828067245386","next_funding_ts_us":1797494400000000}
+```
+
+**perp · candle**
+
+```json
+{"t":1797476400617020,"v":"blofin","s":"swap","p":"{\"arg\":{\"channel\":\"candle1m\",\"instId\":\"BTC-USDT\"},\"data\":[[\"1797476340000\",\"44752.6\",\"44754.7\",\"44747.9\",\"44754.7\",\"205.2\",\"0.2052\",\"9182.34955\",\"0\"]]}"}
+```
+
+```json
+{"record_type":"candle","exchange":"blofin","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"BTC-USDT","recv_ts_ns":1797476400617020000,"event_ts_us":1797476400617020,"recv_seq":2,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797476340000000,"open":"44752.6","high":"44754.7","low":"44747.9","close":"44754.7","vol_base":"0.2052","turnover_quote":"9182.34955","is_closed":false}
+```
+<!-- /samples -->
+
 ## Collecting notes
 
 - The address is `wss://openapi.blofin.com/ws/public`. Send the text `ping` every 20 seconds; `pong` comes back.

@@ -13,6 +13,42 @@
 
 Bid는 매수, Ask는 매도입니다. snapshot이 참일 때만 스냅샷입니다. 그 외에는 가격별 잔량 변경으로 읽습니다. heartbeat는 건너뜁니다.
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1798113600330,"us":1798113600330622,"v":"btcmarkets","c":"btc","m":{"marketId":"BTC-AUD","timestamp":"2026-12-24T12:00:00.265Z","tradeId":7010126692,"price":"74130.6","volume":"0.00093678","messageType":"trade","side":"Bid"}}
+```
+
+```json
+{"record_type":"trade","exchange":"btcmarkets","market_type":"spot","symbol":"BTC-AUD","raw_symbol":"BTC-AUD","recv_ts_ns":1798113600330622000,"event_ts_us":1798113600265000,"recv_seq":72,"sub_idx":0,"trade_id":"7010126692","price":"74130.6","base_qty":"0.00093678","quote_qty":"69.444063468","side":1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1798113600161,"us":1798113600161810,"v":"btcmarkets","c":"btc","m":{"marketId":"BTC-AUD","timestamp":"2026-12-24T12:00:00.100Z","snapshotId":1798113600100000,"bids":[["73948","0",0]],"asks":[],"messageType":"orderbookUpdate","checksum":"100126317"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"btcmarkets","market_type":"spot","symbol":"BTC-AUD","raw_symbol":"BTC-AUD","recv_ts_ns":1798113600161810000,"event_ts_us":1798113600100000,"recv_seq":31,"sub_idx":0,"is_snapshot":false,"seq_start":1798113600100000,"seq_end":1798113600100000,"checksum":100126317,"bids":[["73948","0"]],"asks":[]}
+```
+
+**현물 · ticker**
+
+```json
+{"r":1798113600333,"us":1798113600333070,"v":"btcmarkets","c":"btc","m":{"marketId":"BTC-AUD","timestamp":"2026-12-24T12:00:00.266Z","bestBid":"74085","bestAsk":"74130.6","lastPrice":"74130.6","volume24h":"10.03474227","volumeQte24h":"735619.6081223","price24h":"1478.61","pricePct24h":"2.04","messageType":"tick","low24h":"71131.56","high24h":"74213","snapshotId":1798113600265000}}
+```
+
+```json
+{"record_type":"ticker","exchange":"btcmarkets","market_type":"spot","symbol":"BTC-AUD","raw_symbol":"BTC-AUD","recv_ts_ns":1798113600333070000,"event_ts_us":1798113600266000,"recv_seq":74,"sub_idx":0,"last_px":"74130.6","bid_px":"74085","ask_px":"74130.6","high_24h":"74213","low_24h":"71131.56","vol_24h_base":"10.03474227","turnover_24h_quote":"735619.6081223","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## 수집할 때 알아둘 점
 
 - 내장 수집기는 거래 중인 모든 종목의 체결을 받습니다. 호가는 `BTC-AUD`, `ETH-AUD`, `SOL-AUD`, `XRP-AUD`, 시세는 `BTC-AUD`만 받습니다.

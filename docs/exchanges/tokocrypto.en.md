@@ -45,6 +45,42 @@ Sample (2026-12-18, 10:00 UTC hour): 68,208 rows, 0 rows not normalized.
 |---|---|
 | `c`, `o`, `h`, `l` / `v` / `q` | last_px, open_24h, high_24h, low_24h / vol_24h_base / turnover_24h_quote |
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1797638400000,"us":1797638400000000,"v":"tokocrypto","c":"btc","m":{"stream":"btcidr@aggTrade","data":{"s":"BTCIDR","a":8,"p":"10","q":"2","m":false,"T":1797638400000}}}
+```
+
+```json
+{"record_type":"trade","exchange":"tokocrypto","market_type":"spot","symbol":"BTC-IDR","raw_symbol":"BTCIDR","recv_ts_ns":1797638400000000000,"event_ts_us":1797638400000000,"recv_seq":19,"sub_idx":0,"trade_id":"8","price":"10","base_qty":"2","quote_qty":"20","side":1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1797638400000,"us":1797638400000000,"v":"tokocrypto","c":"btc","m":{"stream":"btcidr@depth20@1000ms","data":{"lastUpdateId":7,"bids":[["10","2"]],"asks":[]}}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"tokocrypto","market_type":"spot","symbol":"BTC-IDR","raw_symbol":"BTCIDR","recv_ts_ns":1797638400000000000,"event_ts_us":1797638400000000,"recv_seq":18,"sub_idx":0,"is_snapshot":true,"depth_limit":20,"seq_start":7,"seq_end":7,"bids":[["10","2"]],"asks":[]}
+```
+
+**spot · ticker**
+
+```json
+{"r":1797443029465,"us":1797443029465543,"v":"tokocrypto","c":"btc","m":{"stream":"btcidr@miniTicker","data":{"e":"24hrMiniTicker","E":1797443029460,"s":"BTCIDR","c":"793649713.00","o":"830806237.00","h":"843871726.00","l":"786931533.00","v":"13.54048000","q":"10905119432.44"}}}
+```
+
+```json
+{"record_type":"ticker","exchange":"tokocrypto","market_type":"spot","symbol":"BTC-IDR","raw_symbol":"BTCIDR","recv_ts_ns":1797443029465543000,"event_ts_us":1797443029460000,"recv_seq":12,"sub_idx":0,"last_px":"793649713.00","open_24h":"830806237.00","high_24h":"843871726.00","low_24h":"786931533.00","vol_24h_base":"13.54048000","turnover_24h_quote":"10905119432.44","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## Known limits
 
 - That `m` sets the side was checked against the 1-second book just before each trade (about 91% on the expected side; the rest is the book moving within the second). The ticker's `q` / `v` is near the price, so `v` is the base volume.

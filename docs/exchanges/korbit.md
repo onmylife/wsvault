@@ -60,6 +60,42 @@
 | `t` | event_ts_us |
 | — | update_id `null` |
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · orderbook**
+
+```json
+{"r":1797300000211,"m":{"symbol":"qtum_krw","timestamp":1797300000188,"type":"orderbook","data":{"timestamp":1797300000157,"asks":[{"price":"736.5","qty":"140.52972449"},{"price":"791","qty":"12.64222503"},"… 28 more"],"bids":[{"price":"712.5","qty":"119.88694215"},{"price":"708.4","qty":"12.7649106"},"… 28 more"]}}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"korbit","market_type":"spot","symbol":"QTUM-KRW","raw_symbol":"qtum_krw","recv_ts_ns":1797300000211000000,"event_ts_us":1797300000157000,"recv_seq":6,"sub_idx":0,"is_snapshot":true,"depth_limit":30,"bids":[["712.5","119.88694215"],["708.4","12.7649106"],"… 28 more"],"asks":[["736.5","140.52972449"],["791","12.64222503"],"… 28 more"]}
+```
+
+**현물 · trade**
+
+```json
+{"r":1798531995733,"us":1798531995733534,"v":"korbit","c":"trade+orderbook+ticker","m":{"symbol":"cfg_krw","timestamp":1798531995709,"type":"trade","data":[{"timestamp":1798531995700,"price":"80.92","qty":"787","isBuyerTaker":true,"tradeId":299019}]}}
+```
+
+```json
+{"record_type":"trade","exchange":"korbit","market_type":"spot","symbol":"CFG-KRW","raw_symbol":"cfg_krw","recv_ts_ns":1798531995733534000,"event_ts_us":1798531995700000,"recv_seq":1,"sub_idx":0,"trade_id":"299019","price":"80.92","base_qty":"787","quote_qty":"63684.04","side":1,"is_snapshot":false}
+```
+
+**현물 · ticker**
+
+```json
+{"r":1798531791170,"us":1798531791170531,"v":"korbit","c":"trade+orderbook+ticker","m":{"symbol":"rare_krw","timestamp":1798531791146,"type":"ticker","data":{"open":"15","high":"15","low":"15","close":"15","prevClose":"15","priceChange":"0","priceChangePercent":"0","volume":"0","quoteVolume":"0","bestAskPrice":"23.7","bestBidPrice":"15","lastTradedAt":1798264736850}}}
+```
+
+```json
+{"record_type":"ticker","exchange":"korbit","market_type":"spot","symbol":"RARE-KRW","raw_symbol":"rare_krw","recv_ts_ns":1798531791170531000,"event_ts_us":1798531791146000,"recv_seq":0,"sub_idx":0,"last_px":"15","bid_px":"15","ask_px":"23.7","open_24h":"15","high_24h":"15","low_24h":"15","vol_24h_base":"0","turnover_24h_quote":"0","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## 알려진 한계
 
 - 호가창에 시퀀스 번호가 없습니다.

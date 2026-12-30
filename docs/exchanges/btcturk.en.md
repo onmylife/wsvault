@@ -10,6 +10,42 @@
 
 The numeric code must match the object type. 421 carries historical trades and 422 live trades. S=0 means buy and 1 means sell. 431 is a price-level snapshot in BTC. Ticker D describes a price change. Tickers and books use receive time. Codes 100 and 991 are controls.
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1797476496662,"us":1797476496662035,"v":"btcturk","c":"btc","m":[422,{"D":"1797476496480","I":"100163842129585570","A":"0.0750567300","P":"2292998.0000000000","PS":"BTCTRY","S":0,"channel":"trade","event":"BTCTRY","type":422}]}
+```
+
+```json
+{"record_type":"trade","exchange":"btcturk","market_type":"spot","symbol":"BTC-TRY","raw_symbol":"BTCTRY","recv_ts_ns":1797476496662035000,"event_ts_us":1797476496480000,"recv_seq":4,"sub_idx":0,"trade_id":"100163842129585570","price":"2292998.0000000000","base_qty":"0.0750567300","quote_qty":"172104.93177654","side":1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1797476400525,"us":1797476400525623,"v":"btcturk","c":"btc","m":[431,{"CS":3737429,"PS":"BTCUSDT","AO":[{"A":"0.00279202","P":"44776"},{"A":"0.02995696","P":"44777"}],"BO":[{"A":"2.42463697","P":"44758"},{"A":"0.11592983","P":"44757"}],"channel":"orderbook","event":"BTCUSDT","type":431}]}
+```
+
+```json
+{"record_type":"orderbook","exchange":"btcturk","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTCUSDT","recv_ts_ns":1797476400525623000,"event_ts_us":1797476400525623,"recv_seq":2,"sub_idx":0,"is_snapshot":true,"bids":[["44758","2.42463697"],["44757","0.11592983"]],"asks":[["44776","0.00279202"],["44777","0.02995696"]]}
+```
+
+**spot · ticker**
+
+```json
+{"r":1797476400144,"us":1797476400144031,"v":"btcturk","c":"btc","m":[402,{"B":"44757","A":"44776","BA":"0.11592983","AA":"0.00279202","PS":"BTCUSDT","H":"45332","L":"42542","LA":"44825","O":"44839","V":"30.40822514","AV":"43483.441258780000","D":"-63","DP":"-0.03","DS":"USDT","NS":"BTC","PId":19,"channel":"ticker","event":"BTCUSDT","type":402}]}
+```
+
+```json
+{"record_type":"ticker","exchange":"btcturk","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTCUSDT","recv_ts_ns":1797476400144031000,"event_ts_us":1797476400144031,"recv_seq":1,"sub_idx":0,"last_px":"44825","bid_px":"44757","bid_qty":"0.11592983","ask_px":"44776","ask_qty":"0.00279202","open_24h":"44839","high_24h":"45332","low_24h":"42542","vol_24h_base":"30.40822514","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## Collecting notes
 
 - The built-in collector takes trades of every trading pair. Books and tickers are taken for `BTCTRY` and `BTCUSDT` only.

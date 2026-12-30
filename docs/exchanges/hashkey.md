@@ -13,6 +13,32 @@
 
 변환하지 않는 메시지도 원본은 그대로 보관되며 `read --raw`로 볼 수 있습니다. 필드의 뜻은 [Canonical 스키마](../spec/canonical.md)에 있습니다.
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1798359647293,"us":1798359647293292,"v":"hashkey","c":"spot","m":{"symbol":"GRAMUSD","symbolName":"GRAMUSD","topic":"trade","params":{"realtimeInterval":"24h","binary":"false"},"data":[{"v":"4679240134597831985","t":1798359647027,"p":"0.722","q":"13.87","m":true}],"f":false,"sendTime":1798359647271,"channelId":"0e282afffedcc9ed-00000001-0004cebc-0b9511446226dc41-026fb788","site":"hk","shared":false}}
+```
+
+```json
+{"record_type":"trade","exchange":"hashkey","market_type":"spot","symbol":"GRAM-USD","raw_symbol":"GRAMUSD","recv_ts_ns":1798359647293292000,"event_ts_us":1798359647027000,"recv_seq":6,"sub_idx":0,"trade_id":"4679240134597831985","price":"0.722","base_qty":"13.87","quote_qty":"10.01414","side":-1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1798359642062,"us":1798359642062123,"v":"hashkey","c":"spot","m":{"symbol":"APTHKD","symbolName":"APTHKD","topic":"depth","params":{"realtimeInterval":"24h","binary":"false"},"data":[{"e":301,"s":"APTHKD","t":1798359630197,"v":"0_18","b":[["2.69","143"],["2.67","214"],"… 21 more"],"a":[["2.7","143"],["2.72","214"],"… 21 more"],"o":0}],"f":true,"sendTime":1798359642040,"channelId":"0e282afffedcc9ed-00000001-0004cebc-0b9511446226dc41-026fb788","site":"hk","shared":false}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"hashkey","market_type":"spot","symbol":"APT-HKD","raw_symbol":"APTHKD","recv_ts_ns":1798359642062123000,"event_ts_us":1798359630197000,"recv_seq":3,"sub_idx":0,"is_snapshot":true,"bids":[["2.69","143"],["2.67","214"],"… 21 more"],"asks":[["2.7","143"],["2.72","214"],"… 21 more"]}
+```
+<!-- /samples -->
+
 ## 수집할 때 알아둘 점
 
 - 기본은 거래 중인 모든 종목입니다. 종목 목록은 6시간마다 다시 읽습니다. 현물만 받습니다. 같은 목록의 무기한 계약(`BTCUSDT-PERPETUAL`)은 받지 않습니다.

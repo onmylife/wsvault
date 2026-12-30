@@ -70,6 +70,134 @@ Sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 40,000 rows
 | futures `book_snapshot` `bids` / `asks` `{price, qty}`, `seq`, `timestamp` | snapshot, seq_start = seq_end, event_ts_us |
 | futures `book` `side`, `price`, `qty`, `seq` | update of one level on that side |
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+This exchange has more than one version of its feed. The same kind of record is shown for each.
+
+**spot · orderbook**
+
+```json
+{"r":1798027313190,"us":1798027313190150,"v":"kraken","c":"btc","m":{"channel":"book","type":"update","data":[{"symbol":"BTC/USD","bids":[],"asks":[{"price":47170.1,"qty":0.00214815}],"checksum":64177323,"timestamp":"2026-12-23T12:01:53.045877Z"}]}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"kraken","market_type":"spot","symbol":"BTC-USD","raw_symbol":"BTC/USD","recv_ts_ns":1798027313190150000,"event_ts_us":1798027313045877,"recv_seq":31,"sub_idx":0,"is_snapshot":false,"checksum":64177323,"bids":[],"asks":[["47170.1","0.00214815"]]}
+```
+
+**spot · ticker**
+
+```json
+{"r":1798027313240,"us":1798027313240908,"v":"kraken","c":"btc","m":{"channel":"ticker","type":"snapshot","data":[{"symbol":"BTC/CAD","bid":67796.2,"bid_qty":0.00042397,"ask":67811.6,"ask_qty":0.01047190,"last":67796.7,"volume":27.45714863,"vwap":66861.8,"low":64500.0,"high":71067.3,"change":2819.3,"change_pct":4.34,"trades":1995,"timestamp":"2026-12-23T12:01:49.780269Z"}]}}
+```
+
+```json
+{"record_type":"ticker","exchange":"kraken","market_type":"spot","symbol":"BTC-CAD","raw_symbol":"BTC/CAD","recv_ts_ns":1798027313240908000,"event_ts_us":1798027309780269,"recv_seq":77,"sub_idx":0,"last_px":"67796.7","bid_px":"67796.2","bid_qty":"0.00042397","ask_px":"67811.6","ask_qty":"0.01047190","open_24h":"64977.4","high_24h":"71067.3","low_24h":"64500.0","vol_24h_base":"27.45714863","window_type":"rolling_24h"}
+```
+
+**perp · trade · futures v1 (ends 2027-03-01)**
+
+```json
+{"r":1797432409226,"local_ts_us":1797432409226535,"m":{"product_id":"PF_ETHUSD","feed":"trade","uid":"72d32f80-5b5e-49d7-a34c-33bd91b362d0","side":"buy","type":"fill","time":1797432409064,"qty":0.053,"price":1344.4,"seq":451426}}
+```
+
+```json
+{"record_type":"trade","exchange":"kraken","market_type":"perp","symbol":"ETH-USD","raw_symbol":"PF_ETHUSD","recv_ts_ns":1797432409226535000,"event_ts_us":1797432409064000,"recv_seq":27,"sub_idx":0,"trade_id":"72d32f80-5b5e-49d7-a34c-33bd91b362d0","price":"1344.4","base_qty":"0.053","quote_qty":"71.2532","side":1,"is_snapshot":false,"is_liquidation":false}
+```
+
+**perp · orderbook · futures v1 (ends 2027-03-01)**
+
+```json
+{"r":1797432408435,"local_ts_us":1797432408435231,"m":{"feed":"book","product_id":"PF_ETHUSD","side":"buy","seq":315891905,"price":1343.7,"qty":17.481,"timestamp":1797432407537}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"kraken","market_type":"perp","symbol":"ETH-USD","raw_symbol":"PF_ETHUSD","recv_ts_ns":1797432408435231000,"event_ts_us":1797432407537000,"recv_seq":16,"sub_idx":0,"is_snapshot":false,"seq_start":315891905,"seq_end":315891905,"bids":[["1343.7","17.481"]],"asks":[]}
+```
+
+**perp · ticker · futures v1 (ends 2027-03-01)**
+
+```json
+{"r":1797432408174,"local_ts_us":1797432408174796,"m":{"time":1797432407364,"product_id":"PF_ETHUSD","funding_rate":-0.011236377075,"funding_rate_prediction":0.000349459506000447,"relative_funding_rate":-8.210125e-6,"relative_funding_rate_prediction":2.60316666667e-7,"next_funding_rate_time":1797433200000,"leverage":"100x","premium":0.033492,"feed":"ticker","bid":1344.0,"ask":1344.1,"bid_size":0.074,"ask_size":28.356,"volume":115206.815,"dtm":0,"index":1343.6,"last":1344.4,"change":-3.2,"suspended":false,"tag":"perpetual","pair":"ETH:USD","openInterest":25126.542,"markPrice":1343.56703029349,"maturityTime":0,"post_only":false,"volumeQuote":159524565.6003,"open":1388.9,"high":1422.2,"low":1331.6}}
+```
+
+```json
+{"record_type":"ticker","exchange":"kraken","market_type":"perp","symbol":"ETH-USD","raw_symbol":"PF_ETHUSD","recv_ts_ns":1797432408174796000,"event_ts_us":1797432407364000,"recv_seq":10,"sub_idx":0,"last_px":"1344.4","bid_px":"1344.0","bid_qty":"0.074","ask_px":"1344.1","ask_qty":"28.356","open_24h":"1388.9","high_24h":"1422.2","low_24h":"1331.6","vol_24h_base":"115206.815","turnover_24h_quote":"159524565.6003","window_type":"rolling_24h"}
+```
+
+**perp · derivative · futures v1 (ends 2027-03-01)**
+
+```json
+{"r":1797432408174,"local_ts_us":1797432408174796,"m":{"time":1797432407364,"product_id":"PF_ETHUSD","funding_rate":-0.011236377075,"funding_rate_prediction":0.000349459506000447,"relative_funding_rate":-8.210125e-6,"relative_funding_rate_prediction":2.60316666667e-7,"next_funding_rate_time":1797433200000,"leverage":"100x","premium":0.033492,"feed":"ticker","bid":1344.0,"ask":1344.1,"bid_size":0.074,"ask_size":28.356,"volume":115206.815,"dtm":0,"index":1343.6,"last":1344.4,"change":-3.2,"suspended":false,"tag":"perpetual","pair":"ETH:USD","openInterest":25126.542,"markPrice":1343.56703029349,"maturityTime":0,"post_only":false,"volumeQuote":159524565.6003,"open":1388.9,"high":1422.2,"low":1331.6}}
+```
+
+```json
+{"record_type":"derivative","exchange":"kraken","market_type":"perp","symbol":"ETH-USD","raw_symbol":"PF_ETHUSD","recv_ts_ns":1797432408174796000,"event_ts_us":1797432407364000,"recv_seq":10,"sub_idx":0,"sub_event":"mark_funding","mark_px":"1343.56703029349","index_px":"1343.6","funding_rate":"-0.000008210125","next_funding_rate":"0.000000260316666667","next_funding_ts_us":1797433200000000}
+```
+
+**perp · trade · futures, unified socket**
+
+```json
+{"r":1798569692524,"us":1798569692524137,"v":"kraken","c":"futures","m":{"channel":"trade","type":"update","data":[{"symbol":"PF_ETHUSD","side":"buy","price":1529.9,"qty":0.884,"ord_type":"limit","trade_id":79806141,"timestamp":"2026-12-29T18:41:32.492402997Z"}]}}
+```
+
+```json
+{"record_type":"trade","exchange":"kraken","market_type":"perp","symbol":"ETH-USD","raw_symbol":"PF_ETHUSD","recv_ts_ns":1798569692524137000,"event_ts_us":1798569692492402,"recv_seq":27,"sub_idx":0,"trade_id":"79806141","price":"1529.9","base_qty":"0.884","quote_qty":"1352.4316","side":1,"is_snapshot":false}
+```
+
+**perp · orderbook · futures, unified socket**
+
+```json
+{"r":1798569674227,"us":1798569674227137,"v":"kraken","c":"futures","m":{"channel":"book","type":"update","data":[{"symbol":"PF_ETHUSD","checksum":707667748,"timestamp":"2026-12-29T18:41:14.192960977Z","bids":[],"asks":[{"price":1530.0,"qty":6.574}]}]}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"kraken","market_type":"perp","symbol":"ETH-USD","raw_symbol":"PF_ETHUSD","recv_ts_ns":1798569674227137000,"event_ts_us":1798569674192960,"recv_seq":13,"sub_idx":0,"is_snapshot":false,"checksum":707667748,"bids":[],"asks":[["1530.0","6.574"]]}
+```
+
+**perp · ticker · futures, unified socket**
+
+```json
+{"r":1798569677057,"us":1798569677057137,"v":"kraken","c":"futures","m":{"channel":"ticker","type":"update","data":[{"symbol":"PF_XBTUSD","timestamp":"2026-12-29T18:41:17.000087184Z","volume":6214.6705,"volume_quote":301336788.009500026702880859,"suspended":false,"bid":47783,"ask":47784,"last":47778,"low":47735,"high":49253,"open":48470,"mark":47779.54948374539,"premium":0.007576,"bid_qty":0.0893,"ask_qty":0.0841,"vwap":48487.9750277186859706,"change":-692,"change_pct":-1.4300,"open_interest":2789.45670000000,"funding_rate":0.178808618509432667,"funding_rate_prediction":-0.323852684633484056,"relative_funding_rate":0.000003725004166667,"relative_funding_rate_prediction":-0.000006770683333333,"trades":174819,"next_funding_rate_time":"2026-12-29T19:00:00.000000000Z"}]}}
+```
+
+```json
+{"record_type":"ticker","exchange":"kraken","market_type":"perp","symbol":"BTC-USD","raw_symbol":"PF_XBTUSD","recv_ts_ns":1798569677057137000,"event_ts_us":1798569677000087,"recv_seq":24,"sub_idx":0,"last_px":"47778","bid_px":"47783","bid_qty":"0.0893","ask_px":"47784","ask_qty":"0.0841","open_24h":"48470","high_24h":"49253","low_24h":"47735","vol_24h_base":"6214.6705","turnover_24h_quote":"301336788.009500026702880859","window_type":"rolling_24h"}
+```
+
+**perp · derivative · futures, unified socket**
+
+```json
+{"r":1798569677057,"us":1798569677057137,"v":"kraken","c":"futures","m":{"channel":"ticker","type":"update","data":[{"symbol":"PF_XBTUSD","timestamp":"2026-12-29T18:41:17.000087184Z","volume":6214.6705,"volume_quote":301336788.009500026702880859,"suspended":false,"bid":47783,"ask":47784,"last":47778,"low":47735,"high":49253,"open":48470,"mark":47779.54948374539,"premium":0.007576,"bid_qty":0.0893,"ask_qty":0.0841,"vwap":48487.9750277186859706,"change":-692,"change_pct":-1.4300,"open_interest":2789.45670000000,"funding_rate":0.178808618509432667,"funding_rate_prediction":-0.323852684633484056,"relative_funding_rate":0.000003725004166667,"relative_funding_rate_prediction":-0.000006770683333333,"trades":174819,"next_funding_rate_time":"2026-12-29T19:00:00.000000000Z"}]}}
+```
+
+```json
+{"record_type":"derivative","exchange":"kraken","market_type":"perp","symbol":"BTC-USD","raw_symbol":"PF_XBTUSD","recv_ts_ns":1798569677057137000,"event_ts_us":1798569677000087,"recv_seq":24,"sub_idx":0,"sub_event":"mark_funding","mark_px":"47779.54948374539","funding_rate":"0.000003725004166667","next_funding_rate":"-0.000006770683333333","next_funding_ts_us":1798570800000000}
+```
+
+**spot · trade**
+
+```json
+{"r":1797432407697,"local_ts_us":1797432407697645,"m":{"channel":"trade","type":"update","data":[{"symbol":"ETH/USD","side":"sell","price":1343.78,"qty":0.04660589,"ord_type":"limit","trade_id":71037301,"timestamp":"2026-12-16T14:46:47.429999Z"}]}}
+```
+
+```json
+{"record_type":"trade","exchange":"kraken","market_type":"spot","symbol":"ETH-USD","raw_symbol":"ETH/USD","recv_ts_ns":1797432407697645000,"event_ts_us":1797432407429999,"recv_seq":13,"sub_idx":0,"trade_id":"71037301","price":"1343.78","base_qty":"0.04660589","quote_qty":"62.6280628642","side":-1,"is_snapshot":false}
+```
+
+**spot · candle**
+
+```json
+{"r":1797432407697,"local_ts_us":1797432407697701,"m":{"channel":"ohlc","type":"update","timestamp":"2026-12-16T14:46:47.429999556Z","data":[{"symbol":"ETH/USD","open":1341.86,"high":1343.78,"low":1341.86,"close":1343.78,"trades":12,"volume":24.18006705,"vwap":1343.43,"interval_begin":"2026-12-16T14:46:00.000000000Z","interval":1,"timestamp":"2026-12-16T14:47:00.000000Z"}]}}
+```
+
+```json
+{"record_type":"candle","exchange":"kraken","market_type":"spot","symbol":"ETH-USD","raw_symbol":"ETH/USD","recv_ts_ns":1797432407697701000,"event_ts_us":1797432407429999,"recv_seq":15,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797432360000000,"open":"1341.86","high":"1343.78","low":"1341.86","close":"1343.78","vol_base":"24.18006705","trade_count":12}
+```
+<!-- /samples -->
+
 ## Known limits
 
 - Futures `funding_rate` (per contract, in USD) is not used; the relative rate is.

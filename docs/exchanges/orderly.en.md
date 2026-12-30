@@ -11,6 +11,32 @@ Exchange name in archives and options: `orderly` · Market: perp · Symbols: `PE
 
 Messages that are not converted are archived all the same; `read --raw` shows them. Field meanings: [canonical schema](../spec/canonical.md).
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**perp · trade**
+
+```json
+{"r":1798359654099,"us":1798359654099530,"v":"orderly","c":"perp1","m":{"topic":"PERP_FET_USDC@trade","ts":1798359654083,"data":{"symbol":"PERP_FET_USDC","price":0.0789,"size":284,"side":"BUY"}}}
+```
+
+```json
+{"record_type":"trade","exchange":"orderly","market_type":"perp","symbol":"FET-USDC","raw_symbol":"PERP_FET_USDC","recv_ts_ns":1798359654099530000,"event_ts_us":1798359654083000,"recv_seq":4,"sub_idx":0,"trade_id":"1798359654083000_0","price":"0.0789","base_qty":"284","quote_qty":"22.4076","side":1,"is_snapshot":false}
+```
+
+**perp · orderbook**
+
+```json
+{"r":1798359631884,"us":1798359631884866,"v":"orderly","c":"perp4","m":{"topic":"PERP_ZHONGJI_USDC_mythos@orderbook","ts":1798359548083,"data":{"symbol":"PERP_ZHONGJI_USDC_mythos","asks":[[54.60,3.05],[54.63,35.14],"… 14 more"],"bids":[[54.45,3.05],[54.37,33.79],"… 14 more"]}}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"orderly","market_type":"perp","symbol":"ZHONGJI-USDC-MYTHOS","raw_symbol":"PERP_ZHONGJI_USDC_mythos","recv_ts_ns":1798359631884866000,"event_ts_us":1798359548083000,"recv_seq":2,"sub_idx":0,"is_snapshot":true,"bids":[["54.45","3.05"],["54.37","33.79"],"… 14 more"],"asks":[["54.60","3.05"],["54.63","35.14"],"… 14 more"]}
+```
+<!-- /samples -->
+
 ## Collecting notes
 
 - By default every trading symbol is asked. The symbol list is read again every six hours.

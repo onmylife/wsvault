@@ -12,6 +12,42 @@
 
 변환하지 않는 메시지도 원본은 그대로 보관되며 `read --raw`로 볼 수 있습니다. 필드의 뜻은 [Canonical 스키마](../spec/canonical.md)에 있습니다.
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1798359631444,"us":1798359631444837,"v":"poloniex","c":"spot2","m":{"channel":"trades","data":[{"symbol":"DASH_USDT","amount":"71.365045","quantity":"2.37725","takerSide":"buy","createTime":1798359631428,"price":"30.02","id":"140809609","ts":1798359631438}]}}
+```
+
+```json
+{"record_type":"trade","exchange":"poloniex","market_type":"spot","symbol":"DASH-USDT","raw_symbol":"DASH_USDT","recv_ts_ns":1798359631444837000,"event_ts_us":1798359631428000,"recv_seq":3,"sub_idx":0,"trade_id":"140809609","price":"30.02","base_qty":"2.37725","quote_qty":"71.365045","side":1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1798359631581,"us":1798359631581253,"v":"poloniex","c":"spot1","m":{"channel":"book","data":[{"symbol":"ASTEROIDETH_USDT","createTime":1798359297653,"asks":[["0.00107","4627.22"],["0.003333","1088.42"],"… 3 more"],"bids":[],"id":23694924,"ts":1798359297690}]}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"poloniex","market_type":"spot","symbol":"ASTEROIDETH-USDT","raw_symbol":"ASTEROIDETH_USDT","recv_ts_ns":1798359631581253000,"event_ts_us":1798359297653000,"recv_seq":5,"sub_idx":0,"is_snapshot":true,"depth_limit":5,"seq_start":23694924,"seq_end":23694924,"bids":[],"asks":[["0.00107","4627.22"],["0.003333","1088.42"],"… 3 more"]}
+```
+
+**현물 · ticker**
+
+```json
+{"r":1798359632616,"us":1798359632616019,"v":"poloniex","c":"spot3","m":{"channel":"ticker","data":[{"symbol":"MANTRA_USDT","startTime":1798272060000,"open":"0.00114","high":"0.00114","low":"0.00114","close":"0.00114","quantity":"0","amount":"0","tradeCount":0,"dailyChange":"0","markPrice":"0.0012","closeTime":1798358479278,"ts":1798359632606}]}}
+```
+
+```json
+{"record_type":"ticker","exchange":"poloniex","market_type":"spot","symbol":"MANTRA-USDT","raw_symbol":"MANTRA_USDT","recv_ts_ns":1798359632616019000,"event_ts_us":1798359632606000,"recv_seq":10,"sub_idx":0,"last_px":"0.00114","open_24h":"0.00114","high_24h":"0.00114","low_24h":"0.00114","vol_24h_base":"0","turnover_24h_quote":"0","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## 수집할 때 알아둘 점
 
 - 기본은 거래 중인 모든 종목입니다. 종목 목록은 6시간마다 다시 읽습니다.

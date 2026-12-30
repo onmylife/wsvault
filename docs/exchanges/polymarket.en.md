@@ -45,6 +45,42 @@ The [exchange list](index.md) explains "not normalized". Every original message 
 |---|---|
 | `best_bid` / `best_ask` | bid_px / ask_px |
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1798359770971,"us":1798359770971071,"v":"polymarket","c":"spot","m":{"market":"0xf3…","asset_id":"86560392400613304833861312064102931788466635678444294731001218644578125922370","price":"0.021","size":"142","fee_rate_bps":"0","side":"SELL","timestamp":"1798359770821","event_type":"last_trade_price","transaction_hash":""}}
+```
+
+```json
+{"record_type":"trade","exchange":"polymarket","market_type":"spot","symbol":"86560392400613304833861312064102931788466635678444294731001218644578125922370","raw_symbol":"86560392400613304833861312064102931788466635678444294731001218644578125922370","recv_ts_ns":1798359770971071000,"event_ts_us":1798359770821000,"recv_seq":5,"sub_idx":0,"trade_id":"1798359770821000_0","price":"0.021","base_qty":"142","quote_qty":"2.982","side":-1,"is_snapshot":false}
+```
+
+**spot · bbo**
+
+```json
+{"r":1798359749313,"us":1798359749313526,"v":"polymarket","c":"spot","m":{"market":"0xf3…","asset_id":"10692678541556664208626045903196366532721240569792869134483048218329347578282","best_bid":"0.972","best_ask":"0.979","spread":"0.007","timestamp":"1798359749199","event_type":"best_bid_ask"}}
+```
+
+```json
+{"record_type":"bbo","exchange":"polymarket","market_type":"spot","symbol":"10692678541556664208626045903196366532721240569792869134483048218329347578282","raw_symbol":"10692678541556664208626045903196366532721240569792869134483048218329347578282","recv_ts_ns":1798359749313526000,"event_ts_us":1798359749199000,"recv_seq":2,"sub_idx":0,"bid_px":"0.972","ask_px":"0.979","mid_px":"0.9755","spread":"0.007"}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1798359722185,"us":1798359722185673,"v":"polymarket","c":"spot","m":{"market":"0xf3…","price_changes":[{"asset_id":"10692678541556664208626045903196366532721240569792869134483048218329347578282","price":"0.963","size":"33.5","side":"BUY","hash":"","best_bid":"0.972","best_ask":"0.978","epoch":"371564ca-edde-4579-80fc-a75df4de108f","seq":1279096},{"asset_id":"86560392400613304833861312064102931788466635678444294731001218644578125922370","price":"0.037","size":"33.5","side":"SELL","hash":"","best_bid":"0.022","best_ask":"0.028","epoch":"371564ca-edde-4579-80fc-a75df4de108f","seq":1279096}],"timestamp":"1798359721814","event_type":"price_change"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"polymarket","market_type":"spot","symbol":"10692678541556664208626045903196366532721240569792869134483048218329347578282","raw_symbol":"10692678541556664208626045903196366532721240569792869134483048218329347578282","recv_ts_ns":1798359722185673000,"event_ts_us":1798359721814000,"recv_seq":0,"sub_idx":0,"is_snapshot":false,"seq_start":1279096,"seq_end":1279096,"bids":[["0.963","33.5"]],"asks":[]}
+```
+<!-- /samples -->
+
 ## Collecting notes
 
 - The built-in collector does not take every market. More than 40,000 are open (2026-12-27). At each connection it reads the list of markets with the most 24-hour volume and takes two tokens a market from the top, 12 in all.

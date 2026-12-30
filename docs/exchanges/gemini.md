@@ -42,6 +42,42 @@
 |---|---|
 | `changes` `[MTS, OPEN, HIGH, LOW, CLOSE, VOLUME]` | candle 필드 |
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1797432485109,"local_ts_us":1797432485109772,"m":{"event_id":1794984568522414,"price":"1339.36","quantity":"0.53631","side":"buy","symbol":"ETHUSD","tid":2840141040718155,"timestamp":1797432484876,"type":"trade"}}
+```
+
+```json
+{"record_type":"trade","exchange":"gemini","market_type":"spot","symbol":"ETH-USD","raw_symbol":"ETHUSD","recv_ts_ns":1797432485109772000,"event_ts_us":1797432484876000,"recv_seq":20,"sub_idx":0,"trade_id":"2840141040718155","price":"1339.36","base_qty":"0.53631","quote_qty":"718.3121616","side":1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1797432408238,"local_ts_us":1797432408238572,"m":{"changes":[["buy","1343.02","0.0"]],"symbol":"ETHUSD","type":"l2_updates"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"gemini","market_type":"spot","symbol":"ETH-USD","raw_symbol":"ETHUSD","recv_ts_ns":1797432408238572000,"event_ts_us":1797432408238572,"recv_seq":2,"sub_idx":0,"is_snapshot":false,"bids":[["1343.02","0.0"]],"asks":[]}
+```
+
+**현물 · candle**
+
+```json
+{"r":1797432420725,"local_ts_us":1797432420725498,"m":{"changes":[[1797432360000,1340.17,1344.46,1340.17,1344.46,0.016451]],"symbol":"ETHUSD","type":"candles_1m_updates"}}
+```
+
+```json
+{"record_type":"candle","exchange":"gemini","market_type":"spot","symbol":"ETH-USD","raw_symbol":"ETHUSD","recv_ts_ns":1797432420725498000,"event_ts_us":1797432420725498,"recv_seq":13,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797432360000000,"open":"1340.17","high":"1344.46","low":"1340.17","close":"1344.46","vol_base":"0.016451"}
+```
+<!-- /samples -->
+
 ## 알려진 한계
 
 - 호가창 행에는 거래소 시각도 시퀀스도 없습니다.

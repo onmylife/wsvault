@@ -15,6 +15,42 @@ Bitkub `depthchanged`(pairing_id 1)는 수신 시각 기준 BTC-THB 양면 스�
 
 bid와 sid는 주문 식별자라 방향은 미상(0)입니다. 티커에는 수신 시각을 씁니다. tradeschanged의 반복 내역과 가격이 중복되는 제한 목록, 단면 bidschanged·askschanged는 변환하지 않습니다.
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1797476421139,"us":1797476421139055,"v":"bitkub","c":"tr_tk","m":{"stream":"market.trade.thb_btc","sym":"THB_BTC","txn":"6b2350457cc461f2394e60dfm8a2qe","rat":1518556.22,"amt":0.00019706,"bid":"6b235045ca440abce4245d3em8a2qe","sid":"6b235042dda4a574bc94af53m8a2qe","ts":1797476421069}}
+```
+
+```json
+{"record_type":"trade","exchange":"bitkub","market_type":"spot","symbol":"BTC-THB","raw_symbol":"THB_BTC","recv_ts_ns":1797476421139055000,"event_ts_us":1797476421069000,"recv_seq":4,"sub_idx":0,"trade_id":"6b2350457cc461f2394e60dfm8a2qe","price":"1518556.22","base_qty":"0.00019706","quote_qty":"299.2466887132","side":0,"is_snapshot":false}
+```
+
+**현물 · ticker**
+
+```json
+{"r":1797476400288,"us":1797476400288539,"v":"bitkub","c":"tr_tk","m":{"stream":"market.ticker.thb_btc","id":1,"last":1520069,"lowestAsk":1518556.23,"lowestAskSize":0.05550964,"highestBid":1517848.96,"highestBidSize":0.0655816,"change":-3476.84,"percentChange":-0.23,"baseVolume":227.89642957,"quoteVolume":338745913.09,"isFrozen":0,"high24hr":1538000,"low24hr":1445110,"open":1523545.84,"close":1520069}}
+```
+
+```json
+{"record_type":"ticker","exchange":"bitkub","market_type":"spot","symbol":"BTC-THB","raw_symbol":"thb_btc","recv_ts_ns":1797476400288539000,"event_ts_us":1797476400288539,"recv_seq":0,"sub_idx":0,"last_px":"1520069","bid_px":"1517848.96","bid_qty":"0.0655816","ask_px":"1518556.23","ask_qty":"0.05550964","open_24h":"1523545.84","high_24h":"1538000","low_24h":"1445110","vol_24h_base":"227.89642957","turnover_24h_quote":"338745913.09","window_type":"rolling_24h"}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1797725938397,"us":1797725938397821,"v":"bitkub","c":"ob","m":{"data":{"bids":[{"price":1600064.89,"base_volume":0.06020736,"quote_volume":96335.69},{"price":1599264.96,"base_volume":1.4439724,"quote_volume":2309294.47}],"asks":[{"price":1600287.85,"base_volume":0.06067876,"quote_volume":97103.49},{"price":1600287.86,"base_volume":0.0062051,"quote_volume":9929.95}]},"event":"depthchanged","pairing_id":1}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bitkub","market_type":"spot","symbol":"BTC-THB","raw_symbol":"THB_BTC","recv_ts_ns":1797725938397821000,"event_ts_us":1797725938397821,"recv_seq":0,"sub_idx":0,"is_snapshot":true,"depth_limit":100,"bids":[["1600064.89","0.06020736"],["1599264.96","1.4439724"]],"asks":[["1600287.85","0.06067876"],["1600287.86","0.0062051"]]}
+```
+<!-- /samples -->
+
 ## 수집할 때 알아둘 점
 
 - 체결과 시세는 구독 메시지를 보내지 않고 주소에 종목을 적습니다. 내장 수집기는 거래 중인 모든 종목의 체결을 받고, 주소 하나에 120종목까지 적습니다. 2026-12-29에는 357종목이었고 거절은 없었습니다.

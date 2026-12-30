@@ -14,6 +14,42 @@
 
 Socket.IO `42`의 room_name과 message.data를 읽습니다. 매수·매도는 테이커 기준이며 차분 호가의 수량 0은 삭제입니다.
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"t":1797476451089090,"v":"bitbank","s":"sio","p":"42[\"message\",{\"room_name\":\"transactions_btc_jpy\",\"message\":{\"data\":{\"transactions\":[{\"transaction_id… (196 characters)"}
+```
+
+```json
+{"record_type":"trade","exchange":"bitbank","market_type":"spot","symbol":"BTC-JPY","raw_symbol":"btc_jpy","recv_ts_ns":1797476451089090000,"event_ts_us":1797476450578000,"recv_seq":3,"sub_idx":0,"trade_id":"1242515353","price":"7250568","base_qty":"0.0017","quote_qty":"12325.9656","side":-1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"t":1797476400137154,"v":"bitbank","s":"sio","p":"42[\"message\",{\"room_name\":\"depth_diff_btc_jpy\",\"message\":{\"data\":{\"a\":[],\"b\":[[\"7248606\",\"0\"],[\"7246… (184 characters)"}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bitbank","market_type":"spot","symbol":"BTC-JPY","raw_symbol":"btc_jpy","recv_ts_ns":1797476400137154000,"event_ts_us":1797476400128000,"recv_seq":0,"sub_idx":0,"is_snapshot":false,"seq_start":35990063645,"seq_end":35990063645,"bids":[["7248606","0"],["7246825","0"]],"asks":[]}
+```
+
+**현물 · ticker**
+
+```json
+{"t":1797476400393699,"v":"bitbank","s":"sio","p":"42[\"message\",{\"room_name\":\"ticker_btc_jpy\",\"message\":{\"data\":{\"sell\":\"7250569\",\"buy\":\"7250568\",\"open… (208 characters)"}
+```
+
+```json
+{"record_type":"ticker","exchange":"bitbank","market_type":"spot","symbol":"BTC-JPY","raw_symbol":"btc_jpy","recv_ts_ns":1797476400393699000,"event_ts_us":1797476398756000,"recv_seq":1,"sub_idx":0,"last_px":"7250568","bid_px":"7250568","ask_px":"7250569","open_24h":"7257462","high_24h":"7349896","low_24h":"6900000","vol_24h_base":"260.6949","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## 수집할 때 알아둘 점
 
 - 내장 수집기는 거래 중인 모든 종목의 체결을 받습니다. 호가(`depth_whole`, `depth_diff`)·시세·봉은 `btc_jpy`만 받습니다.

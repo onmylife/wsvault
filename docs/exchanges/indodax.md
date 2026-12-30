@@ -39,6 +39,32 @@
 | `bid` / `ask`의 `price`와 `<기초자산>_volume`(예: `btc_volume`) | 호가 레벨 |
 | `offset` (채널 발행 번호) | seq_start, seq_end |
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1797437547534,"us":1797437547534435,"v":"indodax","c":"btc","m":{"result":{"channel":"market:trade-activity-btcidr","data":{"data":[["btcidr",1797437546,45775164,"buy",791696000,"148340.00000000","0.00018737"]],"offset":15053709}}}}
+```
+
+```json
+{"record_type":"trade","exchange":"indodax","market_type":"spot","symbol":"BTC-IDR","raw_symbol":"btcidr","recv_ts_ns":1797437547534435000,"event_ts_us":1797437546000000,"recv_seq":5,"sub_idx":0,"trade_id":"45775164","price":"791696000","base_qty":"0.00018737","quote_qty":"148340.07952","side":1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1797437535956,"us":1797437535956596,"v":"indodax","c":"btc","m":{"result":{"channel":"market:order-book-btcidr","data":{"data":{"pair":"btcidr","ask":[{"price":"792106000","btc_volume":"0.07000000","idr_volume":"55447420"},{"idr_volume":"79737998","price":"792206000","btc_volume":"0.10065311"},"… 48 more"],"bid":[{"idr_volume":"87703143","price":"791647000","btc_volume":"0.11078567"},{"price":"791557000","btc_volume":"0.00611049","idr_volume":"4836801"},"… 48 more"]},"offset":80947434}}}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"indodax","market_type":"spot","symbol":"BTC-IDR","raw_symbol":"btcidr","recv_ts_ns":1797437535956596000,"event_ts_us":1797437535956596,"recv_seq":2,"sub_idx":0,"is_snapshot":true,"seq_start":80947434,"seq_end":80947434,"bids":[["791647000","0.11078567"],["791557000","0.00611049"],"… 48 more"],"asks":[["792106000","0.07000000"],["792206000","0.10065311"],"… 48 more"]}
+```
+<!-- /samples -->
+
 ## 알려진 한계
 
 - `quote_qty`는 가격 × 수량입니다(행의 호가통화 금액은 원 단위로 잘려 있음). 체결 방향은 같은 시각 연속 체결의 가격 방향으로 확인했습니다(473건 중 2건만 반대).

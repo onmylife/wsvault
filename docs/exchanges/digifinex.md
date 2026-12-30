@@ -12,6 +12,42 @@
 
 변환하지 않는 메시지도 원본은 그대로 보관되며 `read --raw`로 볼 수 있습니다. 필드의 뜻은 [Canonical 스키마](../spec/canonical.md)에 있습니다.
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1798462800121,"us":1798462800121708,"v":"digifinex","c":"spot31","m":{"method":"trades.update","params":[false,[{"id":38915097147,"time":1798462799,"amount":"1.5","price":"0.28348","type":"buy"}],"TRX_USDT"],"id":null}}
+```
+
+```json
+{"record_type":"trade","exchange":"digifinex","market_type":"spot","symbol":"TRX-USDT","raw_symbol":"TRX_USDT","recv_ts_ns":1798462800121708000,"event_ts_us":1798462799000000,"recv_seq":0,"sub_idx":0,"trade_id":"38915097147","price":"0.28348","base_qty":"1.5","quote_qty":"0.42522","side":1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1798462800135,"us":1798462800135227,"v":"digifinex","c":"spot17","m":{"method":"depth.update","params":[false,{"asks":[["7.6276","29.56"],["7.6245","0.86"],"… 10 more"],"bids":[["7.2843","0.18"],["7.2817","18.35"],"… 2 more"]},"LINK_USDT"],"id":null}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"digifinex","market_type":"spot","symbol":"LINK-USDT","raw_symbol":"LINK_USDT","recv_ts_ns":1798462800135227000,"event_ts_us":1798462800135227,"recv_seq":2,"sub_idx":0,"is_snapshot":false,"bids":[["7.4094","0"],["7.3917","0"],"… 2 more"],"asks":[["7.4577","0"],["7.4587","0"],"… 10 more"]}
+```
+
+**현물 · ticker**
+
+```json
+{"r":1798462800554,"us":1798462800554572,"v":"digifinex","c":"spot25","m":{"method":"ticker.update","params":[{"symbol":"QTUM_USDT","open_24h":"0.5592","low_24h":"0.5439","high_24h":"0.563","base_volume_24h":"21535.3","quote_volume_24h":"11958.0356","last":"0.5462","last_qty":"50","best_bid":"0.5459","best_bid_size":"915.8","best_ask":"0.5467","best_ask_size":"43.7","timestamp":1798462799727}],"id":null}}
+```
+
+```json
+{"record_type":"ticker","exchange":"digifinex","market_type":"spot","symbol":"QTUM-USDT","raw_symbol":"QTUM_USDT","recv_ts_ns":1798462800554572000,"event_ts_us":1798462799727000,"recv_seq":6,"sub_idx":0,"last_px":"0.5462","last_qty":"50","bid_px":"0.5459","bid_qty":"915.8","ask_px":"0.5467","ask_qty":"43.7","open_24h":"0.5592","high_24h":"0.563","low_24h":"0.5439","vol_24h_base":"21535.3","turnover_24h_quote":"11958.0356","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## 수집할 때 알아둘 점
 
 - 기본은 거래 중인 모든 종목입니다. 종목 목록은 6시간마다 다시 읽습니다. 목록에는 `btc_usdt`, 구독에는 `BTC_USDT`로 씁니다.

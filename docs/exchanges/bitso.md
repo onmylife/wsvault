@@ -43,6 +43,32 @@
 | `sequence` | seq_start, seq_end |
 | `updated_at` | event_ts_us |
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1797440352103,"us":1797440352103762,"v":"bitso","c":"btc","m":{"payload":[{"a":"0.00017504","i":205988693,"mo":"OuQRrueejIvKDu5Z","r":"42837","t":0,"to":"KlkQR2mAvzNs234j","v":"7.49818848","x":1797440351928}],"sent":1797440352000,"book":"btc_usd","type":"trades"}}
+```
+
+```json
+{"record_type":"trade","exchange":"bitso","market_type":"spot","symbol":"BTC-USD","raw_symbol":"btc_usd","recv_ts_ns":1797440352103762000,"event_ts_us":1797440351928000,"recv_seq":44,"sub_idx":0,"trade_id":"205988693","price":"42837","base_qty":"0.00017504","quote_qty":"7.49818848","side":1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1797440286861,"us":1797440286861119,"v":"bitso","c":"rest_snap","m":{"payload":{"updated_at":"2026-12-16T16:58:06+00:00","sequence":"237185108","bids":[{"book":"btc_usds","price":"42683","amount":"0.01167289"},{"book":"btc_usds","price":"42617","amount":"0.01688917"},"… 25 more"],"asks":[{"book":"btc_usds","price":"42999","amount":"0.02856917"},{"book":"btc_usds","price":"43000","amount":"0.01688917"},"… 40 more"]},"success":true}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bitso","market_type":"spot","symbol":"BTC-USDS","raw_symbol":"btc_usds","recv_ts_ns":1797440286861119000,"event_ts_us":1797440286000000,"recv_seq":2,"sub_idx":0,"is_snapshot":true,"seq_start":237185108,"seq_end":237185108,"bids":[["42683","0.01167289"],["42617","0.01688917"],"… 25 more"],"asks":[["42999","0.02856917"],["43000","0.01688917"],"… 40 more"]}
+```
+<!-- /samples -->
+
 ## 알려진 한계
 
 - `t`가 테이커 쪽이라는 것은 체결의 메이커 주문 ID(`mo`)를 `diff-orders`에서 찾아 확인했습니다: 메이커 주문은 146건 모두 `t`의 반대 쪽입니다. `a`는 기초자산 수량입니다(`v` = `a` × `r`).

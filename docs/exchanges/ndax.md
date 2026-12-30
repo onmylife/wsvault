@@ -13,6 +13,32 @@
 
 변환하지 않는 메시지도 원본은 그대로 보관되며 `read --raw`로 볼 수 있습니다. 필드의 뜻은 [Canonical 스키마](../spec/canonical.md)에 있습니다.
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1798455609175,"us":1798455609175883,"v":"ndax","c":"spot","m":{"m":3,"i":1018748,"n":"TradeDataUpdateEvent","o":"[[1434227,77,103.28,0.06734,26665385028,26665391532,1798455608937,0,1,0,0]]"}}
+```
+
+```json
+{"record_type":"trade","exchange":"ndax","market_type":"spot","symbol":"DOGE-CAD","raw_symbol":"DOGECAD","recv_ts_ns":1798455609175883000,"event_ts_us":1798455608937000,"recv_seq":14,"sub_idx":0,"trade_id":"1434227","price":"0.06734","base_qty":"103.28","quote_qty":"6.9548752","side":-1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1798455602554,"us":1798455602554565,"v":"ndax","c":"spot","m":{"m":3,"i":1017960,"n":"Level2UpdateEvent","o":"[[1742,0,1798455591377,2,1.4252,0,1.4516,80,0,1]]"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"ndax","market_type":"spot","symbol":"USDT-CAD","raw_symbol":"USDTCAD","recv_ts_ns":1798455602554565000,"event_ts_us":1798455591377000,"recv_seq":11,"sub_idx":0,"is_snapshot":false,"seq_start":1742,"seq_end":1742,"bids":[],"asks":[["1.4516","0"]]}
+```
+<!-- /samples -->
+
 ## 수집할 때 알아둘 점
 
 - 기본은 거래 중인 모든 종목입니다. 종목 목록은 6시간마다 다시 읽습니다. 2026-12-27에 90종목이었습니다.

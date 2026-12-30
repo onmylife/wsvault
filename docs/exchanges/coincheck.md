@@ -37,6 +37,32 @@
 | `bids` / `asks` (수량 `"0"`은 그 가격 삭제) | 호가 레벨 |
 | `last_update_at` (초) | event_ts_us |
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1797440289894,"us":1797440289894945,"v":"coincheck","c":"btc","m":[["1797440289","314139956","btc_jpy","6946862.0","0.01","buy","9534598007","9534597976",null]]}
+```
+
+```json
+{"record_type":"trade","exchange":"coincheck","market_type":"spot","symbol":"BTC-JPY","raw_symbol":"btc_jpy","recv_ts_ns":1797440289894945000,"event_ts_us":1797440289000000,"recv_seq":5,"sub_idx":0,"trade_id":"314139956","price":"6946862.0","base_qty":"0.01","quote_qty":"69468.62","side":1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1797440286167,"us":1797440286167375,"v":"coincheck","c":"btc","m":["btc_jpy",{"bids":[["6943353.0","0"],["6941802.0","0"],"… 2 more"],"asks":[["6945766.0","0"],["6947522.0","0"],["6973878.0","0"]],"last_update_at":"1797440286"}]}
+```
+
+```json
+{"record_type":"orderbook","exchange":"coincheck","market_type":"spot","symbol":"BTC-JPY","raw_symbol":"btc_jpy","recv_ts_ns":1797440286167375000,"event_ts_us":1797440286000000,"recv_seq":1,"sub_idx":0,"is_snapshot":false,"bids":[["6943353.0","0"],["6942670.0","0.001"],"… 2 more"],"asks":[["6945766.0","0"],["6947522.0","0"],["6973878.0","0"]]}
+```
+<!-- /samples -->
+
 ## 알려진 한계
 
 - 체결 방향은 체결 직후 업데이트에서 잔량이 줄어든 쪽으로 확인했습니다(buy → 매도호가 감소 5,121건, 매수호가 감소 112건).

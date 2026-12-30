@@ -13,6 +13,42 @@
 
 Bid means buy and Ask means sell. Only snapshot=true starts a snapshot. Other updates report price-level changes. Skip heartbeat.
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1798113600330,"us":1798113600330622,"v":"btcmarkets","c":"btc","m":{"marketId":"BTC-AUD","timestamp":"2026-12-24T12:00:00.265Z","tradeId":7010126692,"price":"74130.6","volume":"0.00093678","messageType":"trade","side":"Bid"}}
+```
+
+```json
+{"record_type":"trade","exchange":"btcmarkets","market_type":"spot","symbol":"BTC-AUD","raw_symbol":"BTC-AUD","recv_ts_ns":1798113600330622000,"event_ts_us":1798113600265000,"recv_seq":72,"sub_idx":0,"trade_id":"7010126692","price":"74130.6","base_qty":"0.00093678","quote_qty":"69.444063468","side":1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1798113600161,"us":1798113600161810,"v":"btcmarkets","c":"btc","m":{"marketId":"BTC-AUD","timestamp":"2026-12-24T12:00:00.100Z","snapshotId":1798113600100000,"bids":[["73948","0",0]],"asks":[],"messageType":"orderbookUpdate","checksum":"100126317"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"btcmarkets","market_type":"spot","symbol":"BTC-AUD","raw_symbol":"BTC-AUD","recv_ts_ns":1798113600161810000,"event_ts_us":1798113600100000,"recv_seq":31,"sub_idx":0,"is_snapshot":false,"seq_start":1798113600100000,"seq_end":1798113600100000,"checksum":100126317,"bids":[["73948","0"]],"asks":[]}
+```
+
+**spot · ticker**
+
+```json
+{"r":1798113600333,"us":1798113600333070,"v":"btcmarkets","c":"btc","m":{"marketId":"BTC-AUD","timestamp":"2026-12-24T12:00:00.266Z","bestBid":"74085","bestAsk":"74130.6","lastPrice":"74130.6","volume24h":"10.03474227","volumeQte24h":"735619.6081223","price24h":"1478.61","pricePct24h":"2.04","messageType":"tick","low24h":"71131.56","high24h":"74213","snapshotId":1798113600265000}}
+```
+
+```json
+{"record_type":"ticker","exchange":"btcmarkets","market_type":"spot","symbol":"BTC-AUD","raw_symbol":"BTC-AUD","recv_ts_ns":1798113600333070000,"event_ts_us":1798113600266000,"recv_seq":74,"sub_idx":0,"last_px":"74130.6","bid_px":"74085","ask_px":"74130.6","high_24h":"74213","low_24h":"71131.56","vol_24h_base":"10.03474227","turnover_24h_quote":"735619.6081223","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## Collecting notes
 
 - The built-in collector takes trades of every online market. Books are taken for `BTC-AUD`, `ETH-AUD`, `SOL-AUD` and `XRP-AUD`, the ticker for `BTC-AUD` only.

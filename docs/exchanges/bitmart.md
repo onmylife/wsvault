@@ -15,6 +15,42 @@
 
 변환하지 않는 메시지도 원본은 그대로 보관되며 `read --raw`로 볼 수 있습니다. 필드의 뜻은 [Canonical 스키마](../spec/canonical.md)에 있습니다.
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1798359766993,"us":1798359766993294,"v":"bitmart","c":"spot","m":{"data":[{"ms_t":1798359766979,"price":"49675.32","s_t":1798359766,"side":"buy","size":"0.02651","symbol":"BTC_USDT"}],"table":"spot/trade"}}
+```
+
+```json
+{"record_type":"trade","exchange":"bitmart","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTC_USDT","recv_ts_ns":1798359766993294000,"event_ts_us":1798359766979000,"recv_seq":5,"sub_idx":0,"trade_id":"1798359766979000_0","price":"49675.32","base_qty":"0.02651","quote_qty":"1316.8927332","side":1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1798359766859,"us":1798359766859387,"v":"bitmart","c":"spot","m":{"data":[{"asks":[["49675.34","2.97759"],["49675.35","0.37292"],"… 3 more"],"bids":[["49675.31","2.66070"],["49675.30","0.20091"],"… 3 more"],"ms_t":1798359766852,"symbol":"BTC_USDT"}],"table":"spot/depth5"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bitmart","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTC_USDT","recv_ts_ns":1798359766859387000,"event_ts_us":1798359766852000,"recv_seq":2,"sub_idx":0,"is_snapshot":true,"depth_limit":5,"bids":[["49675.31","2.66070"],["49675.30","0.20091"],"… 3 more"],"asks":[["49675.34","2.97759"],["49675.35","0.37292"],"… 3 more"]}
+```
+
+**현물 · ticker**
+
+```json
+{"r":1798359766859,"us":1798359766859394,"v":"bitmart","c":"spot","m":{"data":[{"ask_px":"49675.34","ask_sz":"3.23497","base_volume_24h":"3959.41308","bid_px":"49675.31","bid_sz":"3.27762","fluctuation":"+0.0097","high_24h":"49733.95","last_price":"49675.33","low_24h":"48688.02","ms_t":1798359765691,"open_24h":"49198.48","quote_volume_24h":"195289968.00","s_t":1798359765,"symbol":"BTC_USDT"}],"table":"spot/ticker"}}
+```
+
+```json
+{"record_type":"ticker","exchange":"bitmart","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTC_USDT","recv_ts_ns":1798359766859394000,"event_ts_us":1798359765691000,"recv_seq":4,"sub_idx":0,"last_px":"49675.33","bid_px":"49675.31","bid_qty":"3.27762","ask_px":"49675.34","ask_qty":"3.23497","open_24h":"49198.48","high_24h":"49733.95","low_24h":"48688.02","vol_24h_base":"3959.41308","turnover_24h_quote":"195289968.00","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## 수집할 때 알아둘 점
 
 - 종목 목록 주소(`api-cloud.bitmart.com`)는 공개 DNS에서 찾을 수 없습니다(2026-12-27). 그래서 내장 수집기는 BTC-USDT 한 종목만 구독합니다.

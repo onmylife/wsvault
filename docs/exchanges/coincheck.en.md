@@ -37,6 +37,32 @@ Sample (2026-12-18, 10:00 UTC hour): 11,170 rows, 0 rows not normalized.
 | `bids` / `asks` (quantity `"0"` deletes the price) | levels |
 | `last_update_at` (s) | event_ts_us |
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1797440289894,"us":1797440289894945,"v":"coincheck","c":"btc","m":[["1797440289","314139956","btc_jpy","6946862.0","0.01","buy","9534598007","9534597976",null]]}
+```
+
+```json
+{"record_type":"trade","exchange":"coincheck","market_type":"spot","symbol":"BTC-JPY","raw_symbol":"btc_jpy","recv_ts_ns":1797440289894945000,"event_ts_us":1797440289000000,"recv_seq":5,"sub_idx":0,"trade_id":"314139956","price":"6946862.0","base_qty":"0.01","quote_qty":"69468.62","side":1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1797440286167,"us":1797440286167375,"v":"coincheck","c":"btc","m":["btc_jpy",{"bids":[["6943353.0","0"],["6941802.0","0"],"… 2 more"],"asks":[["6945766.0","0"],["6947522.0","0"],["6973878.0","0"]],"last_update_at":"1797440286"}]}
+```
+
+```json
+{"record_type":"orderbook","exchange":"coincheck","market_type":"spot","symbol":"BTC-JPY","raw_symbol":"btc_jpy","recv_ts_ns":1797440286167375000,"event_ts_us":1797440286000000,"recv_seq":1,"sub_idx":0,"is_snapshot":false,"bids":[["6943353.0","0"],["6942670.0","0.001"],"… 2 more"],"asks":[["6945766.0","0"],["6947522.0","0"],["6973878.0","0"]]}
+```
+<!-- /samples -->
+
 ## Known limits
 
 - The side was checked by the book side that shrank in the update right after each trade (buy: ask shrank 5,121 times, bid 112).

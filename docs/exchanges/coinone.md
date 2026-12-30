@@ -62,6 +62,42 @@
 | `t` | event_ts_us |
 | — | update_id `null` |
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1797300000941,"m":{"response_type":"DATA","channel":"TRADE","data":{"quote_currency":"KRW","target_currency":"BTC","id":"1797300000920002","timestamp":1797300000920,"price":"61630000","qty":"0.0145","is_seller_maker":true}}}
+```
+
+```json
+{"record_type":"trade","exchange":"coinone","market_type":"spot","symbol":"BTC-KRW","raw_symbol":"BTC","recv_ts_ns":1797300000941000000,"event_ts_us":1797300000920000,"recv_seq":4,"sub_idx":0,"trade_id":"1797300000920002","price":"61630000","base_qty":"0.0145","quote_qty":"893635","side":1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1798530346379,"us":1798530346379050,"v":"coinone","c":"public2","m":{"response_type":"DATA","channel":"ORDERBOOK","data":{"quote_currency":"KRW","target_currency":"C","timestamp":1798530346351,"id":"1798530346351001","asks":[{"price":"310","qty":"485.32760072"},{"price":"300","qty":"300"},"… 14 more"],"bids":[{"price":"66","qty":"0.68796465"},{"price":"57.85","qty":"184.90693351"},"… 12 more"]}}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"coinone","market_type":"spot","symbol":"C-KRW","raw_symbol":"C","recv_ts_ns":1798530346379050000,"event_ts_us":1798530346351000,"recv_seq":0,"sub_idx":0,"is_snapshot":true,"depth_limit":16,"seq_start":1798530346351001,"seq_end":1798530346351001,"bids":[["66","0.68796465"],["57.85","184.90693351"],"… 12 more"],"asks":[["90","56"],["100","50"],"… 14 more"]}
+```
+
+**현물 · ticker**
+
+```json
+{"r":1798530215580,"us":1798530215580348,"v":"coinone","c":"public5","m":{"response_type":"DATA","channel":"TICKER","data":{"quote_currency":"KRW","target_currency":"RON","timestamp":1798530215553,"quote_volume":"0","target_volume":"0","high":"42","low":"42","first":"42","last":"42","volume_power":"0","ask_best_price":"37.98","ask_best_qty":"372.6406","bid_best_price":"35.13","bid_best_qty":"316.23584674","id":"1798530215553001","yesterday_high":"42","yesterday_low":"42","yesterday_first":"42","yesterday_last":"42","yesterday_quote_volume":"0","yesterday_target_volume":"0"}}}
+```
+
+```json
+{"record_type":"ticker","exchange":"coinone","market_type":"spot","symbol":"RON-KRW","raw_symbol":"RON","recv_ts_ns":1798530215580348000,"event_ts_us":1798530215553000,"recv_seq":1,"sub_idx":0,"last_px":"42","bid_px":"35.13","bid_qty":"316.23584674","ask_px":"37.98","ask_qty":"372.6406","open_24h":"42","high_24h":"42","low_24h":"42","vol_24h_base":"0","turnover_24h_quote":"0","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## 알려진 한계
 
 - 수집기의 최우선 호가 행에는 대상 통화(`BTC`)만 있어 기준 통화는 KRW로 봅니다.

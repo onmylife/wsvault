@@ -18,6 +18,74 @@ V3 표시가 없는 행은 2027년 1월에 끝나는 V2 소켓의 것입니다. 
 
 변환하지 않는 메시지도 원본은 그대로 보관되며 `read --raw`로 볼 수 있습니다. 필드의 뜻은 [Canonical 스키마](../spec/canonical.md)에 있습니다.
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+이 거래소는 접속 버전이 여러 개입니다. 같은 종류의 레코드를 버전마다 나란히 보입니다.
+
+**현물 · trade · V2 (2027년 1월 종료 예정)**
+
+```json
+{"r":1798443162906,"us":1798443162906241,"v":"lbank","c":"spot15","m":{"trade":{"volume":0.0024,"amount":3.69,"price":1537.5,"direction":"sell","TS":"2026-12-28T15:32:42.350"},"SERVER":"V2","type":"trade","pair":"eth_usdt","TS":"2026-12-28T15:32:42.419"}}
+```
+
+```json
+{"record_type":"trade","exchange":"lbank","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"eth_usdt","recv_ts_ns":1798443162906241000,"event_ts_us":1798443162350000,"recv_seq":32,"sub_idx":0,"trade_id":"1798443162350000_0","price":"1537.5","base_qty":"0.0024","quote_qty":"3.69","side":0,"is_snapshot":false}
+```
+
+**현물 · orderbook · V2 (2027년 1월 종료 예정)**
+
+```json
+{"r":1798428053353,"us":1798428053353925,"v":"lbank","c":"spot15","m":{"depth":{"asks":[["0.4497","214.88"]]},"s":"t-06","SERVER":"V2","count":10,"type":"depth","pair":"exbt_usdt","TS":"2026-12-28T11:20:53.280","ds":"1798103964151"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"lbank","market_type":"spot","symbol":"EXBT-USDT","raw_symbol":"exbt_usdt","recv_ts_ns":1798428053353925000,"event_ts_us":1798428053280000,"recv_seq":19,"sub_idx":0,"is_snapshot":true,"depth_limit":10,"bids":[],"asks":[["0.4497","214.88"]]}
+```
+
+**현물 · ticker · V2 (2027년 1월 종료 예정)**
+
+```json
+{"r":1798428035952,"us":1798428035952283,"v":"lbank","c":"spot17","m":{"SERVER":"V2","tick":{"to_cny":6.6808,"high":9.648E-7,"vol":5198045.53,"low":9.619E-7,"change":-0.3,"usd":0.0,"to_usd":1.0,"dir":"sell","turnover":4.9999,"latest":9.619E-7,"cny":0.0},"type":"tick","pair":"ghd_usdt","TS":"2026-12-28T11:20:35.922"}}
+```
+
+```json
+{"record_type":"ticker","exchange":"lbank","market_type":"spot","symbol":"GHD-USDT","raw_symbol":"ghd_usdt","recv_ts_ns":1798428035952283000,"event_ts_us":1798428035922000,"recv_seq":7,"sub_idx":0,"last_px":"0.0000009619","high_24h":"0.0000009648","low_24h":"0.0000009619","vol_24h_base":"5198045.53","turnover_24h_quote":"4.9999","window_type":"rolling_24h"}
+```
+
+**현물 · trade · V3**
+
+```json
+{"r":1798570124892,"us":1798570124892137,"v":"lbank","c":"spot","m":{"ts":1798570124917,"tps":{"ch":"spot","t":"trade","p":{"pairs":["eth_usdt"]}},"data":{"s":"eth_usdt","t":1798570124899,"x":[{"i":"f682255e-49d0-466e-a7d8-cf7e3f3dbe9d.0","d":"b","p":"1530.7","z":"0.0078","v":"11.93946","t":"1798570124896"}]}}}
+```
+
+```json
+{"record_type":"trade","exchange":"lbank","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"eth_usdt","recv_ts_ns":1798570124892137000,"event_ts_us":1798570124896000,"recv_seq":23,"sub_idx":0,"trade_id":"f682255e-49d0-466e-a7d8-cf7e3f3dbe9d.0","price":"1530.7","base_qty":"0.0078","quote_qty":"11.93946","side":0,"is_snapshot":false}
+```
+
+**현물 · orderbook · V3**
+
+```json
+{"r":1798570118024,"us":1798570118024137,"v":"lbank","c":"spot","m":{"ts":1798570118106,"tps":{"ch":"spot","t":"depth","p":{"l":25,"pairs":["eth_usdt"]}},"data":{"s":"eth_usdt","l":25,"b":[["1530.79","121.9737"],["1530.78","3.3795"],"… 23 more"],"a":[["1530.8","56.5381"],["1530.81","0.0064"],"… 23 more"],"t":1798570118106,"q":8982726238}}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"lbank","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"eth_usdt","recv_ts_ns":1798570118024137000,"event_ts_us":1798570118106000,"recv_seq":6,"sub_idx":0,"is_snapshot":true,"depth_limit":25,"bids":[["1530.79","121.9737"],["1530.78","3.3795"],"… 23 more"],"asks":[["1530.8","56.5381"],["1530.81","0.0064"],"… 23 more"]}
+```
+
+**현물 · ticker · V3**
+
+```json
+{"r":1798570118194,"us":1798570118194137,"v":"lbank","c":"spot","m":{"ts":1798570118289,"tps":{"ch":"spot","t":"tick","p":{"pairs":["eth_usdt"]}},"data":{"s":"eth_usdt","p":"1530.98","t":1798570117558,"c":"-0.008","o":"1543.28","h":"1587.15","l":"1528.12","v":"28151.2697","tv":"43806924.94"}}}
+```
+
+```json
+{"record_type":"ticker","exchange":"lbank","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"eth_usdt","recv_ts_ns":1798570118194137000,"event_ts_us":1798570117558000,"recv_seq":10,"sub_idx":0,"last_px":"1530.98","open_24h":"1543.28","high_24h":"1587.15","low_24h":"1528.12","vol_24h_base":"28151.2697","turnover_24h_quote":"43806924.94","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## 수집할 때 알아둘 점
 
 - 기본은 거래 중인 모든 종목입니다. 종목 목록은 6시간마다 다시 읽습니다.

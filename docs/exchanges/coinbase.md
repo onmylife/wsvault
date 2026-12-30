@@ -56,6 +56,84 @@
 |---|---|
 | `start` / OHLC / `volume` | open_ts_us / OHLC / vol_base |
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+이 거래소는 접속 버전이 여러 개입니다. 같은 종류의 레코드를 버전마다 나란히 보입니다.
+
+**현물 · trade · Advanced Trade 피드**
+
+```json
+{"r":1797432408264,"local_ts_us":1797432408264082,"m":{"channel":"market_trades","timestamp":"2026-12-16T14:46:47.408498973Z","sequence_num":21,"events":[{"type":"update","trades":[{"product_id":"BTC-USD","trade_id":"1189173380","price":"43523.53","size":"0.00059226","time":"2026-12-16T14:46:47.222703Z","side":"BUY"}]}]}}
+```
+
+```json
+{"record_type":"trade","exchange":"coinbase","market_type":"spot","symbol":"BTC-USD","raw_symbol":"BTC-USD","recv_ts_ns":1797432408264082000,"event_ts_us":1797432407222703,"recv_seq":11,"sub_idx":0,"trade_id":"1189173380","price":"43523.53","base_qty":"0.00059226","quote_qty":"25.7772458778","side":-1,"is_snapshot":false}
+```
+
+**현물 · orderbook · Advanced Trade 피드**
+
+```json
+{"r":1797432408263,"local_ts_us":1797432408263963,"m":{"channel":"l2_data","timestamp":"2026-12-16T14:46:47.348437566Z","sequence_num":16,"events":[{"type":"update","product_id":"BTC-USD","updates":[{"side":"bid","event_time":"2026-12-16T14:46:47.333453Z","price_level":"43522.75","new_quantity":"0.00023136"},{"side":"bid","event_time":"2026-12-16T14:46:47.333453Z","price_level":"43507.52","new_quantity":"0"},"… 2 more"]}]}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"coinbase","market_type":"spot","symbol":"BTC-USD","raw_symbol":"BTC-USD","recv_ts_ns":1797432408263963000,"event_ts_us":1797432407348437,"recv_seq":10,"sub_idx":0,"is_snapshot":false,"bids":[["43522.75","0.00023136"],["43507.52","0"],["43493.16","0.00114845"]],"asks":[["43549.46","0.00919215"]]}
+```
+
+**현물 · ticker · Advanced Trade 피드**
+
+```json
+{"r":1797432407361,"local_ts_us":1797432407361571,"m":{"channel":"ticker","timestamp":"2026-12-16T14:46:47.211355372Z","sequence_num":4,"events":[{"type":"snapshot","tickers":[{"type":"ticker","product_id":"ETH-USD","price":"1343.92","volume_24_h":"176041.69385084","low_24_h":"1332.14","high_24_h":"1421.82","low_52_w":"1240.75","high_52_w":"3405.03","price_percent_chg_24_h":"-3.30258594638155","best_bid":"1343.86","best_ask":"1343.87","best_bid_quantity":"2.18467752","best_ask_quantity":"0.0000008"}]}]}}
+```
+
+```json
+{"record_type":"ticker","exchange":"coinbase","market_type":"spot","symbol":"ETH-USD","raw_symbol":"ETH-USD","recv_ts_ns":1797432407361571000,"event_ts_us":1797432407211355,"recv_seq":4,"sub_idx":0,"last_px":"1343.92","bid_px":"1343.86","bid_qty":"2.18467752","ask_px":"1343.87","ask_qty":"0.0000008","high_24h":"1421.82","low_24h":"1332.14","vol_24h_base":"176041.69385084","window_type":"rolling_24h"}
+```
+
+**현물 · candle · Advanced Trade 피드**
+
+```json
+{"r":1797432409832,"local_ts_us":1797432409832536,"m":{"channel":"candles","timestamp":"2026-12-16T14:46:49.738043371Z","sequence_num":166,"events":[{"type":"update","candles":[{"start":"1797432300","high":"43535.99","low":"43403.54","open":"43403.54","close":"43534.76","volume":"18.54387576","product_id":"BTC-USD"}]}]}}
+```
+
+```json
+{"record_type":"candle","exchange":"coinbase","market_type":"spot","symbol":"BTC-USD","raw_symbol":"BTC-USD","recv_ts_ns":1797432409832536000,"event_ts_us":1797432409738043,"recv_seq":14,"sub_idx":0,"interval":"5m","interval_sec":300,"open_ts_us":1797432300000000,"open":"43403.54","high":"43535.99","low":"43403.54","close":"43534.76","vol_base":"18.54387576"}
+```
+
+**현물 · trade · Exchange 피드**
+
+```json
+{"r":1797432408560,"local_ts_us":1797432408560922,"m":{"type":"match","trade_id":863895610,"maker_order_id":"eb6cd3b7-954d-48fe-966c-205442491c9a","taker_order_id":"89ff93ed-8bb8-4bac-ba02-4c5857d93908","side":"sell","size":"0.004488","price":"1344.05","product_id":"ETH-USD","sequence":107138403736,"time":"2026-12-16T14:46:48.463235Z"}}
+```
+
+```json
+{"record_type":"trade","exchange":"coinbase","market_type":"spot","symbol":"ETH-USD","raw_symbol":"ETH-USD","recv_ts_ns":1797432408560922000,"event_ts_us":1797432408463235,"recv_seq":22,"sub_idx":0,"trade_id":"863895610","price":"1344.05","base_qty":"0.004488","quote_qty":"6.0320964","side":1,"is_snapshot":false}
+```
+
+**현물 · orderbook · Exchange 피드**
+
+```json
+{"r":1797432408452,"local_ts_us":1797432408452784,"m":{"type":"l2update","product_id":"ETH-USD","changes":[["buy","1342.29","13.37525535"],["buy","1342.25","0.81862777"],"… 10 more"],"time":"2026-12-16T14:46:47.813381Z"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"coinbase","market_type":"spot","symbol":"ETH-USD","raw_symbol":"ETH-USD","recv_ts_ns":1797432408452784000,"event_ts_us":1797432407813381,"recv_seq":10,"sub_idx":0,"is_snapshot":false,"bids":[["1343.94","0.25731245"],["1343.83","0.88886904"],"… 5 more"],"asks":[["1344.05","0.70831512"],["1344.30","10.00100000"],"… 3 more"]}
+```
+
+**현물 · ticker · Exchange 피드**
+
+```json
+{"r":1797432408452,"local_ts_us":1797432408452775,"m":{"type":"ticker","sequence":107138402993,"product_id":"ETH-USD","price":"1344.05","open_24h":"1388.68","volume_24h":"173953.73721571","low_24h":"1332.14","high_24h":"1421.82","volume_30d":"5559876.68140073","best_bid":"1343.94","best_bid_size":"0.21000000","best_ask":"1344.05","best_ask_size":"0.70831512","side":"buy","time":"2026-12-16T14:46:47.781632Z","trade_id":863895608,"last_size":"0.02268488"}}
+```
+
+```json
+{"record_type":"ticker","exchange":"coinbase","market_type":"spot","symbol":"ETH-USD","raw_symbol":"ETH-USD","recv_ts_ns":1797432408452775000,"event_ts_us":1797432407781632,"recv_seq":9,"sub_idx":0,"last_px":"1344.05","last_qty":"0.02268488","bid_px":"1343.94","bid_qty":"0.21000000","ask_px":"1344.05","ask_qty":"0.70831512","open_24h":"1388.68","high_24h":"1421.82","low_24h":"1332.14","vol_24h_base":"173953.73721571","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## 알려진 한계
 
 - 이 채널들의 호가창에는 시퀀스 번호가 없습니다.

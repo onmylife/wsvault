@@ -12,6 +12,52 @@
 
 변환하지 않는 메시지도 원본은 그대로 보관되며 `read --raw`로 볼 수 있습니다. 필드의 뜻은 [Canonical 스키마](../spec/canonical.md)에 있습니다.
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**무기한 · trade**
+
+```json
+{"r":1798428055187,"us":1798428055187475,"v":"weex","c":"perp10","m":{"event":"payload","channel":"trades.cmt_mmtusdt","data":[{"time":"1798428055176","price":"0.1340","size":"5","value":"0.6700","buyerMaker":true}]}}
+```
+
+```json
+{"record_type":"trade","exchange":"weex","market_type":"perp","symbol":"MMT-USDT","raw_symbol":"cmt_mmtusdt","recv_ts_ns":1798428055187475000,"event_ts_us":1798428055176000,"recv_seq":1,"sub_idx":0,"trade_id":"1798428055176000_0","price":"0.1340","base_qty":"5","quote_qty":"0.67","side":-1,"is_snapshot":false}
+```
+
+**무기한 · orderbook**
+
+```json
+{"r":1798428055342,"us":1798428055342728,"v":"weex","c":"perp12","m":{"event":"payload","channel":"depth.cmt_qtumusdt.15","data":[{"startVersion":"2524936348","endVersion":"2524936354","level":15,"depthType":"CHANGED","symbol":"cmt_qtumusdt","asks":[{"price":"0.5517","size":"1336"}],"bids":[{"price":"0.5515","size":"1610"}]}]}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"weex","market_type":"perp","symbol":"QTUM-USDT","raw_symbol":"cmt_qtumusdt","recv_ts_ns":1798428055342728000,"event_ts_us":1798428055342728,"recv_seq":7,"sub_idx":0,"is_snapshot":false,"depth_limit":15,"seq_start":2524936348,"seq_end":2524936354,"bids":[["0.5515","1610"]],"asks":[["0.5517","1336"]]}
+```
+
+**무기한 · ticker**
+
+```json
+{"r":1798428055221,"us":1798428055221961,"v":"weex","c":"perp6","m":{"event":"payload","channel":"ticker.cmt_elsausdt","data":[{"symbol":"cmt_elsausdt","priceChange":"-0.00263","priceChangePercent":"-0.031054","trades":"59466","size":"3240790.0","value":"275763.12330","high":"0.08877","low":"0.08171","lastPrice":"0.08206","markPrice":"0.08206","indexPrice":"0.082"}]}}
+```
+
+```json
+{"record_type":"ticker","exchange":"weex","market_type":"perp","symbol":"ELSA-USDT","raw_symbol":"cmt_elsausdt","recv_ts_ns":1798428055221961000,"event_ts_us":1798428055221961,"recv_seq":5,"sub_idx":0,"last_px":"0.08206","high_24h":"0.08877","low_24h":"0.08171","vol_24h_base":"3240790.0","turnover_24h_quote":"275763.12330","window_type":"rolling_24h"}
+```
+
+**무기한 · derivative**
+
+```json
+{"r":1798428055221,"us":1798428055221961,"v":"weex","c":"perp6","m":{"event":"payload","channel":"ticker.cmt_elsausdt","data":[{"symbol":"cmt_elsausdt","priceChange":"-0.00263","priceChangePercent":"-0.031054","trades":"59466","size":"3240790.0","value":"275763.12330","high":"0.08877","low":"0.08171","lastPrice":"0.08206","markPrice":"0.08206","indexPrice":"0.082"}]}}
+```
+
+```json
+{"record_type":"derivative","exchange":"weex","market_type":"perp","symbol":"ELSA-USDT","raw_symbol":"cmt_elsausdt","recv_ts_ns":1798428055221961000,"event_ts_us":1798428055221961,"recv_seq":5,"sub_idx":1,"sub_event":"mark_funding","mark_px":"0.08206","index_px":"0.082"}
+```
+<!-- /samples -->
+
 ## 수집할 때 알아둘 점
 
 - 기본은 거래 중인 모든 종목입니다. 종목 목록은 6시간마다 다시 읽습니다. 코인 무기한 계약만 받고, 주식·통화·금속 계약(`TRADIFI_PERPETUAL`)은 받지 않습니다. 2026-12-27에 코인 계약은 552개, 뺀 계약은 448개였습니다.

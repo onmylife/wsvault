@@ -88,6 +88,122 @@
 | `volCcyQuote` | turnover_quote |
 | `confirm` = `1` | is_closed |
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · orderbook**
+
+```json
+{"instId":"BTC-USDT","action":"update","ts":"1672444800177","asks":[["16100.0","0.96904562","6"],["16454.2","0.34905394","9"],"… 3 more"],"bids":[["16462.0","0.43074960","7"],["16543.7","0.40959581","2"],"… 3 more"]}
+```
+
+```json
+{"record_type":"orderbook","exchange":"okx","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTC-USDT","recv_ts_ns":1672444800177000000,"event_ts_us":1672444800177000,"recv_seq":17,"sub_idx":0,"is_snapshot":false,"bids":[["16896.7","0.77632476"],["16543.7","0.40959581"],"… 3 more"],"asks":[["16100.0","0.96904562"],["16454.2","0.34905394"],"… 3 more"]}
+```
+
+**무기한 · candle**
+
+```json
+{"r":1797432406896,"local_ts_us":1797432406896988,"m":{"arg":{"channel":"candle1m","instId":"BTC-USDT-SWAP"},"data":[["1797432360000","43513.9","43555.0","43494.7","43548.8","9730.86","97.3086","4235372.38205000","0"]]}}
+```
+
+```json
+{"record_type":"candle","exchange":"okx","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"BTC-USDT-SWAP","recv_ts_ns":1797432406896988000,"event_ts_us":1797432406896988,"recv_seq":4,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797432360000000,"open":"43513.9","high":"43555.0","low":"43494.7","close":"43548.8","vol_base":"97.3086","turnover_quote":"4235372.38205000","is_closed":false}
+```
+
+**현물 · candle**
+
+```json
+{"r":1797432406896,"local_ts_us":1797432406896975,"m":{"arg":{"channel":"candle1m","instId":"ETH-USDT"},"data":[["1797432360000","1343.34","1345.12","1342.83","1345.12","58.481716","78585.24555280","78585.24555280","0"]]}}
+```
+
+```json
+{"record_type":"candle","exchange":"okx","market_type":"spot","symbol":"ETH-USDT","raw_symbol":"ETH-USDT","recv_ts_ns":1797432406896975000,"event_ts_us":1797432406896975,"recv_seq":2,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797432360000000,"open":"1343.34","high":"1345.12","low":"1342.83","close":"1345.12","vol_base":"58.481716","turnover_quote":"78585.24555280","is_closed":false}
+```
+
+**무기한 · trade**
+
+```json
+{"r":1797458400278,"us":1797458400278952,"v":"okx","c":"pub","m":{"arg":{"channel":"trades","instId":"BTC-USD-SWAP"},"data":[{"instId":"BTC-USD-SWAP","tradeId":"494898149","px":"43898.2","sz":"4","side":"buy","ts":"1797458400057","count":"1","source":"0","seqId":105041572226}]}}
+```
+
+```json
+{"record_type":"trade","exchange":"okx","market_type":"perp","symbol":"BTC-USD","raw_symbol":"BTC-USD-SWAP","recv_ts_ns":1797458400278952000,"event_ts_us":1797458400057000,"recv_seq":1,"sub_idx":0,"trade_id":"494898149","price":"43898.2","quote_qty":"400","side":1,"is_snapshot":false,"raw_contracts":"4"}
+```
+
+**무기한 · orderbook**
+
+```json
+{"r":1797458400279,"us":1797458400279071,"v":"okx","c":"pub","m":{"arg":{"channel":"books5","instId":"BTC-USD-SWAP"},"data":[{"asks":[["43898.2","97.9","0","7"],["43901.5","6.7","0","2"],"… 3 more"],"bids":[["43898.1","30","0","6"],["43896","3","0","1"],"… 3 more"],"instId":"BTC-USD-SWAP","ts":"1797458400100","seqId":105041572279}]}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"okx","market_type":"perp","symbol":"BTC-USD","raw_symbol":"BTC-USD-SWAP","recv_ts_ns":1797458400279071000,"event_ts_us":1797458400100000,"recv_seq":7,"sub_idx":0,"is_snapshot":true,"depth_limit":5,"seq_start":105041572279,"seq_end":105041572279,"bids":[["43898.1",null,{"qty_contracts":"30"}],["43896",null,{"qty_contracts":"3"}],"… 3 more"],"asks":[["43898.2",null,{"qty_contracts":"97.9"}],["43901.5",null,{"qty_contracts":"6.7"}],"… 3 more"]}
+```
+
+**무기한 · ticker**
+
+```json
+{"r":1797458400279,"us":1797458400279015,"v":"okx","c":"pub","m":{"arg":{"channel":"tickers","instId":"BTC-USDT-SWAP"},"data":[{"instType":"SWAP","instId":"BTC-USDT-SWAP","last":"43960.4","lastSz":"0.38","askPx":"43960.5","askSz":"849.41","bidPx":"43960.4","bidSz":"158.96","open24h":"45214.3","high24h":"45373.7","low24h":"42466.4","sodUtc0":"44281.2","sodUtc8":"42824.5","volCcy24h":"211302.9237","vol24h":"21130292.37","ts":"1797458399969"}]}}
+```
+
+```json
+{"record_type":"ticker","exchange":"okx","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"BTC-USDT-SWAP","recv_ts_ns":1797458400279015000,"event_ts_us":1797458399969000,"recv_seq":4,"sub_idx":0,"last_px":"43960.4","last_qty":"0.0038","bid_px":"43960.4","bid_qty":"1.5896","ask_px":"43960.5","ask_qty":"8.4941","open_24h":"45214.3","high_24h":"45373.7","low_24h":"42466.4","vol_24h_base":"211302.9237","window_type":"rolling_24h"}
+```
+
+**무기한 · derivative**
+
+```json
+{"r":1797458437676,"us":1797458437676761,"v":"okx","c":"pub","m":{"arg":{"channel":"open-interest","instId":"BTC-USD-SWAP"},"data":[{"instId":"BTC-USD-SWAP","instType":"SWAP","oi":"5523854.8999999995","oiCcy":"12574.7639893371202032","oiUsd":"552385489.99999995","ts":"1797458437658"}]}}
+```
+
+```json
+{"record_type":"derivative","exchange":"okx","market_type":"perp","symbol":"BTC-USD","raw_symbol":"BTC-USD-SWAP","recv_ts_ns":1797458437676761000,"event_ts_us":1797458437658000,"recv_seq":27,"sub_idx":0,"sub_event":"open_interest","open_interest_base":"12574.7639893371202032"}
+```
+
+**현물 · trade**
+
+```json
+{"r":1797458400279,"us":1797458400279222,"v":"okx","c":"pub","m":{"arg":{"channel":"trades","instId":"BTC-USDT"},"data":[{"instId":"BTC-USDT","tradeId":"1108022575","px":"43979.4","sz":"0.05","side":"sell","ts":"1797458400156","count":"1","source":"0","seqId":87458668680}]}}
+```
+
+```json
+{"record_type":"trade","exchange":"okx","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTC-USDT","recv_ts_ns":1797458400279222000,"event_ts_us":1797458400156000,"recv_seq":13,"sub_idx":0,"trade_id":"1108022575","price":"43979.4","base_qty":"0.05","quote_qty":"2198.97","side":-1,"is_snapshot":false}
+```
+
+**현물 · ticker**
+
+```json
+{"r":1797458400278,"us":1797458400278997,"v":"okx","c":"pub","m":{"arg":{"channel":"tickers","instId":"BTC-USDT"},"data":[{"instType":"SPOT","instId":"BTC-USDT","last":"43979.5","lastSz":"0.00001","askPx":"43979.5","askSz":"0.91000154","bidPx":"43979.4","bidSz":"1.12708981","open24h":"45233.8","high24h":"45395.8","low24h":"42511.6","sodUtc0":"44306.4","sodUtc8":"42842.9","volCcy24h":"673641434.067448346","vol24h":"15362.39437712","ts":"1797458399969"}]}}
+```
+
+```json
+{"record_type":"ticker","exchange":"okx","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTC-USDT","recv_ts_ns":1797458400278997000,"event_ts_us":1797458399969000,"recv_seq":3,"sub_idx":0,"last_px":"43979.5","last_qty":"0.00001","bid_px":"43979.4","bid_qty":"1.12708981","ask_px":"43979.5","ask_qty":"0.91000154","open_24h":"45233.8","high_24h":"45395.8","low_24h":"42511.6","vol_24h_base":"15362.39437712","turnover_24h_quote":"673641434.067448346","window_type":"rolling_24h"}
+```
+
+**무기한 · bbo**
+
+```json
+{"r":1797432407143,"local_ts_us":1797432407143401,"m":{"arg":{"channel":"bbo-tbt","instId":"ETH-USDT-SWAP"},"data":[{"asks":[["1345","5608.73","0","16"]],"bids":[["1344.99","1634.6","0","33"]],"ts":"1797432407135","seqId":364378436546}]}}
+```
+
+```json
+{"record_type":"bbo","exchange":"okx","market_type":"perp","symbol":"ETH-USDT","raw_symbol":"ETH-USDT-SWAP","recv_ts_ns":1797432407143401000,"event_ts_us":1797432407135000,"recv_seq":47,"sub_idx":0,"bid_px":"1344.99","bid_qty":"163.46","ask_px":"1345","ask_qty":"560.873","mid_px":"1344.995","spread":"0.01","update_id":364378436546}
+```
+
+**현물 · bbo**
+
+```json
+{"r":1797432407111,"local_ts_us":1797432407111554,"m":{"arg":{"channel":"bbo-tbt","instId":"BTC-USDT"},"data":[{"asks":[["43575","0.155","0","1"]],"bids":[["43574.9","1.22430808","0","13"]],"ts":"1797432407102","seqId":87408673702}]}}
+```
+
+```json
+{"record_type":"bbo","exchange":"okx","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"BTC-USDT","recv_ts_ns":1797432407111554000,"event_ts_us":1797432407102000,"recv_seq":21,"sub_idx":0,"bid_px":"43574.9","bid_qty":"1.22430808","ask_px":"43575","ask_qty":"0.155","mid_px":"43574.95","spread":"0.1","update_id":87408673702}
+```
+<!-- /samples -->
+
 ## 알려진 한계
 
 - 확인된 계약 크기: `BTC-USDT-SWAP` 0.01, `ETH-USDT-SWAP` 0.1(기준 통화), `BTC-USD-SWAP` 100 USD.

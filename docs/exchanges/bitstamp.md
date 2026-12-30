@@ -40,6 +40,32 @@
 |---|---|
 | `bids` / `asks` | 호가 레벨 |
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1797432422362,"local_ts_us":1797432422362986,"m":{"data":{"id":704076819,"timestamp":"1797432422","amount":0.074402,"amount_str":"0.074402","price":1344.4,"price_str":"1344.40","type":0,"microtimestamp":"1797432422214000","buy_order_id":2083215145193475,"sell_order_id":2083215143776256},"channel":"live_trades_ethusd","event":"trade"}}
+```
+
+```json
+{"record_type":"trade","exchange":"bitstamp","market_type":"spot","symbol":"ETH-USD","raw_symbol":"ethusd","recv_ts_ns":1797432422362986000,"event_ts_us":1797432422214000,"recv_seq":23,"sub_idx":0,"trade_id":"704076819","price":"1344.40","base_qty":"0.074402","quote_qty":"100.0260488","side":1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1797432408245,"local_ts_us":1797432408245337,"m":{"data":{"timestamp":"1797432408","microtimestamp":"1797432408102535","bids":[["1343.92","22.518940"],["1343.83","0.074408"],"… 7 more"],"asks":[["1344.10","0.000000"],["1344.25","44.063812"],"… 14 more"]},"channel":"diff_order_book_ethusd","event":"data"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bitstamp","market_type":"spot","symbol":"ETH-USD","raw_symbol":"ethusd","recv_ts_ns":1797432408245337000,"event_ts_us":1797432408102535,"recv_seq":13,"sub_idx":0,"is_snapshot":false,"bids":[["1343.92","22.518940"],["1343.83","0.074408"],"… 7 more"],"asks":[["1344.10","0.000000"],["1344.25","44.063812"],"… 14 more"]}
+```
+<!-- /samples -->
+
 ## 알려진 한계
 
 - 시퀀스 번호가 없습니다.

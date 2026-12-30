@@ -36,6 +36,22 @@ Sample (2026-12-18, 10:00 UTC hour): of 487,378 rows, 46 trades give records; th
 | `Pair` (not the channel name) | raw_symbol |
 | `TradeDate` (with its local offset) | event_ts_us |
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1797443503011,"us":1797443503011235,"v":"indepres","c":"btc","m":{"Channel":"ticker-xbt-aud","Nonce":20,"Data":{"TradeGuid":"e879d78f-513c-47ef-b498-7a1318f6513d","Pair":"xbt-usd","TradeDate":"2026-12-17T04:51:42.9178727+11:00","Price":42900,"Volume":0.02,"BidGuid":"4d9bc947-a418-4a92-86f0-c7623092b77a","OfferGuid":"d82cd28e-99c4-4e79-bce3-56a567ec97ad","Side":"Sell"},"Time":1797443502947,"Event":"Trade"}}
+```
+
+```json
+{"record_type":"trade","exchange":"indepres","market_type":"spot","symbol":"BTC-USD","raw_symbol":"xbt-usd","recv_ts_ns":1797443503011235000,"event_ts_us":1797443502917872,"recv_seq":23,"sub_idx":0,"trade_id":"e879d78f-513c-47ef-b498-7a1318f6513d","price":"42900","base_qty":"0.02","quote_qty":"858","side":-1,"is_snapshot":false}
+```
+<!-- /samples -->
+
 ## Known limits
 
 - That `Side` is the taker's was checked by which of the two orders rested first (61 of 64).

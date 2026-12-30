@@ -10,6 +10,42 @@
 
 n으로 채널을 구분하고 o 문자열을 JSON으로 읽습니다. 메시지에는 종목 이름이 없고 번호(InstrumentId)만 있습니다. 이름은 거래소의 공개 목록(2026-12-29)에서 가져오며, 목록에 없는 번호는 숫자 그대로 둡니다. 배열 인덱스는 0부터 셉니다. 체결 [8]은 0 매수, 1 매도입니다. 호가 [9]는 0 매수호가, 1 매도호가입니다. 구독 응답은 스냅샷으로 묶고 변경은 원래 순서대로 내보냅니다. 삭제는 action=2와 수량 0을 확인합니다. 세션 고저는 24시간 값으로 쓰지 않습니다.
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1797477061806,"us":1797477061806460,"v":"foxbit","c":"btc","m":{"m":3,"i":1817262,"n":"TradeDataUpdateEvent","o":"[[49806905,1,\"0.0019587\",\"258206.0\",15641091072,15641091217,1797477061487,2,1,false,0]]"}}
+```
+
+```json
+{"record_type":"trade","exchange":"foxbit","market_type":"spot","symbol":"BTC-BRL","raw_symbol":"btcbrl","recv_ts_ns":1797477061806460000,"event_ts_us":1797477061487000,"recv_seq":5,"sub_idx":0,"trade_id":"49806905","price":"258206.0","base_qty":"0.0019587","quote_qty":"505.7480922","side":-1,"is_snapshot":false}
+```
+
+**현물 · orderbook**
+
+```json
+{"r":1797476400007,"us":1797476400007183,"v":"foxbit","c":"btc","m":{"m":3,"i":1817104,"n":"Level2UpdateEvent","o":"[[69543459,0,1797476399917,2,258223,0,258417,1,0,1]]"}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"foxbit","market_type":"spot","symbol":"BTC-BRL","raw_symbol":"btcbrl","recv_ts_ns":1797476400007183000,"event_ts_us":1797476399917000,"recv_seq":3,"sub_idx":0,"is_snapshot":false,"seq_start":69543459,"seq_end":69543459,"bids":[],"asks":[["258417","0"]]}
+```
+
+**현물 · ticker**
+
+```json
+{"r":1797476402763,"us":1797476402763357,"v":"foxbit","c":"btc","m":{"m":3,"i":1817130,"n":"Level1UpdateEvent","o":"{\"OMSId\":1,\"InstrumentId\":1,\"MarketId\":\"btcbrl\",\"BestBid\":258206,\"BestOffer\":258222,\"LastTradedPx\":2… (476 characters)"}}
+```
+
+```json
+{"record_type":"ticker","exchange":"foxbit","market_type":"spot","symbol":"BTC-BRL","raw_symbol":"btcbrl","recv_ts_ns":1797476402763357000,"event_ts_us":1797476403000000,"recv_seq":4,"sub_idx":0,"last_px":"258223","last_qty":"0.00076576","bid_px":"258206","ask_px":"258222","vol_24h_base":"128.08797156","window_type":"rolling_24h"}
+```
+<!-- /samples -->
+
 ## 수집할 때 알아둘 점
 
 - 내장 수집기는 거래 중인 모든 종목의 체결을 받습니다. 시세와 호가(20단계)는 비트코인(번호 1)만 받습니다.

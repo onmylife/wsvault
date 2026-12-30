@@ -52,6 +52,52 @@
 | `channel_data` `contents.bids` / `asks` `[price, size]` | 업데이트(수량 0은 삭제) |
 | — | seq_*, checksum `null`. 거래소 시각이 없어 event_ts_us = 수신 시각 |
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**무기한 · trade**
+
+```json
+{"r":1797432483016,"local_ts_us":1797432483016649,"m":{"type":"channel_data","connection_id":"ed8b2358-3f06-429c-a124-3250932306b9","message_id":38108,"id":"ETH-USD","channel":"v4_trades","version":"2.1.0","contents":{"trades":[{"id":"070c3d890000000200000002","size":"7.462","price":"1340","side":"SELL","createdAt":"2026-12-16T14:48:02.168Z","type":"LIMIT"}]}}}
+```
+
+```json
+{"record_type":"trade","exchange":"dydx","market_type":"perp","symbol":"ETH-USD","raw_symbol":"ETH-USD","recv_ts_ns":1797432483016649000,"event_ts_us":1797432482168000,"recv_seq":22,"sub_idx":0,"trade_id":"070c3d890000000200000002","price":"1340","base_qty":"7.462","quote_qty":"9999.08","side":-1,"is_snapshot":false,"is_liquidation":false}
+```
+
+**무기한 · orderbook**
+
+```json
+{"r":1797432406938,"local_ts_us":1797432406938851,"m":{"type":"channel_data","connection_id":"ed8b2358-3f06-429c-a124-3250932306b9","message_id":8,"id":"BTC-USD","channel":"v4_orderbook","version":"1.0.0","contents":{"bids":[["43492","0"]]}}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"dydx","market_type":"perp","symbol":"BTC-USD","raw_symbol":"BTC-USD","recv_ts_ns":1797432406938851000,"event_ts_us":1797432406938851,"recv_seq":3,"sub_idx":0,"is_snapshot":false,"bids":[["43492","0"]],"asks":[]}
+```
+
+**무기한 · derivative**
+
+```json
+{"r":1797432408788,"local_ts_us":1797432408788064,"m":{"type":"channel_data","connection_id":"ed8b2358-3f06-429c-a124-3250932306b9","message_id":986,"channel":"v4_markets","version":"1.0.0","contents":{"oraclePrices":{"TIA-USD":{"oraclePrice":"0.22755912","effectiveAt":"2026-12-16T14:46:48.043Z","effectiveAtHeight":"118242568","marketId":33}}}}}
+```
+
+```json
+{"record_type":"derivative","exchange":"dydx","market_type":"perp","symbol":"TIA-USD","raw_symbol":"TIA-USD","recv_ts_ns":1797432408788064000,"event_ts_us":1797432408043000,"recv_seq":10,"sub_idx":0,"sub_event":"mark_funding","index_px":"0.22755912"}
+```
+
+**무기한 · candle**
+
+```json
+{"r":1797432421821,"local_ts_us":1797432421821022,"m":{"type":"channel_data","connection_id":"ed8b2358-3f06-429c-a124-3250932306b9","message_id":7311,"id":"BTC-USD/1MIN","channel":"v4_candles","version":"1.0.0","contents":{"startedAt":"2026-12-16T14:46:00.000Z","ticker":"BTC-USD","resolution":"1MIN","low":"43470","high":"43470","open":"43470","close":"43470","baseTokenVolume":"0","usdVolume":"0","trades":0,"startingOpenInterest":"134.5858","orderbookMidPriceOpen":"43465.5","orderbookMidPriceClose":"43504.25"}}}
+```
+
+```json
+{"record_type":"candle","exchange":"dydx","market_type":"perp","symbol":"BTC-USD","raw_symbol":"BTC-USD","recv_ts_ns":1797432421821022000,"event_ts_us":1797432421821022,"recv_seq":12,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797432360000000,"open":"43470","high":"43470","low":"43470","close":"43470","vol_base":"0","turnover_quote":"0","trade_count":0}
+```
+<!-- /samples -->
+
 ## 알려진 한계
 
 - 호가창 행에는 거래소 시각도 시퀀스도 없습니다.

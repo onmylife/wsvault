@@ -39,6 +39,32 @@ Sample (2026-12-18, 10:00 UTC hour): 10,303 rows, 0 rows not normalized.
 | `price` and `<base>_volume` (such as `btc_volume`) of `bid` / `ask` | levels |
 | `offset` (the channel's publication number) | seq_start, seq_end |
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1797437547534,"us":1797437547534435,"v":"indodax","c":"btc","m":{"result":{"channel":"market:trade-activity-btcidr","data":{"data":[["btcidr",1797437546,45775164,"buy",791696000,"148340.00000000","0.00018737"]],"offset":15053709}}}}
+```
+
+```json
+{"record_type":"trade","exchange":"indodax","market_type":"spot","symbol":"BTC-IDR","raw_symbol":"btcidr","recv_ts_ns":1797437547534435000,"event_ts_us":1797437546000000,"recv_seq":5,"sub_idx":0,"trade_id":"45775164","price":"791696000","base_qty":"0.00018737","quote_qty":"148340.07952","side":1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1797437535956,"us":1797437535956596,"v":"indodax","c":"btc","m":{"result":{"channel":"market:order-book-btcidr","data":{"data":{"pair":"btcidr","ask":[{"price":"792106000","btc_volume":"0.07000000","idr_volume":"55447420"},{"idr_volume":"79737998","price":"792206000","btc_volume":"0.10065311"},"… 48 more"],"bid":[{"idr_volume":"87703143","price":"791647000","btc_volume":"0.11078567"},{"price":"791557000","btc_volume":"0.00611049","idr_volume":"4836801"},"… 48 more"]},"offset":80947434}}}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"indodax","market_type":"spot","symbol":"BTC-IDR","raw_symbol":"btcidr","recv_ts_ns":1797437535956596000,"event_ts_us":1797437535956596,"recv_seq":2,"sub_idx":0,"is_snapshot":true,"seq_start":80947434,"seq_end":80947434,"bids":[["791647000","0.11078567"],["791557000","0.00611049"],"… 48 more"],"asks":[["792106000","0.07000000"],["792206000","0.10065311"],"… 48 more"]}
+```
+<!-- /samples -->
+
 ## Known limits
 
 - `quote_qty` is price × base (the row's quote amount is cut to whole units). The side was checked by the price direction of trades at one time (2 of 473 the other way).

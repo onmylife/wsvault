@@ -36,6 +36,22 @@
 | `Pair` (채널 이름이 아님) | raw_symbol |
 | `TradeDate` (현지 오프셋 포함) | event_ts_us |
 
+<!-- samples -->
+## 실제 메시지 예
+
+수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**현물 · trade**
+
+```json
+{"r":1797443503011,"us":1797443503011235,"v":"indepres","c":"btc","m":{"Channel":"ticker-xbt-aud","Nonce":20,"Data":{"TradeGuid":"e879d78f-513c-47ef-b498-7a1318f6513d","Pair":"xbt-usd","TradeDate":"2026-12-17T04:51:42.9178727+11:00","Price":42900,"Volume":0.02,"BidGuid":"4d9bc947-a418-4a92-86f0-c7623092b77a","OfferGuid":"d82cd28e-99c4-4e79-bce3-56a567ec97ad","Side":"Sell"},"Time":1797443502947,"Event":"Trade"}}
+```
+
+```json
+{"record_type":"trade","exchange":"indepres","market_type":"spot","symbol":"BTC-USD","raw_symbol":"xbt-usd","recv_ts_ns":1797443503011235000,"event_ts_us":1797443502917872,"recv_seq":23,"sub_idx":0,"trade_id":"e879d78f-513c-47ef-b498-7a1318f6513d","price":"42900","base_qty":"0.02","quote_qty":"858","side":-1,"is_snapshot":false}
+```
+<!-- /samples -->
+
 ## 알려진 한계
 
 - `Side`가 테이커 쪽이라는 것은 두 주문 중 먼저 들어와 있던 쪽으로 확인했습니다(64건 중 61건).

@@ -43,6 +43,32 @@ Sample (2026-12-18, 10:00 UTC hour): of 240,094 rows the 74 trade rows give reco
 | `sequence` | seq_start, seq_end |
 | `updated_at` | event_ts_us |
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**spot · trade**
+
+```json
+{"r":1797440352103,"us":1797440352103762,"v":"bitso","c":"btc","m":{"payload":[{"a":"0.00017504","i":205988693,"mo":"OuQRrueejIvKDu5Z","r":"42837","t":0,"to":"KlkQR2mAvzNs234j","v":"7.49818848","x":1797440351928}],"sent":1797440352000,"book":"btc_usd","type":"trades"}}
+```
+
+```json
+{"record_type":"trade","exchange":"bitso","market_type":"spot","symbol":"BTC-USD","raw_symbol":"btc_usd","recv_ts_ns":1797440352103762000,"event_ts_us":1797440351928000,"recv_seq":44,"sub_idx":0,"trade_id":"205988693","price":"42837","base_qty":"0.00017504","quote_qty":"7.49818848","side":1,"is_snapshot":false}
+```
+
+**spot · orderbook**
+
+```json
+{"r":1797440286861,"us":1797440286861119,"v":"bitso","c":"rest_snap","m":{"payload":{"updated_at":"2026-12-16T16:58:06+00:00","sequence":"237185108","bids":[{"book":"btc_usds","price":"42683","amount":"0.01167289"},{"book":"btc_usds","price":"42617","amount":"0.01688917"},"… 25 more"],"asks":[{"book":"btc_usds","price":"42999","amount":"0.02856917"},{"book":"btc_usds","price":"43000","amount":"0.01688917"},"… 40 more"]},"success":true}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bitso","market_type":"spot","symbol":"BTC-USDS","raw_symbol":"btc_usds","recv_ts_ns":1797440286861119000,"event_ts_us":1797440286000000,"recv_seq":2,"sub_idx":0,"is_snapshot":true,"seq_start":237185108,"seq_end":237185108,"bids":[["42683","0.01167289"],["42617","0.01688917"],"… 25 more"],"asks":[["42999","0.02856917"],["43000","0.01688917"],"… 40 more"]}
+```
+<!-- /samples -->
+
 ## Known limits
 
 - That `t` is the taker's side was checked by finding the trade's maker order id (`mo`) in `diff-orders`: in all 146 cases the maker order is on the other side. `a` is in the base currency (`v` = `a` × `r`).

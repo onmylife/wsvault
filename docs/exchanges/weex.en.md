@@ -12,6 +12,52 @@ Exchange name in archives and options: `weex` · Market: perp · Symbols: `cmt_b
 
 Messages that are not converted are archived all the same; `read --raw` shows them. Field meanings: [canonical schema](../spec/canonical.md).
 
+<!-- samples -->
+## Sample messages
+
+Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**perp · trade**
+
+```json
+{"r":1798428055187,"us":1798428055187475,"v":"weex","c":"perp10","m":{"event":"payload","channel":"trades.cmt_mmtusdt","data":[{"time":"1798428055176","price":"0.1340","size":"5","value":"0.6700","buyerMaker":true}]}}
+```
+
+```json
+{"record_type":"trade","exchange":"weex","market_type":"perp","symbol":"MMT-USDT","raw_symbol":"cmt_mmtusdt","recv_ts_ns":1798428055187475000,"event_ts_us":1798428055176000,"recv_seq":1,"sub_idx":0,"trade_id":"1798428055176000_0","price":"0.1340","base_qty":"5","quote_qty":"0.67","side":-1,"is_snapshot":false}
+```
+
+**perp · orderbook**
+
+```json
+{"r":1798428055342,"us":1798428055342728,"v":"weex","c":"perp12","m":{"event":"payload","channel":"depth.cmt_qtumusdt.15","data":[{"startVersion":"2524936348","endVersion":"2524936354","level":15,"depthType":"CHANGED","symbol":"cmt_qtumusdt","asks":[{"price":"0.5517","size":"1336"}],"bids":[{"price":"0.5515","size":"1610"}]}]}}
+```
+
+```json
+{"record_type":"orderbook","exchange":"weex","market_type":"perp","symbol":"QTUM-USDT","raw_symbol":"cmt_qtumusdt","recv_ts_ns":1798428055342728000,"event_ts_us":1798428055342728,"recv_seq":7,"sub_idx":0,"is_snapshot":false,"depth_limit":15,"seq_start":2524936348,"seq_end":2524936354,"bids":[["0.5515","1610"]],"asks":[["0.5517","1336"]]}
+```
+
+**perp · ticker**
+
+```json
+{"r":1798428055221,"us":1798428055221961,"v":"weex","c":"perp6","m":{"event":"payload","channel":"ticker.cmt_elsausdt","data":[{"symbol":"cmt_elsausdt","priceChange":"-0.00263","priceChangePercent":"-0.031054","trades":"59466","size":"3240790.0","value":"275763.12330","high":"0.08877","low":"0.08171","lastPrice":"0.08206","markPrice":"0.08206","indexPrice":"0.082"}]}}
+```
+
+```json
+{"record_type":"ticker","exchange":"weex","market_type":"perp","symbol":"ELSA-USDT","raw_symbol":"cmt_elsausdt","recv_ts_ns":1798428055221961000,"event_ts_us":1798428055221961,"recv_seq":5,"sub_idx":0,"last_px":"0.08206","high_24h":"0.08877","low_24h":"0.08171","vol_24h_base":"3240790.0","turnover_24h_quote":"275763.12330","window_type":"rolling_24h"}
+```
+
+**perp · derivative**
+
+```json
+{"r":1798428055221,"us":1798428055221961,"v":"weex","c":"perp6","m":{"event":"payload","channel":"ticker.cmt_elsausdt","data":[{"symbol":"cmt_elsausdt","priceChange":"-0.00263","priceChangePercent":"-0.031054","trades":"59466","size":"3240790.0","value":"275763.12330","high":"0.08877","low":"0.08171","lastPrice":"0.08206","markPrice":"0.08206","indexPrice":"0.082"}]}}
+```
+
+```json
+{"record_type":"derivative","exchange":"weex","market_type":"perp","symbol":"ELSA-USDT","raw_symbol":"cmt_elsausdt","recv_ts_ns":1798428055221961000,"event_ts_us":1798428055221961,"recv_seq":5,"sub_idx":1,"sub_event":"mark_funding","mark_px":"0.08206","index_px":"0.082"}
+```
+<!-- /samples -->
+
 ## Collecting notes
 
 - By default every trading symbol is asked. The symbol list is read again every six hours. Only crypto perpetuals are taken, not the stock, currency and metal contracts (`TRADIFI_PERPETUAL`). On 2026-12-27 these were 552 and 448 contracts.
