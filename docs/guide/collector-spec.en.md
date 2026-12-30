@@ -54,6 +54,10 @@ Placement rules:
   formats (a Hyperliquid recorder layout and REST backfill rows).
 - Decompress text frames (gzip) before writing. Write binary frames (protobuf) as base64 inside
   `m`: `{"protobufBase64":"..."}`.
+- **Leave out messages about the connection.** Signs of life (`ping`/`pong`, heartbeats), answers to a
+  subscription and refusals are not market data, and a refusal may name your IP address. Log refusals
+  instead. Some exchanges put the first book inside the "subscribed" answer (dYdX): keep every message that
+  holds content. The one exception is the channel numbers below.
 - **Channel numbers** (Bitfinex `chanId`): the meaning of a number is only in the connection's
   `subscribed` replies. At the start of every hour file, write those replies again, with their
   original receive time and text. They produce no records, so repeating them is harmless. Without
