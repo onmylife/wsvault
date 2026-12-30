@@ -24,6 +24,8 @@
 - **허브와 수집기:** 중앙 허브, 보관 PC가 직접 가져가기, 공백 없는 수집기 교체, 전 종목 수집과 솎아내기, 시장 데이터 화면을
   더했습니다. [통합 허브](integration/hub.md) 참고.
 - **REST 자료:** `sources`가 공지와 지표 같은 자료를 정해진 주기로 모읍니다. [수집기 규격](guide/collector-spec.md#rest-sources) 참고.
+- **작은 파일 합치기:** `library gather`가 종목별로 흩어진 캔들 파일을 달마다 하나로 합칩니다.
+  [작은 파일 합치기](guide/storage.md) 참고.
 - **보관 위치:** `library shelve`가 끝난 달을 다른 드라이브나 Google Drive로 옮깁니다. [보관 위치 나누기](guide/storage.md) 참고.
 
 ## 0.7.1 (2026-12-20)

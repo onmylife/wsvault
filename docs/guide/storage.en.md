@@ -57,7 +57,27 @@ such a month with `missing part`.** Update the program that appends first.
 With a Hub, the place of each exchange can be set on its Storage & sync screen and followed with `--hub URL`. When the
 Hub does not answer, the rules file is used as it is.
 
-## 2. A collector that sends by itself
+## 2. Joining small files: `library gather`
+
+Candles taken by `backfill` lie in one file per symbol and month. With many symbols that becomes hundreds of thousands
+of files of a few KB. `library gather` joins the files of each finished month into one per exchange, market and candle
+length, with every symbol as a member of its own.
+
+```sh
+wsvault library gather --dry-run          # only count what is left
+wsvault library gather --venue upbit      # one exchange only
+wsvault library gather --minutes 45       # begin no further month after 45 minutes
+```
+
+- **Reading stays the same.** `get` decodes only the blocks of the symbol asked for. `recv_seq` of a record is the
+  number of the row in its file, so it changes; every other value is the same.
+- **Blocks are carried over, not compressed again.** What is saved is the header and index each file had: the smaller
+  the files, as with daily candles, the more.
+- **A small file is deleted only after a check:** the new file was decoded in full, every member has the same SHA-256
+  and the catalog points to the new file. If the run is cut short, run it again; it goes on with what is left.
+- The current month is left alone. A symbol downloaded later is added to the same file by the next run.
+
+## 3. A collector that sends by itself
 
 Normally [the storage PC fetches from the collector](../integration/hub.md). When that PC is off or behind and the
 collector's disk fills up, the collector sends pieces away itself. The values are on the Hub's Storage & sync screen.
