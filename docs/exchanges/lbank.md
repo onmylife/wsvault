@@ -6,29 +6,34 @@
 
 | 채널 | 레코드 (`read`) | 원본 필드 → 표준 필드 |
 |---|---|---|
+| V3 `trade` | trade | `i` / `p` / `z` / `t` → trade_id / price / base_qty / event_ts_us |
+| V3 `depth` | orderbook (스냅샷) | `b` / `a` / `l` / `t` → bids / asks / depth_limit / event_ts_us |
+| V3 `tick` | ticker | `p` / `o` / `h` / `l` / `v` / `tv` → last_px / open_24h / high_24h / low_24h / vol_24h_base / turnover_24h_quote |
 | `trade` | trade | `price` / `volume` / `direction` / `TS` → price / base_qty / side / event_ts_us |
 | `rest_trades` | trade | `price` / `amount` / `type` / `date_ms` → price / base_qty / side / event_ts_us |
 | `depth` | orderbook (스냅샷) | `bids` / `asks` / `count` / `TS` → bids / asks / depth_limit / event_ts_us |
 | `tick` | ticker | `latest` / `high` / `low` / `vol` / `turnover` → last_px / high_24h / low_24h / vol_24h_base / turnover_24h_quote |
 
-`rest_trades`는 거래소 채널이 아닙니다. 내장 수집기가 REST 체결 목록에서 새 체결만 모아 쓴 행입니다.
+V3 표시가 없는 행은 2027년 1월에 끝나는 V2 소켓의 것입니다. `rest_trades`는 거래소 채널이 아니라, 수집기가 V2 REST 체결 목록에서 새 체결만 모아 쓴 행입니다.
 
 변환하지 않는 메시지도 원본은 그대로 보관되며 `read --raw`로 볼 수 있습니다. 필드의 뜻은 [Canonical 스키마](../spec/canonical.md)에 있습니다.
 
 ## 수집할 때 알아둘 점
 
 - 기본은 거래 중인 모든 종목입니다. 종목 목록은 6시간마다 다시 읽습니다.
-- 소켓 하나에 30종목을 싣고, 종목마다 `trade`, `depth`(10단계), `tick`을 구독합니다. 100종목을 실은 소켓은 2분 안에 끊겼고 30종목은 3분 시험 내내 유지됐습니다(2026-12-27).
-- 연결은 1초에 하나씩 엽니다. 0.5초 간격으로 열면 가끔 거절됐습니다.
-- **소켓만으로는 체결이 빠집니다.** 서버가 1~2분마다 보내기를 멈추고, 끊지 않은 채 최대 2분 조용할 때도 있습니다. 구독을 하나만 해도 같습니다. BTC 한 시간의 체결 2,362건 중 소켓으로 온 것은 1,158건이었습니다(2026-12-27).
-- 그래서 내장 수집기는 REST 체결 목록(`/v2/trades.do`)을 함께 묻습니다. 초당 8번까지 묻고, 거래가 잦은 종목일수록 자주 묻습니다. 첫 확인에서 12,967건이 모두 있었습니다(2026-12-28). REST가 거절하면 10분 이상 쉽니다.
-- 소켓이 20초 동안 조용하면 다시 연결합니다.
-- 서버가 `{"action":"ping","ping":"…"}`을 보내면 `{"action":"pong","pong":"…"}`으로 답해야 합니다. `{"ping":…}`의 이름만 바꿔 돌려주면 `Missing parameter` 오류가 납니다.
+- 주소는 `wss://openapi.lbank.com/wss/openapi/public`(V3), 채널은 `spot`입니다. 종목은 `btc_usdt`로 씁니다. 문서에 나온 `BTCUSDT`로 물으면 `symbol not found`로 거절합니다.
+- 소켓 하나에 90종목을 싣고, 종목마다 `trade`, `depth`(25단계), `tick`을 구독합니다. 요청 하나에는 30종목까지 넣습니다. 50초 시험에서 이런 소켓이 0.4초 넘게 조용한 적은 없었습니다(2026-12-30).
+- 50초 동안 V3 소켓은 REST 목록에 있는 BTC와 ETH 체결 114건을 모두 보냈습니다(2026-12-30). V2 소켓은 절반쯤만 보내 REST로 채워야 했지만, V3에서는 수집기가 REST를 묻지 않습니다. REST에 더 있는 정보도 없습니다. 견준 체결 116건에서 `tid`와 `type`이 소켓의 `i`, `d`와 모두 같았습니다(2026-12-30).
+- 구독하면 종목마다 마지막 체결 50건이 먼저 옵니다.
+- 20초마다 `{"op":"ping","ts":…}`을 보냅니다. 서버가 보내는 `{"op":"ping"}`에는 `{"op":"pong"}`으로 답합니다.
+- 소켓이 75초 동안 조용하면 다시 연결합니다. 연결은 1초에 하나씩 엽니다.
 - 호가는 매번 통째로 옵니다. 따로 정하지 않으면 BTC-USDT 호가는 모두 남기고, 나머지 종목은 1분에 하나만 남깁니다. 티커는 BTC-USDT까지 모든 종목을 10초에 하나만 남깁니다. 체결은 줄이지 않습니다.
-- 지금 쓰는 V2 소켓은 2027년 1월에 끝날 예정입니다.
 
 ## 알려진 한계
 
+- V3 체결의 `side`는 늘 0(모름)입니다. 체결 266건에서 `d`(`b` / `s`)는 호가와 관계가 없었고(2026-12-30), 문서에도 누구의 방향인지 적혀 있지 않습니다.
+- V3 호가의 `q`는 겹치거나 건너뛸 수 있어 순번으로 내지 않습니다.
+- 아래는 V2 행에 대한 설명입니다.
 - `side`는 `buy_market`, `sell_ioc`, `buy_fok`처럼 뒤에 말이 붙은 주문만 채웁니다. 그냥 `buy`나 `sell`은 가격과 관계가 없어 0(모름)입니다.
 - 시각 글자(`TS`)는 시간대 표시가 없는 중국 시각(UTC+8)입니다. `read`는 UTC로 바꿉니다. REST의 `date_ms`는 그대로 씁니다.
 - 같은 체결이 소켓과 REST에 모두 있으면 한 번만 냅니다. 파일마다 따로 세므로 파일이 이어지는 자리에서는 같은 체결이 다시 나올 수 있습니다.

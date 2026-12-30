@@ -6,29 +6,34 @@ Exchange name in archives and options: `lbank` · Market: spot · Symbols: `btc_
 
 | Channel | Record (`read`) | Source field → canonical field |
 |---|---|---|
+| V3 `trade` | trade | `i` / `p` / `z` / `t` → trade_id / price / base_qty / event_ts_us |
+| V3 `depth` | orderbook (snapshot) | `b` / `a` / `l` / `t` → bids / asks / depth_limit / event_ts_us |
+| V3 `tick` | ticker | `p` / `o` / `h` / `l` / `v` / `tv` → last_px / open_24h / high_24h / low_24h / vol_24h_base / turnover_24h_quote |
 | `trade` | trade | `price` / `volume` / `direction` / `TS` → price / base_qty / side / event_ts_us |
 | `rest_trades` | trade | `price` / `amount` / `type` / `date_ms` → price / base_qty / side / event_ts_us |
 | `depth` | orderbook (snapshot) | `bids` / `asks` / `count` / `TS` → bids / asks / depth_limit / event_ts_us |
 | `tick` | ticker | `latest` / `high` / `low` / `vol` / `turnover` → last_px / high_24h / low_24h / vol_24h_base / turnover_24h_quote |
 
-`rest_trades` is not a channel of the exchange. The built-in collector writes these rows from the new trades of the REST list.
+The rows without V3 are those of the V2 socket, which ends in January 2027. `rest_trades` is not a channel of the exchange: the collector wrote these rows from the new trades of the V2 REST list.
 
 Messages that are not converted are archived all the same; `read --raw` shows them. Field meanings: [canonical schema](../spec/canonical.md).
 
 ## Collecting notes
 
 - By default every trading symbol is asked. The symbol list is read again every six hours.
-- A socket carries 30 symbols, each with `trade`, `depth` (10 levels) and `tick`. Sockets with 100 symbols were cut within two minutes; those with 30 lasted the whole three-minute test (2026-12-27).
-- Connections open one a second. Opened half a second apart, some were refused.
-- **The sockets alone leave trades out.** The server stops sending every minute or two, sometimes for up to two minutes without closing, even with a single subscription. Of 2,362 BTC trades in one hour, 1,158 came over the socket (2026-12-27).
-- So the built-in collector also asks the REST trade list (`/v2/trades.do`), up to eight times a second, and busier symbols more often. The first check found all 12,967 trades (2026-12-28). After a REST refusal it stays away for at least ten minutes.
-- A socket that is silent for 20 seconds is opened again.
-- The server sends `{"action":"ping","ping":"…"}` and wants `{"action":"pong","pong":"…"}`. Echoing `{"ping":…}` with only the name changed gives a `Missing parameter` error.
+- The address is `wss://openapi.lbank.com/wss/openapi/public` (V3), channel `spot`. A pair is written `btc_usdt`; `BTCUSDT`, as the documents have it, is refused with `symbol not found`.
+- A socket carries 90 symbols, each with `trade`, `depth` (25 levels) and `tick`; a request names 30 pairs at most. In a 50-second test such a socket was never quiet for more than 0.4 seconds (2026-12-30).
+- Over 50 seconds the V3 socket brought all 114 BTC and ETH trades of the REST list (2026-12-30). The V2 socket brought about half, so its trades had to be filled up from REST; for V3 the collector does not ask REST. The REST list knows no more: its `tid` and `type` were the `i` and `d` of the socket in all 116 trades compared (2026-12-30).
+- After subscribing, the last 50 trades of each pair come first.
+- `{"op":"ping","ts":…}` goes out every 20 seconds. The server's own `{"op":"ping"}` is answered with `{"op":"pong"}`.
+- A socket silent for 75 seconds is opened again. Connections open one a second.
 - The book comes whole each time. Unless set otherwise every BTC-USDT book is kept, and for the other symbols one book a minute. Of the tickers one every ten seconds is kept for every symbol, BTC-USDT too. Trades are never thinned.
-- The V2 socket used now is due to end in January 2027.
 
 ## Known limits
 
+- V3 trades: `side` is always 0 (unknown). `d` (`b` / `s`) had no relation to the quote over 266 trades (2026-12-30), and the documents do not say whose side it is.
+- V3 `q` of a book may repeat or skip, so it is not given as a sequence.
+- The points below are about the V2 rows.
 - `side` is filled only for orders with a suffix, such as `buy_market`, `sell_ioc` or `buy_fok`. A plain `buy` or `sell` has no relation to the quote, so it is 0 (unknown).
 - The clock text `TS` is China time (UTC+8) without a zone; `read` turns it into UTC. The REST `date_ms` is used as it is.
 - A trade told by both the socket and REST is given once. Each file is counted by itself, so a trade can appear again where two files meet.
