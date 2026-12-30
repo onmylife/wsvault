@@ -9,7 +9,7 @@
 
 아직 없는 것: CoinEx, Coinbase Advanced Trade.
 
-## 파일 (75개) {#files}
+## 파일 (77개) {#files}
 
 | 거래소 | 시장 | 접속 | 받은 때 (UTC) | 줄 수 | 풀었을 때 | 파일 |
 |---|---|---|---|---:|---:|---|
@@ -21,7 +21,9 @@
 | [bingx](../exchanges/bingx.md) | 무기한 |  | 2026-12-29 07:50 | 179,634 | 67 MB | [6.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bingx_perp_20261229.jsonl.zst) |
 | [bitbank](../exchanges/bitbank.md) | 현물 |  | 2026-12-29 06:59 | 102,414 | 61 MB | [5.8 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bitbank_spot_20261229.jsonl.zst) |
 | [bitfinex](../exchanges/bitfinex.md) | 무기한 |  | 2026-12-29 07:00 | 727,962 | 62 MB | [5.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bitfinex_perp_20261229.jsonl.zst) |
+| [bitfinex](../exchanges/bitfinex.md) | 무기한 | named | 2026-12-30 07:26 | 100,627 | 12 MB | [1.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bitfinex_perp_named_20261230.jsonl.zst) |
 | [bitfinex](../exchanges/bitfinex.md) | 현물 |  | 2026-12-29 06:59 | 799,596 | 67 MB | [6.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bitfinex_spot_20261229.jsonl.zst) |
+| [bitfinex](../exchanges/bitfinex.md) | 현물 | named | 2026-12-30 07:26 | 416,369 | 45 MB | [3.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bitfinex_spot_named_20261230.jsonl.zst) |
 | [bitflyer](../exchanges/bitflyer.md) | 현물 |  | 2026-12-29 07:59 | 76,293 | 67 MB | [3.3 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bitflyer_spot_20261229.jsonl.zst) |
 | [bitget](../exchanges/bitget.md) | 무기한 |  | 2026-12-29 07:46 | 117,849 | 67 MB | [3.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bitget_perp_20261229.jsonl.zst) |
 | [bitget](../exchanges/bitget.md) | 현물 |  | 2026-12-29 07:37 | 111,317 | 67 MB | [4.1 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bitget_spot_20261229.jsonl.zst) |

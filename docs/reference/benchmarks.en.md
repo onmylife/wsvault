@@ -42,13 +42,13 @@ Medians over 75 markets of 58 exchanges, all channels together, on one core. Spe
 
 | Format | Size against the original | Write speed | Speed of reading all | Write memory (MB) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 25.8% | 500 | 1,400 | 129 | 323 |
-| Parquet zstd | 12.8% | 350 | 990 | 126 | 305 |
+| Parquet default (snappy) | 25.8% | 510 | 1,400 | 128 | 320 |
+| Parquet zstd | 12.2% | 370 | 1,040 | 126 | 304 |
 | WSVault level 1 | 100.0% | 110 | 180 | 238 | 203 |
-| WSVault level 2 | 11.6% | 55 | 160 | 170 | 222 |
+| WSVault level 2 | 11.3% | 55 | 160 | 170 | 222 |
 | WSVault level 3 | 4.7% | 16 | 110 | 385 | 336 |
-| WSVault level 4 | 3.6% | 4.2 | 110 | 400 | 281 |
-| WSVault level 5 | 3.6% | 1.7 | 110 | 408 | 278 |
+| WSVault level 4 | 3.4% | 4.0 | 110 | 400 | 279 |
+| WSVault level 5 | 3.2% | 1.7 | 110 | 408 | 274 |
 
 ### By kind of data
 
@@ -56,14 +56,14 @@ Median size against the original. "Values only" keeps the fields such as price a
 
 | Data | Markets | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Parquet, values only (zstd) | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| all channels | 75 | 25.8% | 12.8% | 100.0% | 11.6% | 4.7% | 3.6% | 3.6% | – | 7.3× |
-| order book | 71 | 26.3% | 12.1% | 100.0% | 11.8% | 4.9% | 3.7% | 3.7% | 10.6% | 6.9× |
-| trades | 54 | 21.9% | 13.0% | 100.0% | 12.3% | 4.3% | 3.3% | 3.3% | 12.0% | 6.2× |
+| all channels | 75 | 25.8% | 12.2% | 100.0% | 11.3% | 4.7% | 3.4% | 3.2% | – | 7.3× |
+| order book | 72 | 26.0% | 11.8% | 100.0% | 11.3% | 4.5% | 3.5% | 3.5% | 10.7% | 6.9× |
+| trades | 55 | 21.9% | 13.0% | 100.0% | 12.4% | 4.3% | 3.4% | 3.4% | 12.1% | 6.2× |
 | ticker | 37 | 23.0% | 8.4% | 100.0% | 7.1% | 3.2% | 2.5% | 2.5% | 6.7% | 7.7× |
 | best bid/ask | 9 | 18.3% | 10.4% | 100.0% | 10.5% | 3.1% | 2.7% | 2.7% | 9.5% | 6.6× |
 | funding, open interest | 8 | 18.5% | 8.9% | 100.0% | 8.3% | 2.5% | 1.9% | 1.9% | 6.8% | 9.7× |
 | candles | 10 | 17.3% | 10.2% | 100.1% | 9.4% | 3.8% | 2.9% | 2.9% | 10.2% | 6.7× |
-| messages without records | 12 | 21.9% | 12.5% | 100.0% | 11.9% | 5.5% | 4.2% | 4.2% | – | 5.7× |
+| messages without records | 10 | 20.5% | 11.2% | 100.0% | 10.9% | 5.1% | 3.7% | 3.7% | – | 5.9× |
 
 ### Processor and memory by thread count
 
@@ -130,8 +130,8 @@ All channels stored together, as a share of the original, and the speed of one c
 | [Binance](../exchanges/binance.md) perpetual | 67.1 | 26.4% | 13.5% | 100.0% | 11.7% | 3.2% | 2.7% | 2.7% | 9.8× | 6.3 | 140 |
 | [BingX](../exchanges/bingx.md) perpetual | 67.1 | 26.2% | 13.3% | 100.0% | 12.3% | 3.4% | 2.9% | 2.9% | 8.9× | 2.7 | 81 |
 | [bitbank](../exchanges/bitbank.md) spot | 61.2 | 24.4% | 11.9% | 100.0% | 11.6% | 4.9% | 4.2% | 4.2% | 5.8× | 2.2 | 91 |
-| [Bitfinex](../exchanges/bitfinex.md) spot | 67.1 | 22.5% | 13.1% | 100.0% | 12.0% | 5.7% | 4.8% | 4.7% | 4.7× | 7.6 | 93 |
-| [Bitfinex](../exchanges/bitfinex.md) perpetual | 61.5 | 21.1% | 12.7% | 100.0% | 11.6% | 6.0% | 5.0% | 4.8% | 4.2× | 5.4 | 65 |
+| [Bitfinex](../exchanges/bitfinex.md) spot | 45.3 | 16.9% | 9.1% | 100.0% | 9.6% | 4.8% | 3.4% | 3.2% | 5.0× | 9.6 | 130 |
+| [Bitfinex](../exchanges/bitfinex.md) perpetual | 11.8 | 15.8% | 9.6% | 100.0% | 9.8% | 4.9% | 3.7% | 3.7% | 4.3× | 2.4 | 130 |
 | [bitFlyer](../exchanges/bitflyer.md) spot | 67.1 | 23.7% | 6.5% | 100.0% | 6.3% | 3.1% | 2.6% | 2.5% | 9.2× | 7.5 | 100 |
 | [Bitget](../exchanges/bitget.md) spot | 67.1 | 18.1% | 8.2% | 100.0% | 8.5% | 3.5% | 2.6% | 2.6% | 7.0× | 5.8 | 140 |
 | [Bitget](../exchanges/bitget.md) perpetual | 67.1 | 17.7% | 8.3% | 100.0% | 8.5% | 3.1% | 2.5% | 2.5% | 7.1× | 5.4 | 140 |

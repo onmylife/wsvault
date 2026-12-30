@@ -70,7 +70,9 @@
 
 수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
 
-**무기한 · trade**
+이 거래소는 접속 버전이 여러 개입니다. 같은 종류의 레코드를 버전마다 나란히 보입니다.
+
+**무기한 · trade · 0.8.0 전 수집본**
 
 ```json
 {"r":1797432407191,"local_ts_us":1797432407191696,"m":[510317,"te",[2031777060,1797432407077,0.01,1346.3]]}
@@ -80,7 +82,7 @@
 {"record_type":"trade","exchange":"bitfinex","market_type":"perp","symbol":"ETH-USDT","raw_symbol":"tETHF0:USTF0","recv_ts_ns":1797432407191696000,"event_ts_us":1797432407077000,"recv_seq":16,"sub_idx":0,"trade_id":"2031777060","price":"1346.3","base_qty":"0.01","quote_qty":"13.463","side":1,"is_snapshot":false}
 ```
 
-**무기한 · orderbook**
+**무기한 · orderbook · 0.8.0 전 수집본**
 
 ```json
 {"r":1797432408485,"local_ts_us":1797432408485017,"m":[510315,[43592,0,1]]}
@@ -90,7 +92,7 @@
 {"record_type":"orderbook","exchange":"bitfinex","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"tBTCF0:USTF0","recv_ts_ns":1797432408485017000,"event_ts_us":1797432408485017,"recv_seq":29,"sub_idx":0,"is_snapshot":false,"bids":[["43592","0"]],"asks":[]}
 ```
 
-**무기한 · ticker**
+**무기한 · ticker · 0.8.0 전 수집본**
 
 ```json
 {"r":1797432407074,"local_ts_us":1797432407074802,"m":[510314,[43554,14.86404984,43578,35.62102434,-1619,-0.03583682,43558,2433.75207403,45881,43278,1562164542332]]}
@@ -100,7 +102,7 @@
 {"record_type":"ticker","exchange":"bitfinex","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"tBTCF0:USTF0","recv_ts_ns":1797432407074802000,"event_ts_us":1797432407074802,"recv_seq":2,"sub_idx":0,"last_px":"43558","bid_px":"43554","bid_qty":"14.86404984","ask_px":"43578","ask_qty":"35.62102434","open_24h":"45177","high_24h":"45881","low_24h":"43278","vol_24h_base":"2433.75207403","window_type":"rolling_24h"}
 ```
 
-**무기한 · derivative**
+**무기한 · derivative · 0.8.0 전 수집본**
 
 ```json
 {"r":1797432407075,"local_ts_us":1797432407075736,"m":[2506,[["pos",196060209,1797431172040,null,"tETHF0:USTF0",7.91024115,1367.6,null,1,1,null,1344.3]]]}
@@ -110,7 +112,7 @@
 {"record_type":"derivative","exchange":"bitfinex","market_type":"perp","symbol":"ETH-USDT","raw_symbol":"tETHF0:USTF0","recv_ts_ns":1797432407075736000,"event_ts_us":1797431172040000,"recv_seq":10,"sub_idx":0,"sub_event":"liquidation","liq_side":1,"liq_px":"1344.3","liq_base_qty":"7.91024115"}
 ```
 
-**무기한 · candle**
+**무기한 · candle · 0.8.0 전 수집본**
 
 ```json
 {"t":1797467267696098,"v":"bitfinex","s":"btc","p":"[463105,[1797467160000,43910,43941,43951,43910,0.7782222]]"}
@@ -120,7 +122,7 @@
 {"record_type":"candle","exchange":"bitfinex","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"tBTCF0:USTF0","recv_ts_ns":1797467267696098000,"event_ts_us":1797467267696098,"recv_seq":30,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797467160000000,"open":"43910","high":"43951","low":"43910","close":"43941","vol_base":"0.7782222"}
 ```
 
-**현물 · trade**
+**현물 · trade · 0.8.0 전 수집본**
 
 ```json
 {"t":1797467267764104,"v":"bitfinex","s":"btc","p":"[455625,\"te\",[2031967646,1797467267633,-0.00182124,43926]]"}
@@ -130,7 +132,7 @@
 {"record_type":"trade","exchange":"bitfinex","market_type":"spot","symbol":"BTC-USDT","raw_symbol":"tBTCUST","recv_ts_ns":1797467267764104000,"event_ts_us":1797467267633000,"recv_seq":32,"sub_idx":0,"trade_id":"2031967646","price":"43926","base_qty":"0.00182124","quote_qty":"79.99978824","side":-1,"is_snapshot":false}
 ```
 
-**현물 · orderbook**
+**현물 · orderbook · 0.8.0 전 수집본**
 
 ```json
 {"t":1797467268360925,"v":"bitfinex","s":"btc","p":"[458550,[43950,0,1]]"}
@@ -140,7 +142,7 @@
 {"record_type":"orderbook","exchange":"bitfinex","market_type":"spot","symbol":"BTC-USD","raw_symbol":"tBTCUSD","recv_ts_ns":1797467268360925000,"event_ts_us":1797467268360925,"recv_seq":53,"sub_idx":0,"is_snapshot":false,"bids":[["43950","0"]],"asks":[]}
 ```
 
-**현물 · ticker**
+**현물 · ticker · 0.8.0 전 수집본**
 
 ```json
 {"t":1797467267152089,"v":"bitfinex","s":"btc","p":"[463102,[34214,6.6830989,34611,0.02204063,-400,-0.01149029,34412,0.04636,35216,33432,1522334457000]]"}
@@ -150,7 +152,7 @@
 {"record_type":"ticker","exchange":"bitfinex","market_type":"spot","symbol":"BTC-GBP","raw_symbol":"tBTCGBP","recv_ts_ns":1797467267152089000,"event_ts_us":1797467267152089,"recv_seq":12,"sub_idx":0,"last_px":"34412","bid_px":"34214","bid_qty":"6.6830989","ask_px":"34611","ask_qty":"0.02204063","open_24h":"34812","high_24h":"35216","low_24h":"33432","vol_24h_base":"0.04636","window_type":"rolling_24h"}
 ```
 
-**현물 · candle**
+**현물 · candle · 0.8.0 전 수집본**
 
 ```json
 {"t":1797467267297949,"v":"bitfinex","s":"btc","p":"[463104,[[1797467220000,43951,43949,43951,43938,0.12795726999999998],[1797467160000,43950,43947,4396… (12569 characters)"}
@@ -158,6 +160,96 @@
 
 ```json
 {"record_type":"candle","exchange":"bitfinex","market_type":"spot","symbol":"BTC-USD","raw_symbol":"tBTCUSD","recv_ts_ns":1797467267297949000,"event_ts_us":1797467267297949,"recv_seq":25,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1797467220000000,"open":"43951","high":"43951","low":"43938","close":"43949","vol_base":"0.12795726999999998"}
+```
+
+**무기한 · trade · 0.8.0부터**
+
+```json
+{"r":1798616119301,"us":1798616119301818,"v":"bitfinex","c":"trades:tZECF0:USTF0","m":[1061647,"te",[2036858115,1798616119169,10,941]]}
+```
+
+```json
+{"record_type":"trade","exchange":"bitfinex","market_type":"perp","symbol":"ZEC-USDT","raw_symbol":"tZECF0:USTF0","recv_ts_ns":1798616119301818000,"event_ts_us":1798616119169000,"recv_seq":0,"sub_idx":0,"trade_id":"2036858115","price":"941","base_qty":"10","quote_qty":"9410","side":1,"is_snapshot":false}
+```
+
+**무기한 · orderbook · 0.8.0부터**
+
+```json
+{"r":1798615569292,"us":1798615569292710,"v":"bitfinex","c":"book:tBTCF0:USTF0","m":[1126728,[48604,0,1]]}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bitfinex","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"tBTCF0:USTF0","recv_ts_ns":1798615569292710000,"event_ts_us":1798615569292710,"recv_seq":1,"sub_idx":0,"is_snapshot":false,"bids":[["48604","0"]],"asks":[]}
+```
+
+**무기한 · ticker · 0.8.0부터**
+
+```json
+{"r":1798617122177,"us":1798617122177392,"v":"bitfinex","c":"ticker:tBTCF0:USTF0","m":[1162610,[48638,11.93088596,48647,10.838741,43,0.00088465,48650,431.057673,48908,47717,1562164542332]]}
+```
+
+```json
+{"record_type":"ticker","exchange":"bitfinex","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"tBTCF0:USTF0","recv_ts_ns":1798617122177392000,"event_ts_us":1798617122177392,"recv_seq":2,"sub_idx":0,"last_px":"48650","bid_px":"48638","bid_qty":"11.93088596","ask_px":"48647","ask_qty":"10.838741","open_24h":"48607","high_24h":"48908","low_24h":"47717","vol_24h_base":"431.057673","window_type":"rolling_24h"}
+```
+
+**무기한 · derivative · 0.8.0부터**
+
+```json
+{"r":1798617616508,"us":1798617616508651,"v":"bitfinex","c":"status:liq:global","m":[2845,[["pos",178485971,1798617616296,null,"tZECF0:USTF0",60,61.61572893,null,0,1,null,null]]]}
+```
+
+```json
+{"record_type":"derivative","exchange":"bitfinex","market_type":"perp","symbol":"ZEC-USDT","raw_symbol":"tZECF0:USTF0","recv_ts_ns":1798617616508651000,"event_ts_us":1798617616296000,"recv_seq":4,"sub_idx":0,"sub_event":"liquidation","liq_side":1,"liq_base_qty":"60"}
+```
+
+**무기한 · candle · 0.8.0부터**
+
+```json
+{"r":1798615864621,"us":1798615864621033,"v":"bitfinex","c":"candles:trade:1m:tBTCF0:USTF0","m":[1162611,[1798615860000,48547,48534,48547,48534,0.2]]}
+```
+
+```json
+{"record_type":"candle","exchange":"bitfinex","market_type":"perp","symbol":"BTC-USDT","raw_symbol":"tBTCF0:USTF0","recv_ts_ns":1798615864621033000,"event_ts_us":1798615864621033,"recv_seq":3,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1798615860000000,"open":"48547","high":"48547","low":"48534","close":"48534","vol_base":"0.2"}
+```
+
+**현물 · trade · 0.8.0부터**
+
+```json
+{"r":1798617923966,"us":1798617923966316,"v":"bitfinex","c":"trades:tBTCUSD","m":[7639,"te",[2036859885,1798617923860,0.02,48655]]}
+```
+
+```json
+{"record_type":"trade","exchange":"bitfinex","market_type":"spot","symbol":"BTC-USD","raw_symbol":"tBTCUSD","recv_ts_ns":1798617923966316000,"event_ts_us":1798617923860000,"recv_seq":0,"sub_idx":0,"trade_id":"2036859885","price":"48655","base_qty":"0.02","quote_qty":"973.1","side":1,"is_snapshot":false}
+```
+
+**현물 · orderbook · 0.8.0부터**
+
+```json
+{"r":1798615567271,"us":1798615567271365,"v":"bitfinex","c":"book:tBTCUSD","m":[985484,[48588,0,1]]}
+```
+
+```json
+{"record_type":"orderbook","exchange":"bitfinex","market_type":"spot","symbol":"BTC-USD","raw_symbol":"tBTCUSD","recv_ts_ns":1798615567271365000,"event_ts_us":1798615567271365,"recv_seq":1,"sub_idx":0,"is_snapshot":false,"bids":[["48588","0"]],"asks":[]}
+```
+
+**현물 · ticker · 0.8.0부터**
+
+```json
+{"r":1798615831166,"us":1798615831166224,"v":"bitfinex","c":"ticker:tBTCEUR","m":[1063583,[45501,6.98467127,45644,7.05192,-65,-0.0014216,45658,8.04329533,45831,44783,1495181781000]]}
+```
+
+```json
+{"record_type":"ticker","exchange":"bitfinex","market_type":"spot","symbol":"BTC-EUR","raw_symbol":"tBTCEUR","recv_ts_ns":1798615831166224000,"event_ts_us":1798615831166224,"recv_seq":2,"sub_idx":0,"last_px":"45658","bid_px":"45501","bid_qty":"6.98467127","ask_px":"45644","ask_qty":"7.05192","open_24h":"45723","high_24h":"45831","low_24h":"44783","vol_24h_base":"8.04329533","window_type":"rolling_24h"}
+```
+
+**현물 · candle · 0.8.0부터**
+
+```json
+{"r":1798616106605,"us":1798616106605442,"v":"bitfinex","c":"candles:trade:1m:tBTCUSD","m":[1085801,[1798616100000,48523,48523,48523,48523,0.00102]]}
+```
+
+```json
+{"record_type":"candle","exchange":"bitfinex","market_type":"spot","symbol":"BTC-USD","raw_symbol":"tBTCUSD","recv_ts_ns":1798616106605442000,"event_ts_us":1798616106605442,"recv_seq":3,"sub_idx":0,"interval":"1m","interval_sec":60,"open_ts_us":1798616100000000,"open":"48523","high":"48523","low":"48523","close":"48523","vol_base":"0.00102"}
 ```
 <!-- /samples -->
 
@@ -206,35 +298,35 @@
 
 | 자료 | 원본 | Parquet 기본 (snappy) | Parquet zstd | 레벨 1 | 레벨 2 | 레벨 3 | 레벨 4 | 레벨 5 | 레벨 4와 기본 Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **현물 모든 채널** | 67.1 MB | 22% | 13% | 100% | 12% | 5.7% | 4.8% | 4.7% | 4.7배 작음 |
-| 현물 변환하지 않는 메시지 | 67.1 MB | 22% | 13% | 100% | 12% | 5.7% | 4.8% | 4.7% | 4.7배 작음 |
-| **선물 모든 채널** | 61.5 MB | 21% | 13% | 100% | 12% | 6.0% | 5.0% | 4.8% | 4.2배 작음 |
-| 선물 호가창 | 22.0 MB | 20% | 12% | 100% | 11% | 5.3% | 4.3% | 4.3% | 4.6배 작음 |
-| 선물 변환하지 않는 메시지 | 39.2 MB | 21% | 13% | 100% | 12% | 6.1% | 5.1% | 4.9% | 4.2배 작음 |
+| **현물 모든 채널** | 45.3 MB | 17% | 9.1% | 100% | 9.6% | 4.8% | 3.4% | 3.2% | 5.0배 작음 |
+| 현물 호가창 | 43.0 MB | 16% | 8.3% | 100% | 9.1% | 4.2% | 3.1% | 3.1% | 5.0배 작음 |
+| 현물 체결 | 1.19 MB | 37% | 24% | 100% | 21% | 13% | 8.4% | 8.4% | 4.3배 작음 |
+| **선물 모든 채널** | 11.8 MB | 16% | 9.6% | 100% | 9.8% | 4.9% | 3.7% | 3.7% | 4.3배 작음 |
+| 선물 호가창 | 10.4 MB | 12% | 7.6% | 100% | 8.7% | 3.9% | 3.1% | 3.1% | 4.0배 작음 |
 
-현물 모든 채널 67.1 MB를 코어 하나로 처리한 시간과 메모리:
-
-| 방식 | 크기 (MB) | 압축 (초) | 압축 메모리 (MB) | 전체 읽기 (초) | 읽기 메모리 (MB) |
-|---|---:|---:|---:|---:|---:|
-| Parquet 기본 (snappy) | 15.1 | 0.13 | 130 | 0.05 | 312 |
-| Parquet zstd | 8.79 | 0.17 | 139 | 0.08 | 305 |
-| WSVault 레벨 1 | 67.1 | 0.59 | 223 | 0.34 | 140 |
-| WSVault 레벨 2 | 8.02 | 1.1 | 163 | 0.58 | 254 |
-| WSVault 레벨 3 | 3.83 | 4.1 | 364 | 0.69 | 297 |
-| WSVault 레벨 4 | 3.20 | 8.8 | 342 | 0.72 | 293 |
-| WSVault 레벨 5 | 3.12 | 42.5 | 396 | 0.77 | 297 |
-
-선물 모든 채널 61.5 MB를 코어 하나로 처리한 시간과 메모리:
+현물 모든 채널 45.3 MB를 코어 하나로 처리한 시간과 메모리:
 
 | 방식 | 크기 (MB) | 압축 (초) | 압축 메모리 (MB) | 전체 읽기 (초) | 읽기 메모리 (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet 기본 (snappy) | 13.0 | 0.16 | 124 | 0.07 | 335 |
-| Parquet zstd | 7.83 | 0.26 | 128 | 0.11 | 310 |
-| WSVault 레벨 1 | 61.5 | 0.77 | 150 | 0.47 | 135 |
-| WSVault 레벨 2 | 7.15 | 1.3 | 117 | 0.62 | 178 |
-| WSVault 레벨 3 | 3.69 | 5.1 | 327 | 0.84 | 271 |
-| WSVault 레벨 4 | 3.05 | 11.5 | 365 | 0.94 | 246 |
-| WSVault 레벨 5 | 2.95 | 52.7 | 366 | 0.92 | 250 |
+| Parquet 기본 (snappy) | 7.66 | 0.07 | 103 | 0.02 | 229 |
+| Parquet zstd | 4.11 | 0.09 | 105 | 0.04 | 191 |
+| WSVault 레벨 1 | 45.3 | 0.42 | 173 | 0.22 | 130 |
+| WSVault 레벨 2 | 4.37 | 0.80 | 125 | 0.19 | 137 |
+| WSVault 레벨 3 | 2.16 | 2.0 | 311 | 0.34 | 220 |
+| WSVault 레벨 4 | 1.52 | 4.7 | 334 | 0.34 | 190 |
+| WSVault 레벨 5 | 1.47 | 13.0 | 343 | 0.33 | 172 |
+
+선물 모든 채널 11.8 MB를 코어 하나로 처리한 시간과 메모리:
+
+| 방식 | 크기 (MB) | 압축 (초) | 압축 메모리 (MB) | 전체 읽기 (초) | 읽기 메모리 (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet 기본 (snappy) | 1.85 | 0.02 | 74 | 0.01 | 138 |
+| Parquet zstd | 1.13 | 0.03 | 79 | 0.01 | 141 |
+| WSVault 레벨 1 | 11.8 | 0.25 | 66 | 0.05 | 57 |
+| WSVault 레벨 2 | 1.16 | 0.31 | 54 | 0.08 | 48 |
+| WSVault 레벨 3 | 0.57 | 0.64 | 136 | 0.11 | 88 |
+| WSVault 레벨 4 | 0.43 | 4.9 | 148 | 0.09 | 70 |
+| WSVault 레벨 5 | 0.43 | 5.0 | 159 | 0.06 | 70 |
 <!-- /size-table -->
 
 ## 예제
