@@ -158,7 +158,7 @@ Live messages stored in each format with nothing lost, measured 2026-12-31. Perc
 | spot, trades | 41.5 MB | 29% | 15% | 100% | 14% | 11% | 8.8% | 8.6% | 3.3× smaller |
 | spot, funding, open interest | 13.5 MB | 18% | 9.9% | 100% | 10% | 4.4% | 3.8% | 3.8% | 4.7× smaller |
 | spot, candles | 8.65 MB | 16% | 9.8% | 100% | 9.5% | 2.8% | 2.3% | 2.3% | 7.0× smaller |
-| **perpetual, all channels** | 67.1 MB | 33% | 17% | 100% | 17% | 13% | 10.0% | 9.9% | 3.4× smaller |
+| **perpetual, all channels** | 67.1 MB | 33% | 17% | 100% | 17% | 13% | 10% | 10.0% | 3.3× smaller |
 | perpetual, order book | 3.51 MB | 34% | 20% | 100% | 20% | 9.0% | 7.3% | 7.3% | 4.6× smaller |
 | perpetual, trades | 58.0 MB | 34% | 17% | 100% | 16% | 14% | 10% | 9.9% | 3.3× smaller |
 | perpetual, funding, open interest | 2.99 MB | 19% | 11% | 100% | 11% | 5.0% | 4.3% | 4.3% | 4.4× smaller |
@@ -184,9 +184,9 @@ Time and memory for the 67.1 MB of all perpetual channels on one core:
 | Parquet zstd | 11.4 | 0.18 | 126 | 0.06 | 307 |
 | WSVault level 1 | 67.1 | 0.58 | 229 | 0.31 | 172 |
 | WSVault level 2 | 11.2 | 1.2 | 136 | 0.36 | 255 |
-| WSVault level 3 | 8.90 | 6.4 | 280 | 0.56 | 276 |
-| WSVault level 4 | 6.70 | 87.8 | 351 | 1.0 | 274 |
-| WSVault level 5 | 6.64 | 212.8 | 376 | 0.77 | 283 |
+| WSVault level 3 | 8.99 | 3.5 | 283 | 0.41 | 151 |
+| WSVault level 4 | 6.75 | 44.0 | 308 | 0.58 | 157 |
+| WSVault level 5 | 6.70 | 117.2 | 337 | 0.53 | 165 |
 <!-- /size-table -->
 
 ## Examples

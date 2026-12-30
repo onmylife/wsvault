@@ -46,9 +46,9 @@ Medians over 75 markets of 58 exchanges, all channels together, on one core. Spe
 | Parquet zstd | 12.2% | 370 | 1,040 | 126 | 304 |
 | WSVault level 1 | 100.0% | 110 | 180 | 238 | 203 |
 | WSVault level 2 | 11.3% | 55 | 160 | 170 | 222 |
-| WSVault level 3 | 4.6% | 15 | 130 | 413 | 360 |
-| WSVault level 4 | 3.4% | 4.2 | 120 | 385 | 282 |
-| WSVault level 5 | 3.2% | 1.9 | 120 | 387 | 281 |
+| WSVault level 3 | 4.6% | 16 | 130 | 398 | 355 |
+| WSVault level 4 | 3.4% | 4.2 | 120 | 382 | 282 |
+| WSVault level 5 | 3.2% | 1.9 | 130 | 387 | 279 |
 
 ### By kind of data
 
@@ -127,7 +127,7 @@ All channels stored together, as a share of the original, and the speed of one c
 | [Backpack](../exchanges/backpack.md) spot | 67.1 | 28.1% | 16.1% | 100.0% | 15.8% | 5.5% | 4.7% | 4.5% | 6.0× | 6.2 | 150 |
 | [Backpack](../exchanges/backpack.md) perpetual | 67.1 | 27.2% | 15.4% | 100.0% | 15.2% | 5.6% | 4.8% | 4.7% | 5.7× | 4.0 | 93 |
 | [Binance](../exchanges/binance.md) spot | 67.1 | 30.6% | 14.3% | 100.0% | 13.6% | 5.2% | 3.9% | 3.9% | 7.9× | 2.8 | 140 |
-| [Binance](../exchanges/binance.md) perpetual | 67.1 | 26.4% | 13.5% | 100.0% | 11.7% | 3.1% | 2.7% | 2.7% | 9.8× | 5.3 | 130 |
+| [Binance](../exchanges/binance.md) perpetual | 67.1 | 26.4% | 13.5% | 100.0% | 11.7% | 3.2% | 2.7% | 2.7% | 9.8× | 4.9 | 110 |
 | [BingX](../exchanges/bingx.md) perpetual | 67.1 | 26.2% | 13.3% | 100.0% | 12.3% | 3.4% | 2.9% | 2.9% | 8.9× | 2.4 | 100 |
 | [bitbank](../exchanges/bitbank.md) spot | 61.2 | 24.4% | 11.9% | 100.0% | 11.6% | 4.9% | 4.2% | 4.2% | 5.8× | 2.3 | 120 |
 | [Bitfinex](../exchanges/bitfinex.md) spot | 45.3 | 16.9% | 9.1% | 100.0% | 9.6% | 4.8% | 3.4% | 3.2% | 5.0× | 8.8 | 140 |
@@ -152,11 +152,11 @@ All channels stored together, as a share of the original, and the speed of one c
 | [Coinbase](../exchanges/coinbase.md) spot | 67.1 | 31.8% | 18.0% | 100.0% | 17.9% | 9.6% | 8.0% | 7.9% | 4.0× | 3.2 | 93 |
 | [Coincheck](../exchanges/coincheck.md) spot | 23.0 | 29.2% | 18.8% | 100.0% | 18.5% | 9.0% | 7.9% | 7.6% | 3.7× | 3.0 | 74 |
 | [CoinDCX](../exchanges/coindcx.md) spot | 67.1 | 16.2% | 7.8% | 100.0% | 7.6% | 6.3% | 4.4% | 3.9% | 3.7× | 1.6 | 150 |
-| [Coinone](../exchanges/coinone.md) spot | 67.1 | 23.0% | 7.4% | 100.0% | 6.4% | 1.4% | 1.2% | 1.2% | 20× | 7.2 | 120 |
+| [Coinone](../exchanges/coinone.md) spot | 67.1 | 23.0% | 7.4% | 100.0% | 6.4% | 1.4% | 1.2% | 1.2% | 20× | 9.9 | 170 |
 | [Coins.ph](../exchanges/coinsph.md) spot | 67.1 | 34.7% | 12.9% | 100.0% | 12.5% | 5.5% | 4.6% | 4.6% | 7.5× | 6.3 | 150 |
 | [Crypto.com](../exchanges/cryptocom.md) spot | 67.1 | 38.9% | 8.4% | 100.0% | 7.4% | 2.6% | 1.8% | 1.8% | 21× | 9.7 | 120 |
 | [Crypto.com](../exchanges/cryptocom.md) perpetual | 67.1 | 23.7% | 8.2% | 100.0% | 7.5% | 1.8% | 1.3% | 1.3% | 18× | 3.6 | 140 |
-| [Deribit](../exchanges/deribit.md) perpetual | 67.1 | 23.4% | 12.8% | 100.0% | 12.8% | 7.6% | 6.2% | 6.1% | 3.8× | 3.7 | 76 |
+| [Deribit](../exchanges/deribit.md) perpetual | 67.1 | 23.4% | 12.8% | 100.0% | 12.8% | 7.6% | 6.2% | 6.1% | 3.8× | 3.4 | 78 |
 | [DigiFinex](../exchanges/digifinex.md) spot | 67.1 | 36.5% | 18.8% | 100.0% | 18.0% | 9.9% | 8.1% | 8.0% | 4.5× | 3.0 | 71 |
 | [dYdX v4](../exchanges/dydx.md) perpetual | 62.0 | 12.0% | 6.2% | 100.0% | 6.3% | 1.9% | 1.5% | 1.5% | 8.0× | 7.3 | 130 |
 | [Foxbit](../exchanges/foxbit.md) spot | 67.1 | 21.7% | 13.4% | 100.0% | 14.5% | 9.9% | 5.7% | 5.6% | 3.8× | 1.7 | 92 |
@@ -168,13 +168,13 @@ All channels stored together, as a share of the original, and the speed of one c
 | [HTX](../exchanges/htx.md) spot | 67.1 | 35.9% | 10.0% | 100.0% | 9.4% | 4.4% | 3.2% | 3.2% | 11× | 1.7 | 120 |
 | [HTX](../exchanges/htx.md) perpetual | 67.1 | 21.7% | 3.8% | 100.0% | 3.6% | 1.5% | 1.1% | 1.1% | 19× | 3.7 | 92 |
 | [Hyperliquid](../exchanges/hyperliquid.md) spot | 67.1 | 26.9% | 13.8% | 100.0% | 13.8% | 9.2% | 6.8% | 6.8% | 4.0× | 0.6 | 84 |
-| [Hyperliquid](../exchanges/hyperliquid.md) perpetual | 67.1 | 33.5% | 17.0% | 100.0% | 16.6% | 13.3% | 10.0% | 9.9% | 3.4× | 0.8 | 67 |
+| [Hyperliquid](../exchanges/hyperliquid.md) perpetual | 67.1 | 33.5% | 17.0% | 100.0% | 16.6% | 13.4% | 10.1% | 10.0% | 3.3× | 1.5 | 120 |
 | [Independent Reserve](../exchanges/indepres.md) spot | 67.1 | 16.8% | 8.8% | 100.0% | 8.9% | 3.5% | 2.8% | 2.8% | 5.9× | 1.8 | 170 |
 | [Indodax](../exchanges/indodax.md) spot | 67.1 | 19.3% | 5.2% | 100.0% | 4.9% | 4.6% | 1.9% | 1.6% | 10× | 1.6 | 130 |
 | [Korbit](../exchanges/korbit.md) spot | 67.1 | 24.8% | 5.0% | 100.0% | 4.1% | 0.9% | 0.7% | 0.7% | 35× | 11 | 200 |
 | [Kraken](../exchanges/kraken.md) spot | 67.1 | 18.6% | 10.5% | 100.0% | 10.3% | 5.4% | 3.7% | 3.7% | 5.0× | 1.8 | 160 |
-| [Kraken](../exchanges/kraken.md) perpetual (unified API) | 67.1 | 16.8% | 9.7% | 100.0% | 9.4% | 5.7% | 3.7% | 3.6% | 4.5× | 6.0 | 150 |
-| [Kraken](../exchanges/kraken.md) perpetual | 67.1 | 17.8% | 9.8% | 100.0% | 9.8% | 2.9% | 2.3% | 2.3% | 7.8× | 4.5 | 180 |
+| [Kraken](../exchanges/kraken.md) perpetual (unified API) | 67.1 | 16.8% | 9.7% | 100.0% | 9.4% | 5.6% | 3.7% | 3.6% | 4.5× | 5.7 | 140 |
+| [Kraken](../exchanges/kraken.md) perpetual | 67.1 | 17.8% | 9.8% | 100.0% | 9.8% | 2.9% | 2.3% | 2.3% | 7.8× | 5.5 | 150 |
 | [KuCoin](../exchanges/kucoin.md) spot | 67.1 | 16.7% | 4.4% | 100.0% | 4.0% | 1.7% | 1.3% | 1.3% | 13× | 1.7 | 130 |
 | [KuCoin](../exchanges/kucoin.md) perpetual | 67.1 | 16.4% | 7.1% | 100.0% | 7.0% | 2.3% | 1.7% | 1.7% | 9.7× | 1.7 | 110 |
 | [LBank](../exchanges/lbank.md) spot (V3 feed) | 65.7 | 38.7% | 24.1% | 100.0% | 23.7% | 10.8% | 8.8% | 8.8% | 4.4× | 1.3 | 120 |

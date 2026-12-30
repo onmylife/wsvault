@@ -233,7 +233,7 @@ Live messages stored in each format with nothing lost, measured 2026-12-31. Perc
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **spot, all channels** | 67.1 MB | 19% | 11% | 100% | 10% | 5.4% | 3.7% | 3.7% | 5.0× smaller |
 | spot, order book | 66.5 MB | 18% | 10% | 100% | 10% | 5.3% | 3.8% | 3.8% | 4.9× smaller |
-| **perpetual (unified API), all channels** | 67.1 MB | 17% | 9.7% | 100% | 9.4% | 5.7% | 3.7% | 3.6% | 4.5× smaller |
+| **perpetual (unified API), all channels** | 67.1 MB | 17% | 9.7% | 100% | 9.4% | 5.6% | 3.7% | 3.6% | 4.5× smaller |
 | perpetual (unified API), order book | 60.2 MB | 15% | 8.7% | 100% | 8.9% | 5.6% | 3.5% | 3.5% | 4.4× smaller |
 | perpetual (unified API), ticker | 5.21 MB | 33% | 8.4% | 100% | 7.0% | 3.0% | 2.7% | 2.7% | 12× smaller |
 | **perpetual, all channels** | 67.1 MB | 18% | 9.8% | 100% | 9.8% | 2.9% | 2.3% | 2.3% | 7.8× smaller |
@@ -260,9 +260,9 @@ Time and memory for the 67.1 MB of all perpetual (unified API) channels on one c
 | Parquet zstd | 6.49 | 0.17 | 131 | 0.05 | 261 |
 | WSVault level 1 | 67.1 | 0.81 | 285 | 0.33 | 171 |
 | WSVault level 2 | 6.32 | 1.1 | 194 | 0.39 | 256 |
-| WSVault level 3 | 3.80 | 3.2 | 272 | 0.47 | 259 |
-| WSVault level 4 | 2.49 | 11.3 | 262 | 0.45 | 190 |
-| WSVault level 5 | 2.45 | 56.5 | 350 | 0.36 | 183 |
+| WSVault level 3 | 3.73 | 1.8 | 287 | 0.31 | 158 |
+| WSVault level 4 | 2.49 | 11.8 | 280 | 0.47 | 190 |
+| WSVault level 5 | 2.45 | 54.2 | 337 | 0.42 | 182 |
 
 Time and memory for the 67.1 MB of all perpetual channels on one core:
 
@@ -272,9 +272,9 @@ Time and memory for the 67.1 MB of all perpetual channels on one core:
 | Parquet zstd | 6.57 | 0.23 | 147 | 0.08 | 304 |
 | WSVault level 1 | 67.1 | 0.59 | 224 | 0.45 | 172 |
 | WSVault level 2 | 6.57 | 1.3 | 116 | 0.67 | 254 |
-| WSVault level 3 | 1.96 | 2.7 | 273 | 0.44 | 258 |
-| WSVault level 4 | 1.53 | 14.8 | 313 | 0.38 | 221 |
-| WSVault level 5 | 1.53 | 14.5 | 312 | 0.58 | 221 |
+| WSVault level 3 | 1.96 | 2.3 | 271 | 0.47 | 257 |
+| WSVault level 4 | 1.53 | 12.2 | 330 | 0.45 | 220 |
+| WSVault level 5 | 1.53 | 10.9 | 333 | 0.27 | 220 |
 <!-- /size-table -->
 
 ## Examples
