@@ -66,14 +66,14 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
 
-Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **all channels** | 67.1 MB | 37% | 15% | 100% | 15% | 4.9% | 4.1% | 4.0% | 9.0× smaller |
-| order book | 35.6 MB | 35% | 14% | 100% | 13% | 5.1% | 4.0% | 4.0% | 8.8× smaller |
+| order book | 35.6 MB | 35% | 14% | 100% | 13% | 4.9% | 4.0% | 4.0% | 8.8× smaller |
 | trades | 13.1 MB | 22% | 13% | 100% | 13% | 4.2% | 3.2% | 3.2% | 6.9× smaller |
-| ticker | 6.50 MB | 40% | 20% | 100% | 19% | 7.2% | 5.1% | 5.1% | 7.8× smaller |
+| ticker | 6.50 MB | 40% | 20% | 100% | 19% | 6.2% | 5.1% | 5.1% | 7.8× smaller |
 | messages without records | 11.9 MB | 27% | 12% | 100% | 12% | 5.0% | 4.2% | 4.2% | 6.4× smaller |
 
 Time and memory for the 67.1 MB of all perpetual channels on one core:
@@ -84,9 +84,9 @@ Time and memory for the 67.1 MB of all perpetual channels on one core:
 | Parquet zstd | 10.3 | 0.21 | 126 | 0.06 | 326 |
 | WSVault level 1 | 67.1 | 0.62 | 260 | 0.44 | 204 |
 | WSVault level 2 | 10.00 | 1.4 | 175 | 0.44 | 220 |
-| WSVault level 3 | 3.28 | 4.3 | 489 | 0.61 | 452 |
-| WSVault level 4 | 2.78 | 10.6 | 400 | 0.61 | 300 |
-| WSVault level 5 | 2.65 | 49.0 | 382 | 0.59 | 313 |
+| WSVault level 3 | 3.28 | 4.4 | 496 | 0.52 | 453 |
+| WSVault level 4 | 2.78 | 9.0 | 378 | 0.53 | 301 |
+| WSVault level 5 | 2.65 | 42.9 | 378 | 0.47 | 314 |
 <!-- /size-table -->
 
 ## Example

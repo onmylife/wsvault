@@ -70,7 +70,7 @@ wsvault read bitkub_spot_20261218T030000Z.jsonl --limit 5
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
 
-Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -78,7 +78,7 @@ Live messages stored in each format with nothing lost, measured 2026-12-30. Perc
 | order book | 25.9 MB | 10% | 1.1% | 100% | 1.1% | 0.74% | 0.59% | 0.59% | 17× smaller |
 | trades | 23.3 MB | 17% | 9.6% | 100% | 9.5% | 4.1% | 2.7% | 2.7% | 6.3× smaller |
 | ticker | 3.96 MB | 9.6% | 4.7% | 100% | 4.8% | 1.6% | 1.3% | 1.3% | 7.3× smaller |
-| messages without records | 13.9 MB | 9.4% | 2.3% | 100% | 2.2% | 2.2% | 1.3% | 1.3% | 7.3× smaller |
+| messages without records | 13.9 MB | 9.4% | 2.3% | 100% | 2.2% | 1.7% | 1.3% | 1.3% | 7.3× smaller |
 
 Time and memory for the 67.1 MB of all spot channels on one core:
 
@@ -88,7 +88,7 @@ Time and memory for the 67.1 MB of all spot channels on one core:
 | Parquet zstd | 3.46 | 0.12 | 142 | 0.05 | 339 |
 | WSVault level 1 | 67.1 | 0.70 | 148 | 0.41 | 172 |
 | WSVault level 2 | 3.20 | 1.1 | 143 | 0.45 | 218 |
-| WSVault level 3 | 1.60 | 5.1 | 355 | 0.72 | 314 |
-| WSVault level 4 | 1.05 | 31.6 | 648 | 0.53 | 271 |
-| WSVault level 5 | 1.05 | 34.3 | 652 | 0.42 | 270 |
+| WSVault level 3 | 1.60 | 3.9 | 345 | 0.47 | 315 |
+| WSVault level 4 | 1.05 | 42.6 | 545 | 0.45 | 271 |
+| WSVault level 5 | 1.05 | 36.9 | 533 | 0.47 | 271 |
 <!-- /size-table -->

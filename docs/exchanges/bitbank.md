@@ -68,7 +68,7 @@ wsvault read bitbank_spot_20261218T030000Z.jsonl --limit 5
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## 압축 크기와 속도
 
-실시간으로 받은 메시지를 2026-12-30에 같은 내용으로 저장해 비교했습니다. 표의 %는 원본(JSONL)을 100으로 본 크기이고, 작을수록 좋습니다. 재는 방법과 다른 거래소는 [벤치마크](../reference/benchmarks.md#parquet)에 있습니다.
+실시간으로 받은 메시지를 2026-12-31에 같은 내용으로 저장해 비교했습니다. 표의 %는 원본(JSONL)을 100으로 본 크기이고, 작을수록 좋습니다. 재는 방법과 다른 거래소는 [벤치마크](../reference/benchmarks.md#parquet)에 있습니다.
 
 | 자료 | 원본 | Parquet 기본 (snappy) | Parquet zstd | 레벨 1 | 레벨 2 | 레벨 3 | 레벨 4 | 레벨 5 | 레벨 4와 기본 Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -85,7 +85,7 @@ wsvault read bitbank_spot_20261218T030000Z.jsonl --limit 5
 | Parquet zstd | 7.30 | 0.14 | 112 | 0.05 | 301 |
 | WSVault 레벨 1 | 61.2 | 0.47 | 202 | 0.28 | 184 |
 | WSVault 레벨 2 | 7.08 | 1.3 | 163 | 0.33 | 184 |
-| WSVault 레벨 3 | 3.02 | 5.4 | 451 | 0.47 | 379 |
-| WSVault 레벨 4 | 2.58 | 27.7 | 501 | 0.67 | 380 |
-| WSVault 레벨 5 | 2.58 | 24.2 | 502 | 0.53 | 380 |
+| WSVault 레벨 3 | 3.02 | 4.1 | 459 | 0.45 | 382 |
+| WSVault 레벨 4 | 2.58 | 26.4 | 464 | 0.53 | 383 |
+| WSVault 레벨 5 | 2.58 | 30.0 | 492 | 0.61 | 383 |
 <!-- /size-table -->

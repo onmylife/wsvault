@@ -71,14 +71,14 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
 
-Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all channels** | 67.1 MB | 26% | 12% | 100% | 11% | 5.7% | 2.9% | 2.8% | 8.9× smaller |
+| **all channels** | 67.1 MB | 26% | 12% | 100% | 11% | 3.5% | 2.9% | 2.8% | 8.9× smaller |
 | order book | 27.7 MB | 25% | 12% | 100% | 12% | 4.1% | 3.5% | 3.5% | 7.2× smaller |
 | trades | 14.9 MB | 24% | 13% | 100% | 13% | 3.2% | 2.4% | 2.4% | 9.8× smaller |
-| ticker | 24.0 MB | 22% | 6.4% | 100% | 5.1% | 1.7% | 1.0% | 1.0% | 21× smaller |
+| ticker | 24.0 MB | 22% | 6.4% | 100% | 5.1% | 1.3% | 1.0% | 1.0% | 21× smaller |
 
 Time and memory for the 67.1 MB of all spot channels on one core:
 
@@ -88,9 +88,9 @@ Time and memory for the 67.1 MB of all spot channels on one core:
 | Parquet zstd | 8.17 | 0.15 | 123 | 0.05 | 331 |
 | WSVault level 1 | 67.1 | 0.55 | 225 | 0.27 | 172 |
 | WSVault level 2 | 7.28 | 0.83 | 127 | 0.36 | 220 |
-| WSVault level 3 | 3.80 | 4.3 | 355 | 0.38 | 151 |
-| WSVault level 4 | 1.94 | 20.1 | 277 | 0.44 | 186 |
-| WSVault level 5 | 1.91 | 31.7 | 292 | 0.58 | 201 |
+| WSVault level 3 | 2.38 | 4.1 | 309 | 0.42 | 310 |
+| WSVault level 4 | 1.94 | 6.2 | 244 | 0.41 | 187 |
+| WSVault level 5 | 1.91 | 18.2 | 217 | 0.36 | 202 |
 <!-- /size-table -->
 
 ## Example

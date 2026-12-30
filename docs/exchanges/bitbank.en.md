@@ -68,7 +68,7 @@ wsvault read bitbank_spot_20261218T030000Z.jsonl --limit 5
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
 
-Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -85,7 +85,7 @@ Time and memory for the 61.2 MB of all spot channels on one core:
 | Parquet zstd | 7.30 | 0.14 | 112 | 0.05 | 301 |
 | WSVault level 1 | 61.2 | 0.47 | 202 | 0.28 | 184 |
 | WSVault level 2 | 7.08 | 1.3 | 163 | 0.33 | 184 |
-| WSVault level 3 | 3.02 | 5.4 | 451 | 0.47 | 379 |
-| WSVault level 4 | 2.58 | 27.7 | 501 | 0.67 | 380 |
-| WSVault level 5 | 2.58 | 24.2 | 502 | 0.53 | 380 |
+| WSVault level 3 | 3.02 | 4.1 | 459 | 0.45 | 382 |
+| WSVault level 4 | 2.58 | 26.4 | 464 | 0.53 | 383 |
+| WSVault level 5 | 2.58 | 30.0 | 492 | 0.61 | 383 |
 <!-- /size-table -->

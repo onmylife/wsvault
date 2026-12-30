@@ -161,7 +161,7 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
 
-Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -184,9 +184,9 @@ Time and memory for the 67.1 MB of all spot channels on one core:
 | Parquet zstd | 12.4 | 0.33 | 122 | 0.11 | 265 |
 | WSVault level 1 | 67.1 | 0.91 | 158 | 0.42 | 140 |
 | WSVault level 2 | 11.8 | 1.7 | 126 | 0.56 | 222 |
-| WSVault level 3 | 4.03 | 10.4 | 326 | 0.69 | 310 |
-| WSVault level 4 | 3.21 | 42.7 | 577 | 0.48 | 269 |
-| WSVault level 5 | 3.21 | 45.6 | 574 | 0.45 | 273 |
+| WSVault level 3 | 4.03 | 5.0 | 355 | 0.44 | 317 |
+| WSVault level 4 | 3.21 | 20.4 | 314 | 0.53 | 275 |
+| WSVault level 5 | 3.21 | 18.1 | 312 | 0.53 | 275 |
 
 Time and memory for the 67.1 MB of all perpetual channels on one core:
 
@@ -196,9 +196,9 @@ Time and memory for the 67.1 MB of all perpetual channels on one core:
 | Parquet zstd | 10.0 | 0.26 | 173 | 0.08 | 299 |
 | WSVault level 1 | 67.1 | 0.75 | 148 | 0.38 | 172 |
 | WSVault level 2 | 9.60 | 1.1 | 160 | 0.47 | 254 |
-| WSVault level 3 | 3.09 | 6.0 | 280 | 0.47 | 280 |
-| WSVault level 4 | 2.46 | 41.2 | 463 | 0.48 | 240 |
-| WSVault level 5 | 2.46 | 29.6 | 470 | 0.41 | 239 |
+| WSVault level 3 | 3.09 | 5.9 | 274 | 0.56 | 283 |
+| WSVault level 4 | 2.46 | 19.2 | 301 | 0.53 | 241 |
+| WSVault level 5 | 2.46 | 22.0 | 300 | 0.59 | 241 |
 <!-- /size-table -->
 
 ## Examples

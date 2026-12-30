@@ -125,7 +125,7 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
 
-Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -142,9 +142,9 @@ Time and memory for the 67.1 MB of all spot channels on one core:
 | Parquet zstd | 12.9 | 0.22 | 151 | 0.07 | 279 |
 | WSVault level 1 | 67.1 | 0.48 | 227 | 0.30 | 204 |
 | WSVault level 2 | 12.8 | 1.1 | 242 | 0.38 | 222 |
-| WSVault level 3 | 6.66 | 4.6 | 459 | 0.55 | 423 |
-| WSVault level 4 | 5.56 | 15.2 | 419 | 1.1 | 299 |
-| WSVault level 5 | 5.51 | 22.0 | 358 | 0.89 | 289 |
+| WSVault level 3 | 6.66 | 4.6 | 461 | 0.59 | 424 |
+| WSVault level 4 | 5.56 | 12.9 | 359 | 0.69 | 299 |
+| WSVault level 5 | 5.51 | 20.3 | 364 | 0.78 | 289 |
 <!-- /size-table -->
 
 ## Examples

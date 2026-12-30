@@ -68,13 +68,13 @@ wsvault read btcmarkets_spot_20261218T030000Z.jsonl --limit 5
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
 
-Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all channels** | 67.1 MB | 18% | 10% | 100% | 10% | 5.9% | 3.6% | 3.6% | 4.9× smaller |
+| **all channels** | 67.1 MB | 18% | 10% | 100% | 10% | 5.3% | 3.6% | 3.6% | 4.9× smaller |
 | order book | 61.3 MB | 18% | 10% | 100% | 11% | 5.8% | 3.8% | 3.8% | 4.6× smaller |
-| ticker | 5.46 MB | 12% | 6.2% | 100% | 6.0% | 3.1% | 1.8% | 1.8% | 6.9× smaller |
+| ticker | 5.46 MB | 12% | 6.2% | 100% | 6.0% | 2.9% | 1.8% | 1.8% | 6.9× smaller |
 
 Time and memory for the 67.1 MB of all spot channels on one core:
 
@@ -84,7 +84,7 @@ Time and memory for the 67.1 MB of all spot channels on one core:
 | Parquet zstd | 6.75 | 0.24 | 163 | 0.08 | 251 |
 | WSVault level 1 | 67.1 | 0.72 | 224 | 0.48 | 205 |
 | WSVault level 2 | 7.04 | 1.2 | 170 | 0.59 | 226 |
-| WSVault level 3 | 3.93 | 3.9 | 385 | 0.84 | 327 |
-| WSVault level 4 | 2.43 | 64.2 | 467 | 0.52 | 215 |
-| WSVault level 5 | 2.43 | 73.7 | 466 | 0.61 | 215 |
+| WSVault level 3 | 3.57 | 4.8 | 384 | 0.61 | 329 |
+| WSVault level 4 | 2.43 | 74.6 | 424 | 0.56 | 215 |
+| WSVault level 5 | 2.43 | 75.1 | 427 | 0.53 | 215 |
 <!-- /size-table -->

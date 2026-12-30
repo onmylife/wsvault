@@ -294,7 +294,7 @@ Traps in the data:
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
 
-Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -312,9 +312,9 @@ Time and memory for the 45.3 MB of all spot channels on one core:
 | Parquet zstd | 4.11 | 0.09 | 105 | 0.04 | 191 |
 | WSVault level 1 | 45.3 | 0.42 | 173 | 0.22 | 130 |
 | WSVault level 2 | 4.37 | 0.80 | 125 | 0.19 | 137 |
-| WSVault level 3 | 2.16 | 2.0 | 311 | 0.34 | 220 |
-| WSVault level 4 | 1.52 | 4.7 | 334 | 0.34 | 190 |
-| WSVault level 5 | 1.47 | 13.0 | 343 | 0.33 | 172 |
+| WSVault level 3 | 2.16 | 2.8 | 291 | 0.41 | 221 |
+| WSVault level 4 | 1.52 | 5.2 | 372 | 0.33 | 191 |
+| WSVault level 5 | 1.47 | 15.6 | 356 | 0.30 | 175 |
 
 Time and memory for the 11.8 MB of all perpetual channels on one core:
 
@@ -324,9 +324,9 @@ Time and memory for the 11.8 MB of all perpetual channels on one core:
 | Parquet zstd | 1.13 | 0.03 | 79 | 0.01 | 141 |
 | WSVault level 1 | 11.8 | 0.25 | 66 | 0.05 | 57 |
 | WSVault level 2 | 1.16 | 0.31 | 54 | 0.08 | 48 |
-| WSVault level 3 | 0.57 | 0.64 | 136 | 0.11 | 88 |
-| WSVault level 4 | 0.43 | 4.9 | 148 | 0.09 | 70 |
-| WSVault level 5 | 0.43 | 5.0 | 159 | 0.06 | 70 |
+| WSVault level 3 | 0.57 | 1.1 | 149 | 0.16 | 89 |
+| WSVault level 4 | 0.43 | 9.3 | 155 | 0.14 | 70 |
+| WSVault level 5 | 0.43 | 9.1 | 148 | 0.16 | 70 |
 <!-- /size-table -->
 
 ## Examples

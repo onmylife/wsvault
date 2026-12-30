@@ -158,12 +158,12 @@ This exchange has more than one version of its feed. The same kind of record is 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
 
-Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **all channels** | 67.1 MB | 32% | 18% | 100% | 18% | 9.6% | 8.0% | 7.9% | 4.0× smaller |
-| order book | 45.7 MB | 32% | 18% | 100% | 18% | 11% | 8.5% | 8.5% | 3.7× smaller |
+| order book | 45.7 MB | 32% | 18% | 100% | 18% | 10% | 8.5% | 8.5% | 3.7× smaller |
 | trades | 12.1 MB | 30% | 18% | 100% | 17% | 12% | 10% | 10% | 3.0× smaller |
 | ticker | 9.35 MB | 23% | 12% | 100% | 12% | 4.3% | 3.3% | 3.3% | 7.1× smaller |
 
@@ -175,9 +175,9 @@ Time and memory for the 67.1 MB of all spot channels on one core:
 | Parquet zstd | 12.1 | 0.34 | 127 | 0.11 | 270 |
 | WSVault level 1 | 67.1 | 0.88 | 290 | 0.58 | 205 |
 | WSVault level 2 | 12.0 | 1.8 | 195 | 0.72 | 222 |
-| WSVault level 3 | 6.46 | 7.0 | 466 | 0.67 | 458 |
-| WSVault level 4 | 5.39 | 26.5 | 364 | 0.89 | 288 |
-| WSVault level 5 | 5.32 | 125.2 | 399 | 0.83 | 287 |
+| WSVault level 3 | 6.46 | 4.7 | 476 | 0.53 | 458 |
+| WSVault level 4 | 5.39 | 20.7 | 403 | 0.72 | 288 |
+| WSVault level 5 | 5.32 | 87.0 | 439 | 0.58 | 287 |
 <!-- /size-table -->
 
 ## Examples
