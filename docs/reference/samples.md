@@ -7,9 +7,9 @@
 - [`samples.json`](https://github.com/onmylife/wsvault/releases/download/bench-samples/samples.json)에 파일마다 기간, 크기, SHA-256이 있습니다.
 - 로그인 없이 받은 공개 시세입니다. 자료에는 각 거래소의 약관이 적용됩니다.
 
-아직 없는 것: CoinEx, dYdX, LBank V3, Kraken 선물 통합 소켓.
+아직 없는 것: CoinEx, Coinbase Advanced Trade.
 
-## 파일 (72개) {#files}
+## 파일 (75개) {#files}
 
 | 거래소 | 시장 | 접속 | 받은 때 (UTC) | 줄 수 | 풀었을 때 | 파일 |
 |---|---|---|---|---:|---:|---|
@@ -48,6 +48,7 @@
 | [cryptocom](../exchanges/cryptocom.md) | 현물 |  | 2026-12-29 08:09 | 40,420 | 67 MB | [3.3 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/cryptocom_spot_20261229.jsonl.zst) |
 | [deribit](../exchanges/deribit.md) | 무기한 |  | 2026-12-23 03:50 | 69,135 | 67 MB | [6.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/deribit_perp_20261223.jsonl.zst) |
 | [digifinex](../exchanges/digifinex.md) | 현물 |  | 2026-12-29 06:59 | 149,729 | 67 MB | [9.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/digifinex_spot_20261229.jsonl.zst) |
+| [dydx](../exchanges/dydx.md) | 무기한 |  | 2026-12-30 06:21 | 233,869 | 62 MB | [2.3 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/dydx_perp_20261230.jsonl.zst) |
 | [foxbit](../exchanges/foxbit.md) | 현물 |  | 2026-12-29 06:59 | 340,134 | 67 MB | [7.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/foxbit_spot_20261229.jsonl.zst) |
 | [gate](../exchanges/gate.md) | 무기한 |  | 2026-12-29 12:14 | 199,046 | 67 MB | [5.1 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/gate_perp_20261229.jsonl.zst) |
 | [gate](../exchanges/gate.md) | 현물 |  | 2026-12-29 07:46 | 118,914 | 67 MB | [11.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/gate_spot_20261229.jsonl.zst) |
@@ -61,11 +62,13 @@
 | [indepres](../exchanges/indepres.md) | 현물 |  | 2026-12-29 07:40 | 236,536 | 67 MB | [5.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/indepres_spot_20261229.jsonl.zst) |
 | [indodax](../exchanges/indodax.md) | 현물 |  | 2026-12-29 06:59 | 14,762 | 67 MB | [1.8 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/indodax_spot_20261229.jsonl.zst) |
 | [korbit](../exchanges/korbit.md) | 현물 |  | 2026-12-29 08:09 | 37,476 | 67 MB | [2.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/korbit_spot_20261229.jsonl.zst) |
+| [kraken](../exchanges/kraken.md) | 무기한 | unified | 2026-12-30 06:21 | 249,213 | 68 MB | [3.6 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/kraken_perp_unified_20261230.jsonl.zst) |
 | [kraken](../exchanges/kraken.md) | 무기한 | v1 | 2026-12-29 13:18 | 314,987 | 67 MB | [4.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/kraken_perp_v1_20261229.jsonl.zst) |
 | [kraken](../exchanges/kraken.md) | 현물 |  | 2026-12-29 13:47 | 246,688 | 67 MB | [5.3 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/kraken_spot_20261229.jsonl.zst) |
 | [kucoin](../exchanges/kucoin.md) | 무기한 |  | 2026-12-29 11:36 | 103,469 | 67 MB | [3.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/kucoin_perp_20261229.jsonl.zst) |
 | [kucoin](../exchanges/kucoin.md) | 현물 |  | 2026-12-29 07:30 | 44,685 | 67 MB | [1.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/kucoin_spot_20261229.jsonl.zst) |
 | [lbank](../exchanges/lbank.md) | 현물 | v2 | 2026-12-28 03:20 | 170,306 | 67 MB | [8.8 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/lbank_spot_v2_20261228.jsonl.zst) |
+| [lbank](../exchanges/lbank.md) | 현물 | v3 | 2026-12-30 06:26 | 167,182 | 66 MB | [11.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/lbank_spot_v3_20261230.jsonl.zst) |
 | [lighter](../exchanges/lighter.md) | 무기한 |  | 2026-12-29 07:34 | 26,363 | 67 MB | [7.2 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/lighter_perp_20261229.jsonl.zst) |
 | [max](../exchanges/max.md) | 현물 |  | 2026-12-29 00:59 | 290,826 | 67 MB | [7.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/max_spot_20261229.jsonl.zst) |
 | [mexc](../exchanges/mexc.md) | 무기한 |  | 2026-12-29 09:59 | 130,554 | 67 MB | [9.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/mexc_perp_20261229.jsonl.zst) |
