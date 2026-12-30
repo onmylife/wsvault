@@ -77,6 +77,7 @@ plugins:
             통합 허브: Hub operations
             명령줄: Command line
             벤치마크: Benchmarks
+            기준 자료: Benchmark samples
             변경 이력: Changelog
 nav:
   - 홈: index.md
@@ -161,4 +162,5 @@ nav:
       - Python: reference/python.md
       - Node.js: reference/nodejs.md
       - 벤치마크: reference/benchmarks.md
+      - 기준 자료: reference/samples.md
   - 변경 이력: changelog.md
