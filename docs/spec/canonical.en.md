@@ -233,11 +233,11 @@ input. A `label_warning` is added to the summary when:
 
 ## Connection state across hours
 
-Some feeds need the connection's earlier messages: Bitfinex channel numbers, Bybit ticker
+Some feeds need the connection's earlier messages: Bitfinex channel numbers (files from before 0.8.0), Bybit ticker
 snapshots, Phemex field names (since 0.8.0 the Phemex 24-hour pack is read in any hour file). When an input directly follows an earlier hour of the same run
 (same file name but for the hour stamp, same exchange), `read` continues with that hour's state
 and the summary says `state_from_hour`. Read alone, such an hour gives `rows_unknown`. Collectors
-should repeat the subscription replies at the start of every hour file instead
+should write the name of a Bitfinex channel into every row instead
 ([Collector spec](../guide/collector-spec.md#row-envelope)).
 
 ## REST backfill

@@ -169,40 +169,39 @@ Not turned into records yet; `read --raw` gives the message back.
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
 
-Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **spot, all channels** | 67.1 MB | 30% | 15% | 100% | 13% | 2.4% | 2.0% | 1.9% | 15× smaller |
-| spot, order book | 50.6 MB | 29% | 12% | 100% | 11% | 1.7% | 1.5% | 1.5% | 19× smaller |
-| spot, trades | 15.0 MB | 26% | 14% | 100% | 14% | 4.1% | 3.0% | 3.0% | 8.8× smaller |
-| spot, ticker | 1.49 MB | 48% | 26% | 100% | 27% | 7.8% | 6.9% | 6.9% | 7.0× smaller |
-| **perpetual, all channels** | 67.1 MB | 38% | 23% | 100% | 22% | 13% | 6.4% | 6.4% | 5.9× smaller |
-| perpetual, messages without records | 67.1 MB | 38% | 23% | 100% | 22% | 13% | 6.4% | 6.4% | 5.9× smaller |
+| **spot, all channels** | 67.1 MB | 30% | 13% | 100% | 11% | 2.0% | 1.7% | 1.7% | 18× smaller |
+| spot, order book | 53.4 MB | 29% | 11% | 100% | 9.8% | 1.5% | 1.3% | 1.3% | 22× smaller |
+| spot, trades | 13.3 MB | 26% | 15% | 100% | 14% | 4.2% | 3.1% | 3.1% | 8.5× smaller |
+| **perpetual, all channels** | 67.1 MB | 36% | 22% | 100% | 21% | 6.7% | 5.4% | 5.3% | 6.8× smaller |
+| perpetual, messages without records | 67.1 MB | 36% | 22% | 100% | 21% | 6.7% | 5.4% | 5.3% | 6.8× smaller |
 
 Time and memory for the 67.1 MB of all spot channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 20.3 | 0.18 | 127 | 0.06 | 341 |
-| Parquet zstd | 9.84 | 0.25 | 126 | 0.10 | 344 |
-| WSVault level 1 | 67.1 | 1.2 | 293 | 0.72 | 205 |
-| WSVault level 2 | 8.66 | 1.8 | 199 | 0.72 | 227 |
-| WSVault level 3 | 1.58 | 5.5 | 284 | 1.7 | 215 |
-| WSVault level 4 | 1.32 | 10.1 | 311 | 1.8 | 218 |
-| WSVault level 5 | 1.30 | 32.2 | 310 | 1.7 | 227 |
+| Parquet default (snappy) | 19.9 | 0.15 | 122 | 0.05 | 345 |
+| Parquet zstd | 8.90 | 0.19 | 123 | 0.06 | 343 |
+| WSVault level 1 | 67.1 | 0.70 | 267 | 0.38 | 204 |
+| WSVault level 2 | 7.61 | 1.1 | 196 | 0.48 | 226 |
+| WSVault level 3 | 1.37 | 3.1 | 350 | 0.47 | 336 |
+| WSVault level 4 | 1.14 | 8.2 | 355 | 0.72 | 338 |
+| WSVault level 5 | 1.13 | 26.7 | 341 | 0.78 | 335 |
 
 Time and memory for the 67.1 MB of all perpetual channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 25.3 | 0.27 | 125 | 0.08 | 301 |
-| Parquet zstd | 15.5 | 0.45 | 125 | 0.14 | 282 |
-| WSVault level 1 | 67.1 | 1.2 | 282 | 0.67 | 204 |
-| WSVault level 2 | 14.9 | 2.1 | 201 | 0.69 | 224 |
-| WSVault level 3 | 8.96 | 7.1 | 402 | 0.91 | 404 |
-| WSVault level 4 | 4.32 | 29.1 | 529 | 1.5 | 449 |
-| WSVault level 5 | 4.28 | 32.7 | 513 | 1.6 | 450 |
+| Parquet default (snappy) | 24.4 | 0.19 | 143 | 0.05 | 368 |
+| Parquet zstd | 14.9 | 0.32 | 144 | 0.09 | 338 |
+| WSVault level 1 | 67.1 | 0.70 | 291 | 0.28 | 205 |
+| WSVault level 2 | 13.8 | 1.6 | 210 | 0.41 | 223 |
+| WSVault level 3 | 4.48 | 14.3 | 568 | 1.1 | 546 |
+| WSVault level 4 | 3.61 | 17.6 | 469 | 0.81 | 389 |
+| WSVault level 5 | 3.58 | 33.4 | 440 | 0.91 | 390 |
 <!-- /size-table -->
 
 ## Examples

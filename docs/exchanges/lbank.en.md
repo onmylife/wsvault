@@ -116,27 +116,43 @@ This exchange has more than one version of its feed. The same kind of record is 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
 
-Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all channels** | 67.1 MB | 28% | 16% | 100% | 16% | 9.9% | 3.8% | 3.7% | 7.5× smaller |
-| order book | 11.6 MB | 34% | 19% | 100% | 18% | 9.8% | 6.0% | 6.0% | 5.8× smaller |
-| trades | 43.8 MB | 24% | 15% | 100% | 15% | 9.5% | 3.2% | 3.2% | 7.6× smaller |
-| ticker | 9.69 MB | 30% | 14% | 100% | 13% | 11% | 3.4% | 3.4% | 8.8× smaller |
-| messages without records | 2.05 MB | 25% | 15% | 100% | 15% | 10% | 4.3% | 4.3% | 5.7× smaller |
+| **spot (V3 feed), all channels** | 65.7 MB | 39% | 24% | 100% | 24% | 11% | 8.8% | 8.8% | 4.4× smaller |
+| spot (V3 feed), order book | 8.28 MB | 47% | 31% | 100% | 26% | 11% | 8.5% | 8.5% | 5.5× smaller |
+| spot (V3 feed), trades | 47.1 MB | 38% | 23% | 100% | 23% | 12% | 10% | 10% | 3.7× smaller |
+| spot (V3 feed), ticker | 10.1 MB | 32% | 16% | 100% | 14% | 4.1% | 3.4% | 3.4% | 9.5× smaller |
+| **spot, all channels** | 67.1 MB | 28% | 16% | 100% | 16% | 4.8% | 3.8% | 3.7% | 7.5× smaller |
+| spot, order book | 11.6 MB | 34% | 19% | 100% | 18% | 9.8% | 6.0% | 6.0% | 5.8× smaller |
+| spot, trades | 43.8 MB | 24% | 15% | 100% | 15% | 4.4% | 3.2% | 3.2% | 7.6× smaller |
+| spot, ticker | 9.69 MB | 30% | 14% | 100% | 13% | 4.0% | 3.4% | 3.4% | 8.8× smaller |
+| spot, messages without records | 2.05 MB | 25% | 15% | 100% | 15% | 5.3% | 4.3% | 4.3% | 5.7× smaller |
+
+Time and memory for the 65.7 MB of all spot (V3 feed) channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 25.4 | 0.14 | 142 | 0.05 | 326 |
+| Parquet zstd | 15.8 | 0.30 | 124 | 0.07 | 266 |
+| WSVault level 1 | 65.7 | 0.64 | 190 | 0.36 | 137 |
+| WSVault level 2 | 15.6 | 1.2 | 155 | 0.36 | 189 |
+| WSVault level 3 | 7.08 | 8.8 | 352 | 0.67 | 246 |
+| WSVault level 4 | 5.79 | 53.5 | 567 | 0.73 | 257 |
+| WSVault level 5 | 5.79 | 71.0 | 551 | 0.69 | 260 |
 
 Time and memory for the 67.1 MB of all spot channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 18.9 | 0.21 | 144 | 0.08 | 369 |
-| Parquet zstd | 11.0 | 0.40 | 125 | 0.10 | 335 |
-| WSVault level 1 | 67.1 | 1.0 | 227 | 1.4 | 205 |
-| WSVault level 2 | 11.0 | 2.1 | 172 | 1.4 | 220 |
-| WSVault level 3 | 6.63 | 10.0 | 476 | 1.7 | 352 |
-| WSVault level 4 | 2.52 | 46.9 | 495 | 1.4 | 253 |
-| WSVault level 5 | 2.49 | 69.8 | 495 | 1.5 | 240 |
+| Parquet default (snappy) | 18.9 | 0.12 | 144 | 0.04 | 369 |
+| Parquet zstd | 11.0 | 0.20 | 125 | 0.06 | 335 |
+| WSVault level 1 | 67.1 | 0.56 | 225 | 0.28 | 203 |
+| WSVault level 2 | 11.0 | 1.0 | 176 | 0.36 | 218 |
+| WSVault level 3 | 3.21 | 7.5 | 509 | 0.67 | 394 |
+| WSVault level 4 | 2.52 | 18.3 | 546 | 0.47 | 252 |
+| WSVault level 5 | 2.49 | 46.3 | 532 | 0.50 | 240 |
 <!-- /size-table -->
 
 ## Example

@@ -51,25 +51,25 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
 
-Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all channels** | 67.1 MB | 35% | 13% | 100% | 13% | 5.6% | 4.7% | 4.6% | 7.5× smaller |
-| order book | 63.1 MB | 35% | 12% | 100% | 12% | 5.5% | 4.4% | 4.4% | 7.8× smaller |
-| trades | 4.04 MB | 31% | 19% | 100% | 18% | 6.1% | 4.9% | 4.9% | 6.3× smaller |
+| **all channels** | 67.1 MB | 35% | 13% | 100% | 12% | 5.5% | 4.6% | 4.6% | 7.5× smaller |
+| order book | 63.3 MB | 34% | 12% | 100% | 12% | 5.4% | 4.4% | 4.4% | 7.8× smaller |
+| trades | 3.77 MB | 31% | 19% | 100% | 18% | 6.1% | 4.9% | 4.9% | 6.3× smaller |
 
 Time and memory for the 67.1 MB of all spot channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 23.5 | 0.23 | 120 | 0.07 | 311 |
-| Parquet zstd | 8.79 | 0.29 | 121 | 0.09 | 246 |
-| WSVault level 1 | 67.1 | 0.75 | 216 | 0.58 | 204 |
-| WSVault level 2 | 8.51 | 2.2 | 151 | 0.61 | 225 |
-| WSVault level 3 | 3.72 | 5.3 | 352 | 0.95 | 329 |
-| WSVault level 4 | 3.15 | 20.3 | 443 | 0.83 | 330 |
-| WSVault level 5 | 3.11 | 50.7 | 439 | 1.0 | 329 |
+| Parquet default (snappy) | 23.3 | 0.16 | 119 | 0.06 | 343 |
+| Parquet zstd | 8.67 | 0.23 | 119 | 0.08 | 324 |
+| WSVault level 1 | 67.1 | 0.78 | 248 | 0.39 | 205 |
+| WSVault level 2 | 8.39 | 1.6 | 153 | 0.48 | 227 |
+| WSVault level 3 | 3.68 | 4.1 | 355 | 0.80 | 329 |
+| WSVault level 4 | 3.11 | 14.9 | 443 | 1.1 | 323 |
+| WSVault level 5 | 3.07 | 49.0 | 430 | 0.62 | 335 |
 <!-- /size-table -->
 
 ## Example

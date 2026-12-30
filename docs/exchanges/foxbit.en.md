@@ -65,23 +65,24 @@ wsvault read foxbit_spot_20261218T030000Z.jsonl --limit 5
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
 
-Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all channels** | 67.1 MB | 22% | 13% | 100% | 14% | 14% | 7.5% | 7.4% | 2.9× smaller |
-| order book | 56.2 MB | 23% | 15% | 100% | 16% | 16% | 6.0% | 5.9% | 3.8× smaller |
-| ticker | 9.90 MB | 11% | 4.5% | 100% | 4.4% | 4.4% | 2.2% | 2.2% | 4.9× smaller |
+| **all channels** | 67.1 MB | 22% | 13% | 100% | 14% | 14% | 7.6% | 7.5% | 2.9× smaller |
+| order book | 56.6 MB | 23% | 15% | 100% | 16% | 16% | 6.0% | 5.9% | 3.8× smaller |
+| trades | 1.45 MB | 29% | 19% | 100% | 17% | 17% | 10% | 10% | 2.8× smaller |
+| ticker | 9.02 MB | 11% | 4.8% | 100% | 4.7% | 4.7% | 2.4% | 2.4% | 4.7× smaller |
 
 Time and memory for the 67.1 MB of all spot channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 14.5 | 0.21 | 155 | 0.08 | 298 |
-| Parquet zstd | 8.88 | 0.41 | 156 | 0.11 | 293 |
-| WSVault level 1 | 67.1 | 0.86 | 150 | 1.1 | 172 |
-| WSVault level 2 | 9.61 | 1.8 | 121 | 1.2 | 254 |
-| WSVault level 3 | 9.61 | 4.8 | 307 | 1.2 | 254 |
-| WSVault level 4 | 5.01 | 81.1 | 315 | 1.6 | 231 |
-| WSVault level 5 | 4.94 | 189.1 | 393 | 1.4 | 231 |
+| Parquet default (snappy) | 14.6 | 0.14 | 155 | 0.06 | 305 |
+| Parquet zstd | 9.00 | 0.23 | 156 | 0.08 | 299 |
+| WSVault level 1 | 67.1 | 0.62 | 181 | 0.42 | 141 |
+| WSVault level 2 | 9.70 | 1.2 | 153 | 0.50 | 176 |
+| WSVault level 3 | 9.70 | 3.1 | 323 | 0.53 | 176 |
+| WSVault level 4 | 5.10 | 79.7 | 370 | 0.89 | 180 |
+| WSVault level 5 | 5.04 | 170.5 | 384 | 1.1 | 179 |
 <!-- /size-table -->

@@ -120,6 +120,29 @@ Traps in the data:
 - WSVault has no download of past candles or trades for this exchange.
 - `/v4/perpetualMarkets` gives oracle price, open interest, volume and next funding of the moment only. Past values cannot be had from it.
 
+<!-- size-table: written by scripts/bench/venue_pages.py -->
+## Size and speed
+
+Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **all channels** | 62.0 MB | 12% | 6.2% | 100% | 6.3% | 1.9% | 1.5% | 1.5% | 8.0× smaller |
+| order book | 61.7 MB | 12% | 6.2% | 100% | 6.3% | 1.7% | 1.4% | 1.3% | 8.7× smaller |
+
+Time and memory for the 62.0 MB of all perpetual channels on one core:
+
+| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 7.47 | 0.09 | 122 | 0.04 | 318 |
+| Parquet zstd | 3.84 | 0.16 | 122 | 0.05 | 314 |
+| WSVault level 1 | 62.0 | 0.72 | 207 | 0.39 | 134 |
+| WSVault level 2 | 3.93 | 0.98 | 129 | 0.50 | 178 |
+| WSVault level 3 | 1.16 | 3.0 | 243 | 0.44 | 142 |
+| WSVault level 4 | 0.94 | 10.0 | 249 | 0.41 | 136 |
+| WSVault level 5 | 0.92 | 32.6 | 248 | 0.44 | 136 |
+<!-- /size-table -->
+
 ## Examples
 
 ```sh

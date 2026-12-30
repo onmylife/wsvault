@@ -26,7 +26,8 @@ Sample (2026-12-18, 03:00 UTC hour, first 40,000 rows of each file): 80,000 rows
 ## Collection and envelope
 
 - File name: `bitfinex_spot_20261216T140000Z_raw_run-1-1.jsonl.zst` (see [Collector spec](../guide/collector-spec.md)).
-- Data rows are `[chanId, payload]`; the channel is known only from the `{"event":"subscribed","chanId",..}` row. **The collector must write the subscription replies again at the start of every file**, or the rows of that file are `unknown`.
+- Data rows are `[chanId, payload]` and name no symbol. Since 0.8.0 the collector writes the channel and symbol into `c` of every row: `trades:tBTCUSD`, `book:tBTCF0:USTF0`, `candles:trade:1m:tBTCUSD`, `status:liq:global`. The subscription replies are not stored.
+- Earlier files have only the connection's name in `c` (`s` in the old envelope); the channel comes from their `{"event":"subscribed","chanId",..}` rows. They are read as before. Rows of a file without the replies are `unknown`.
 - `tBTCUSD` becomes `BTC-USD`; `UST` (Tether) becomes `USDT`.
 
 ## Field mapping
@@ -184,8 +185,8 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 Traps in the data:
 
-- A channel number (`chanId`) belongs to one connection. Do not read rows of different connections as one.
-- The collector writes the subscription replies again at the start of every hourly file, with the time they were first received. Leave these rows out when working out the time range of a file.
+- A channel number (`chanId`) belongs to one connection. Tell symbols apart by `c`, not by the number.
+- Files from before 0.8.0 begin with the subscription replies again, with the time they were first received. Leave these rows out when working out the time range of a file.
 - Heartbeats (`hb`) come every 15 seconds on each channel. The collector does not store them.
 - Past trades come first after subscribing. They have `is_snapshot` true.
 - A candle is ordered open, close, high, low, which is not the usual order.
@@ -201,38 +202,39 @@ Traps in the data:
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
 
-Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **spot, all channels** | 67.1 MB | 23% | 13% | 100% | 12% | 7.7% | 5.2% | 5.1% | 4.3× smaller |
-| spot, messages without records | 67.0 MB | 23% | 13% | 100% | 12% | 7.7% | 5.2% | 5.1% | 4.3× smaller |
-| **perpetual, all channels** | 53.3 MB | 21% | 13% | 100% | 12% | 7.3% | 5.2% | 5.1% | 4.0× smaller |
-| perpetual, messages without records | 53.3 MB | 21% | 13% | 100% | 12% | 7.3% | 5.2% | 5.1% | 4.0× smaller |
+| **spot, all channels** | 67.1 MB | 22% | 13% | 100% | 12% | 5.7% | 4.8% | 4.7% | 4.7× smaller |
+| spot, messages without records | 67.1 MB | 22% | 13% | 100% | 12% | 5.7% | 4.8% | 4.7% | 4.7× smaller |
+| **perpetual, all channels** | 61.5 MB | 21% | 13% | 100% | 12% | 6.0% | 5.0% | 4.8% | 4.2× smaller |
+| perpetual, order book | 22.0 MB | 20% | 12% | 100% | 11% | 5.3% | 4.3% | 4.3% | 4.6× smaller |
+| perpetual, messages without records | 39.2 MB | 21% | 13% | 100% | 12% | 6.1% | 5.1% | 4.9% | 4.2× smaller |
 
 Time and memory for the 67.1 MB of all spot channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 15.2 | 0.16 | 129 | 0.06 | 312 |
-| Parquet zstd | 8.83 | 0.26 | 137 | 0.13 | 305 |
-| WSVault level 1 | 67.1 | 0.80 | 146 | 0.59 | 141 |
-| WSVault level 2 | 8.09 | 1.3 | 116 | 0.70 | 221 |
-| WSVault level 3 | 5.20 | 2.8 | 378 | 0.75 | 288 |
-| WSVault level 4 | 3.51 | 57.6 | 330 | 1.1 | 257 |
-| WSVault level 5 | 3.43 | 114.9 | 406 | 0.89 | 285 |
+| Parquet default (snappy) | 15.1 | 0.13 | 130 | 0.05 | 312 |
+| Parquet zstd | 8.79 | 0.17 | 139 | 0.08 | 305 |
+| WSVault level 1 | 67.1 | 0.59 | 223 | 0.34 | 140 |
+| WSVault level 2 | 8.02 | 1.1 | 163 | 0.58 | 254 |
+| WSVault level 3 | 3.83 | 4.1 | 364 | 0.69 | 297 |
+| WSVault level 4 | 3.20 | 8.8 | 342 | 0.72 | 293 |
+| WSVault level 5 | 3.12 | 42.5 | 396 | 0.77 | 297 |
 
-Time and memory for the 53.3 MB of all perpetual channels on one core:
+Time and memory for the 61.5 MB of all perpetual channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 11.3 | 0.12 | 115 | 0.06 | 296 |
-| Parquet zstd | 6.80 | 0.21 | 121 | 0.10 | 296 |
-| WSVault level 1 | 53.3 | 0.75 | 171 | 0.44 | 127 |
-| WSVault level 2 | 6.19 | 1.0 | 130 | 0.61 | 194 |
-| WSVault level 3 | 3.88 | 2.7 | 302 | 0.75 | 251 |
-| WSVault level 4 | 2.80 | 55.6 | 394 | 0.84 | 253 |
-| WSVault level 5 | 2.72 | 134.0 | 393 | 0.69 | 253 |
+| Parquet default (snappy) | 13.0 | 0.16 | 124 | 0.07 | 335 |
+| Parquet zstd | 7.83 | 0.26 | 128 | 0.11 | 310 |
+| WSVault level 1 | 61.5 | 0.77 | 150 | 0.47 | 135 |
+| WSVault level 2 | 7.15 | 1.3 | 117 | 0.62 | 178 |
+| WSVault level 3 | 3.69 | 5.1 | 327 | 0.84 | 271 |
+| WSVault level 4 | 3.05 | 11.5 | 365 | 0.94 | 246 |
+| WSVault level 5 | 2.95 | 52.7 | 366 | 0.92 | 250 |
 <!-- /size-table -->
 
 ## Examples

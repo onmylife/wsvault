@@ -220,41 +220,41 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
 
-Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **spot, all channels** | 67.1 MB | 36% | 10% | 100% | 9.6% | 7.6% | 4.8% | 4.8% | 7.6× smaller |
-| spot, order book | 35.6 MB | 29% | 5.1% | 100% | 5.0% | 2.6% | 2.2% | 2.2% | 13× smaller |
-| spot, trades | 29.1 MB | 27% | 15% | 100% | 15% | 15% | 8.4% | 8.4% | 3.2× smaller |
-| spot, ticker | 2.41 MB | 13% | 6.6% | 100% | 6.2% | 2.7% | 2.2% | 2.2% | 5.7× smaller |
-| **perpetual, all channels** | 67.1 MB | 21% | 3.1% | 100% | 2.9% | 1.2% | 0.93% | 0.93% | 22× smaller |
-| perpetual, order book | 65.2 MB | 20% | 2.8% | 100% | 2.6% | 1.1% | 0.80% | 0.80% | 25× smaller |
-| perpetual, trades | 1.58 MB | 24% | 14% | 100% | 13% | 6.1% | 5.3% | 5.3% | 4.6× smaller |
+| **spot, all channels** | 67.1 MB | 36% | 10% | 100% | 9.4% | 4.4% | 3.2% | 3.2% | 11× smaller |
+| spot, order book | 37.9 MB | 29% | 5.0% | 100% | 4.9% | 2.5% | 2.1% | 2.1% | 14× smaller |
+| spot, trades | 27.9 MB | 27% | 15% | 100% | 14% | 6.2% | 4.2% | 4.2% | 6.3× smaller |
+| spot, ticker | 1.36 MB | 13% | 6.5% | 100% | 5.8% | 2.5% | 2.1% | 2.1% | 6.0× smaller |
+| **perpetual, all channels** | 67.1 MB | 22% | 3.8% | 100% | 3.6% | 1.5% | 1.1% | 1.1% | 19× smaller |
+| perpetual, order book | 65.1 MB | 21% | 3.3% | 100% | 3.2% | 1.4% | 1.0% | 1.0% | 21× smaller |
+| perpetual, trades | 1.90 MB | 24% | 13% | 100% | 13% | 5.4% | 4.0% | 4.0% | 5.9× smaller |
 
 Time and memory for the 67.1 MB of all spot channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 24.4 | 0.29 | 123 | 0.08 | 390 |
-| Parquet zstd | 6.97 | 0.25 | 121 | 0.08 | 345 |
-| WSVault level 1 | 67.1 | 0.83 | 275 | 0.52 | 204 |
-| WSVault level 2 | 6.47 | 2.5 | 209 | 0.62 | 225 |
-| WSVault level 3 | 5.10 | 6.8 | 438 | 0.84 | 404 |
-| WSVault level 4 | 3.20 | 130.3 | 483 | 1.3 | 375 |
-| WSVault level 5 | 3.20 | 133.8 | 483 | 1.2 | 401 |
+| Parquet default (snappy) | 24.1 | 0.12 | 124 | 0.04 | 318 |
+| Parquet zstd | 6.74 | 0.12 | 124 | 0.04 | 242 |
+| WSVault level 1 | 67.1 | 0.52 | 222 | 0.31 | 203 |
+| WSVault level 2 | 6.29 | 1.1 | 170 | 0.31 | 223 |
+| WSVault level 3 | 2.97 | 3.8 | 447 | 0.58 | 417 |
+| WSVault level 4 | 2.15 | 39.0 | 516 | 0.66 | 424 |
+| WSVault level 5 | 2.15 | 44.0 | 524 | 0.73 | 424 |
 
 Time and memory for the 67.1 MB of all perpetual channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 14.0 | 0.14 | 138 | 0.05 | 254 |
-| Parquet zstd | 2.09 | 0.10 | 142 | 0.04 | 286 |
-| WSVault level 1 | 67.1 | 0.72 | 224 | 0.50 | 204 |
-| WSVault level 2 | 1.97 | 3.1 | 148 | 0.42 | 219 |
-| WSVault level 3 | 0.82 | 7.2 | 434 | 0.80 | 391 |
-| WSVault level 4 | 0.62 | 72.2 | 458 | 0.89 | 402 |
-| WSVault level 5 | 0.62 | 71.9 | 458 | 1.1 | 402 |
+| Parquet default (snappy) | 14.6 | 0.07 | 134 | 0.03 | 305 |
+| Parquet zstd | 2.52 | 0.06 | 126 | 0.03 | 245 |
+| WSVault level 1 | 67.1 | 0.41 | 227 | 0.28 | 203 |
+| WSVault level 2 | 2.39 | 1.5 | 147 | 0.27 | 221 |
+| WSVault level 3 | 1.02 | 5.2 | 811 | 0.72 | 652 |
+| WSVault level 4 | 0.75 | 22.6 | 806 | 0.83 | 658 |
+| WSVault level 5 | 0.75 | 19.4 | 816 | 0.88 | 658 |
 <!-- /size-table -->
 
 ## Examples

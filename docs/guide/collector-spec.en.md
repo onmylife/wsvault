@@ -57,12 +57,13 @@ Placement rules:
 - **Leave out messages about the connection.** Signs of life (`ping`/`pong`, heartbeats), answers to a
   subscription and refusals are not market data, and a refusal may name your IP address. Log refusals
   instead. Some exchanges put the first book inside the "subscribed" answer (dYdX): keep every message that
-  holds content. The one exception is the channel numbers below.
-- **Channel numbers** (Bitfinex `chanId`): the meaning of a number is only in the connection's
-  `subscribed` replies. At the start of every hour file, write those replies again, with their
-  original receive time and text. They produce no records, so repeating them is harmless. Without
-  them, an hour can only be read right after the previous hour of the same run (the summary then
-  says `state_from_hour`).
+  holds content.
+- **Channel numbers** (Bitfinex `chanId`): a row carries a number instead of a symbol, and only the
+  connection's `subscribed` replies say what it means. Do not store the replies: write the meaning into
+  `c` of every row, as `channel:symbol` (`channel:key` for `candles` and `status`), and leave `m` as
+  received. Every row then names its symbol, wherever a file begins.
+  `{"r":1798527623065,"us":1798527623065697,"v":"bitfinex","c":"trades:tBTCUSD","m":[917932,"te",[7,1798527623000,0.1,45469]]}`
+  Collectors before 0.8.0 wrote the replies again at the start of every hour file. Those files are still read.
 - Mark rows recovered from a REST history so they are not mistaken for live data
   (`"source":"rest-agg"` for MEXC trades). They become trades with `is_backfill: true`.
 

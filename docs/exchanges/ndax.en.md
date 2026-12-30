@@ -55,24 +55,24 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
 
-Live messages stored in each format with nothing lost, measured 2026-12-29. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+Live messages stored in each format with nothing lost, measured 2026-12-30. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all channels** | 67.1 MB | 33% | 18% | 100% | 18% | 18% | 11% | 11% | 3.0× smaller |
+| **all channels** | 67.1 MB | 33% | 18% | 100% | 18% | 18% | 11% | 11% | 3.1× smaller |
 | order book | 67.1 MB | 33% | 18% | 100% | 18% | 18% | 11% | 11% | 3.1× smaller |
 
 Time and memory for the 67.1 MB of all spot channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 22.1 | 0.20 | 126 | 0.07 | 322 |
-| Parquet zstd | 12.1 | 0.41 | 125 | 0.12 | 309 |
-| WSVault level 1 | 67.1 | 0.94 | 219 | 0.81 | 141 |
-| WSVault level 2 | 12.1 | 1.9 | 144 | 0.97 | 177 |
-| WSVault level 3 | 12.1 | 3.1 | 279 | 0.91 | 176 |
-| WSVault level 4 | 7.25 | 126.9 | 281 | 1.6 | 148 |
-| WSVault level 5 | 7.25 | 165.2 | 387 | 1.4 | 144 |
+| Parquet default (snappy) | 21.9 | 0.17 | 126 | 0.06 | 361 |
+| Parquet zstd | 12.0 | 0.29 | 127 | 0.11 | 336 |
+| WSVault level 1 | 67.1 | 0.69 | 148 | 0.39 | 140 |
+| WSVault level 2 | 11.9 | 1.7 | 141 | 0.42 | 176 |
+| WSVault level 3 | 11.9 | 2.4 | 285 | 0.61 | 176 |
+| WSVault level 4 | 7.14 | 97.0 | 327 | 1.0 | 180 |
+| WSVault level 5 | 7.14 | 125.1 | 383 | 0.67 | 180 |
 <!-- /size-table -->
 
 ## Example
