@@ -71,6 +71,13 @@ plugins:
             바이낸스: Binance
             코인원: Coinone
             코빗: Korbit
+            글로벌 · 현물과 선물: Global · spot and derivatives
+            글로벌 · 현물: Global · spot
+            글로벌 · 선물과 옵션: Global · derivatives
+            국가·지역 거래소: National and regional
+            온체인 (탈중앙): On-chain
+            예측 시장: Prediction markets
+            한국: Korea
             레퍼런스: Reference
             데이터 소비자: Consumer guide
             공급처와 권한: Venues and access
@@ -95,73 +102,81 @@ nav:
       - Canonical 스키마: spec/canonical.md
   - 거래소:
       - 개요: exchanges/index.md
-      - 업비트: exchanges/upbit.md
-      - 빗썸: exchanges/bithumb.md
-      - 바이낸스: exchanges/binance.md
-      - 코인원: exchanges/coinone.md
-      - 코빗: exchanges/korbit.md
-      - MEXC: exchanges/mexc.md
-      - Hyperliquid: exchanges/hyperliquid.md
-      - OKX: exchanges/okx.md
-      - Bybit: exchanges/bybit.md
-      - Bitget: exchanges/bitget.md
-      - Gate: exchanges/gate.md
-      - Coinbase: exchanges/coinbase.md
-      - Kraken: exchanges/kraken.md
-      - KuCoin: exchanges/kucoin.md
-      - HTX: exchanges/htx.md
-      - Bitfinex: exchanges/bitfinex.md
-      - Bitstamp: exchanges/bitstamp.md
-      - Crypto.com: exchanges/cryptocom.md
-      - Deribit: exchanges/deribit.md
-      - BingX: exchanges/bingx.md
-      - dYdX: exchanges/dydx.md
-      - Gemini: exchanges/gemini.md
-      - Phemex: exchanges/phemex.md
-      - WhiteBIT: exchanges/whitebit.md
-      - Backpack: exchanges/backpack.md
-      - Bitso: exchanges/bitso.md
-      - Bitvavo: exchanges/bitvavo.md
-      - Coincheck: exchanges/coincheck.md
-      - Independent Reserve: exchanges/indepres.md
-      - Indodax: exchanges/indodax.md
-      - MAX: exchanges/max.md
-      - Tokocrypto: exchanges/tokocrypto.md
-      - bitFlyer: exchanges/bitflyer.md
-      - GMO Coin: exchanges/gmocoin.md
-      - bitbank: exchanges/bitbank.md
-      - BitoPro: exchanges/bitopro.md
-      - Bitkub: exchanges/bitkub.md
-      - BTC Markets: exchanges/btcmarkets.md
-      - CoinDCX: exchanges/coindcx.md
-      - BtcTurk: exchanges/btcturk.md
-      - Foxbit: exchanges/foxbit.md
-      - BloFin: exchanges/blofin.md
-      - Lighter: exchanges/lighter.md
-      - Aster: exchanges/aster.md
-      - BitMart: exchanges/bitmart.md
-      - Bitrue: exchanges/bitrue.md
-      - Bitunix: exchanges/bitunix.md
-      - CoinEx: exchanges/coinex.md
-      - Coins.ph: exchanges/coinsph.md
-      - DigiFinex: exchanges/digifinex.md
-      - HashKey: exchanges/hashkey.md
-      - LBank: exchanges/lbank.md
-      - NDAX: exchanges/ndax.md
-      - Orderly: exchanges/orderly.md
-      - Pionex: exchanges/pionex.md
-      - Poloniex: exchanges/poloniex.md
-      - Polymarket: exchanges/polymarket.md
-      - Toobit: exchanges/toobit.md
-      - WEEX: exchanges/weex.md
-      - edgeX: exchanges/edgex.md
-      - Bullish: exchanges/bullish.md
-      - Extended: exchanges/extended.md
-      - GRVT: exchanges/grvt.md
-      - Pacifica: exchanges/pacifica.md
-      - ApeX Omni: exchanges/apex.md
-      - BTSE: exchanges/btse.md
-      - Coinstore: exchanges/coinstore.md
+      - 한국:
+          - 업비트: exchanges/upbit.md
+          - 빗썸: exchanges/bithumb.md
+          - 코인원: exchanges/coinone.md
+          - 코빗: exchanges/korbit.md
+      - 글로벌 · 현물과 선물:
+          - Backpack: exchanges/backpack.md
+          - 바이낸스: exchanges/binance.md
+          - BingX: exchanges/bingx.md
+          - Bitfinex: exchanges/bitfinex.md
+          - Bitget: exchanges/bitget.md
+          - BTSE: exchanges/btse.md
+          - Bullish: exchanges/bullish.md
+          - Bybit: exchanges/bybit.md
+          - CoinEx: exchanges/coinex.md
+          - Crypto.com: exchanges/cryptocom.md
+          - Gate: exchanges/gate.md
+          - HTX: exchanges/htx.md
+          - KuCoin: exchanges/kucoin.md
+          - OKX: exchanges/okx.md
+          - Phemex: exchanges/phemex.md
+          - WhiteBIT: exchanges/whitebit.md
+      - 글로벌 · 현물:
+          - BitMart: exchanges/bitmart.md
+          - Bitrue: exchanges/bitrue.md
+          - Coinstore: exchanges/coinstore.md
+          - DigiFinex: exchanges/digifinex.md
+          - HashKey: exchanges/hashkey.md
+          - Hotcoin: exchanges/hotcoin.md
+          - LBank: exchanges/lbank.md
+          - MEXC: exchanges/mexc.md
+          - Pionex: exchanges/pionex.md
+          - Poloniex: exchanges/poloniex.md
+          - Toobit: exchanges/toobit.md
+      - 글로벌 · 선물과 옵션:
+          - Bitunix: exchanges/bitunix.md
+          - BloFin: exchanges/blofin.md
+          - Deribit: exchanges/deribit.md
+          - WEEX: exchanges/weex.md
+      - 국가·지역 거래소:
+          - bitbank: exchanges/bitbank.md
+          - bitFlyer: exchanges/bitflyer.md
+          - Bitkub: exchanges/bitkub.md
+          - BitoPro: exchanges/bitopro.md
+          - Bitso: exchanges/bitso.md
+          - Bitstamp: exchanges/bitstamp.md
+          - Bitvavo: exchanges/bitvavo.md
+          - BTC Markets: exchanges/btcmarkets.md
+          - BtcTurk: exchanges/btcturk.md
+          - Coinbase: exchanges/coinbase.md
+          - Coincheck: exchanges/coincheck.md
+          - CoinDCX: exchanges/coindcx.md
+          - Coins.ph: exchanges/coinsph.md
+          - Foxbit: exchanges/foxbit.md
+          - Gemini: exchanges/gemini.md
+          - GMO Coin: exchanges/gmocoin.md
+          - Independent Reserve: exchanges/indepres.md
+          - Indodax: exchanges/indodax.md
+          - Kraken: exchanges/kraken.md
+          - MAX: exchanges/max.md
+          - NDAX: exchanges/ndax.md
+          - Tokocrypto: exchanges/tokocrypto.md
+      - 온체인 (탈중앙):
+          - ApeX Omni: exchanges/apex.md
+          - Aster: exchanges/aster.md
+          - dYdX: exchanges/dydx.md
+          - edgeX: exchanges/edgex.md
+          - Extended: exchanges/extended.md
+          - GRVT: exchanges/grvt.md
+          - Hyperliquid: exchanges/hyperliquid.md
+          - Lighter: exchanges/lighter.md
+          - Orderly: exchanges/orderly.md
+          - Pacifica: exchanges/pacifica.md
+      - 예측 시장:
+          - Polymarket: exchanges/polymarket.md
   - 레퍼런스:
       - 통합 허브: integration/hub.md
       - 데이터 소비자: integration/consumer-guide.md

@@ -10,10 +10,11 @@ Real messages of the exchanges, one file for each exchange, market and feed vers
 
 Not here yet: CoinEx, Coinbase Advanced Trade.
 
-## Files (82) {#files}
+## Files (88) {#files}
 
 | Exchange | Market | Feed | Received (UTC) | Rows | Unpacked | File |
 |---|---|---|---|---:|---:|---|
+| [apex](../exchanges/apex.md) | perp |  | 2026-12-31 12:45 | 395,772 | 100 MB | [8.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/apex_perp_20261231.jsonl.zst) |
 | [aster](../exchanges/aster.md) | perp |  | 2026-12-29 10:10 | 378,288 | 100 MB | [7.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/aster_perp_20261229.100mb.jsonl.zst) |
 | [backpack](../exchanges/backpack.md) | perp |  | 2026-12-29 07:00 | 257,612 | 100 MB | [11.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/backpack_perp_20261229.100mb.jsonl.zst) |
 | [backpack](../exchanges/backpack.md) | spot |  | 2026-12-28 16:29 | 247,877 | 100 MB | [12.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/backpack_spot_20261228.100mb.jsonl.zst) |
@@ -40,6 +41,8 @@ Not here yet: CoinEx, Coinbase Advanced Trade.
 | [blofin](../exchanges/blofin.md) | perp |  | 2026-12-29 07:00 | 307,275 | 100 MB | [5.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/blofin_perp_20261229.100mb.jsonl.zst) |
 | [btcmarkets](../exchanges/btcmarkets.md) | spot |  | 2026-12-29 08:10 | 372,933 | 100 MB | [8.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/btcmarkets_spot_20261229.100mb.jsonl.zst) |
 | [btcturk](../exchanges/btcturk.md) | spot |  | 2026-12-29 07:52 | 41,519 | 100 MB | [1.6 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/btcturk_spot_20261229.100mb.jsonl.zst) |
+| [btse](../exchanges/btse.md) | perp |  | 2026-12-31 12:35 | 50,521 | 35 MB | [3.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/btse_perp_20261231.jsonl.zst) |
+| [btse](../exchanges/btse.md) | spot |  | 2026-12-31 12:35 | 90,759 | 100 MB | [8.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/btse_spot_20261231.jsonl.zst) |
 | [bullish](../exchanges/bullish.md) | perp |  | 2026-12-31 08:46 | 10,978 | 100 MB | [1.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bullish_perp_20261231.jsonl.zst) |
 | [bullish](../exchanges/bullish.md) | spot |  | 2026-12-31 08:31 | 32,516 | 100 MB | [3.8 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bullish_spot_20261231.jsonl.zst) |
 | [bybit](../exchanges/bybit.md) | perp |  | 2026-12-29 08:02 | 188,749 | 100 MB | [15.8 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bybit_perp_20261229.100mb.jsonl.zst) |
@@ -49,6 +52,7 @@ Not here yet: CoinEx, Coinbase Advanced Trade.
 | [coindcx](../exchanges/coindcx.md) | spot |  | 2026-12-29 06:59 | 231,010 | 100 MB | [5.8 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/coindcx_spot_20261229.100mb.jsonl.zst) |
 | [coinone](../exchanges/coinone.md) | spot |  | 2026-12-29 07:43 | 86,160 | 100 MB | [4.2 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/coinone_spot_20261229.100mb.jsonl.zst) |
 | [coinsph](../exchanges/coinsph.md) | spot |  | 2026-12-29 07:42 | 120,420 | 100 MB | [10.6 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/coinsph_spot_20261229.100mb.jsonl.zst) |
+| [coinstore](../exchanges/coinstore.md) | spot |  | 2026-12-31 12:45 | 207,108 | 100 MB | [9.2 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/coinstore_spot_20261231.jsonl.zst) |
 | [cryptocom](../exchanges/cryptocom.md) | perp |  | 2026-12-29 07:51 | 249,035 | 100 MB | [4.6 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/cryptocom_perp_20261229.100mb.jsonl.zst) |
 | [cryptocom](../exchanges/cryptocom.md) | spot |  | 2026-12-29 08:09 | 60,303 | 100 MB | [4.8 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/cryptocom_spot_20261229.100mb.jsonl.zst) |
 | [deribit](../exchanges/deribit.md) | perp |  | 2026-12-23 03:50 | 102,841 | 100 MB | [5.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/deribit_perp_20261223.100mb.jsonl.zst) |
@@ -63,6 +67,7 @@ Not here yet: CoinEx, Coinbase Advanced Trade.
 | [gmocoin](../exchanges/gmocoin.md) | spot |  | 2026-12-29 04:00 | 60,178 | 100 MB | [4.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/gmocoin_spot_20261229.100mb.jsonl.zst) |
 | [grvt](../exchanges/grvt.md) | perp |  | 2026-12-31 11:15 | 215,742 | 100 MB | [6.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/grvt_perp_20261231.jsonl.zst) |
 | [hashkey](../exchanges/hashkey.md) | spot |  | 2026-12-29 07:59 | 33,530 | 100 MB | [3.2 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/hashkey_spot_20261229.100mb.jsonl.zst) |
+| [hotcoin](../exchanges/hotcoin.md) | spot |  | 2026-12-31 14:51 | 171,382 | 100 MB | [7.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/hotcoin_spot_20261231.jsonl.zst) |
 | [htx](../exchanges/htx.md) | perp |  | 2026-12-29 08:11 | 31,101 | 100 MB | [2.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/htx_perp_20261229.100mb.jsonl.zst) |
 | [htx](../exchanges/htx.md) | spot |  | 2026-12-29 12:51 | 137,480 | 100 MB | [7.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/htx_spot_20261229.100mb.jsonl.zst) |
 | [hyperliquid](../exchanges/hyperliquid.md) | perp |  | 2026-12-28 15:17 | 91,898 | 67 MB | [9.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/hyperliquid_perp_20261228.short.jsonl.zst) |
@@ -85,6 +90,7 @@ Not here yet: CoinEx, Coinbase Advanced Trade.
 | [okx](../exchanges/okx.md) | perp |  | 2026-12-29 09:59 | 252,096 | 100 MB | [10.3 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/okx_perp_20261229.100mb.jsonl.zst) |
 | [okx](../exchanges/okx.md) | spot |  | 2026-12-29 07:54 | 196,698 | 100 MB | [13.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/okx_spot_20261229.100mb.jsonl.zst) |
 | [orderly](../exchanges/orderly.md) | perp |  | 2026-12-29 03:27 | 21,073 | 100 MB | [1.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/orderly_perp_20261229.100mb.jsonl.zst) |
+| [pacifica](../exchanges/pacifica.md) | perp |  | 2026-12-31 12:37 | 94,188 | 100 MB | [5.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/pacifica_perp_20261231.jsonl.zst) |
 | [phemex](../exchanges/phemex.md) | perp |  | 2026-12-27 08:22 | 212,951 | 100 MB | [12.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/phemex_perp_20261227.100mb.jsonl.zst) |
 | [phemex](../exchanges/phemex.md) | spot |  | 2026-12-27 08:22 | 310,041 | 100 MB | [11.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/phemex_spot_20261227.100mb.jsonl.zst) |
 | [pionex](../exchanges/pionex.md) | spot |  | 2026-12-29 08:00 | 147,041 | 100 MB | [10.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/pionex_spot_20261229.100mb.jsonl.zst) |

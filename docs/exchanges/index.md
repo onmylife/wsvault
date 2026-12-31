@@ -9,82 +9,167 @@
     각 거래소 페이지의 '정규화 미변환'은 `read`가 그 행으로 표준 레코드를 만들지 않는다는 뜻일 뿐입니다. `pack`은
     모든 원본 메시지를 100% 무손실로 저장하고, `unpack`과 `read --raw`가 바이트 단위로 그대로 복원합니다.
 
-## 정규화 (67)
+## 정규화 (68)
+
+같은 68곳을 세 가지로 나눠 싣습니다: [종류별](#by-kind) · [국가·지역별](#by-country) · [알파벳순](#a-z). 왼쪽 목록은 종류별 묶음을 따릅니다.
+
+### 종류별 { #by-kind }
 
 T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ 옵션은 체결만, `option_trade`로 · ² 내려받은 과거 캔들만
+
+#### 한국 (4)
 
 | 거래소 | 시장 | T | B | K | O | D | C |
 |---|---|---|---|---|---|---|---|
 | [업비트 Upbit](upbit.md) | spot | ✓ | ✓ | ✓ | ✓ | | ✓ |
 | [빗썸 Bithumb](bithumb.md) | spot | ✓ | ✓ | ✓ | ✓ | | ✓² |
-| [바이낸스 Binance](binance.md) | spot, perp, futures | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [코인원 Coinone](coinone.md) | spot | ✓ | ✓ | ✓ | ✓ | | ✓² |
 | [코빗 Korbit](korbit.md) | spot | ✓ | ✓ | ✓ | ✓ | | ✓² |
-| [MEXC](mexc.md) | spot | ✓ | ✓ | ✓ | ✓ | | ✓² |
-| [Hyperliquid](hyperliquid.md) | perp, spot | ✓ | ✓ | | ✓ | ✓ | ✓ |
-| [OKX](okx.md) | spot, perp, futures | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Bybit](bybit.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Bitget](bitget.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Gate](gate.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Coinbase](coinbase.md) | spot | ✓ | | ✓ | ✓ | | ✓ |
-| [Kraken](kraken.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
-| [KuCoin](kucoin.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [HTX](htx.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Bitfinex](bitfinex.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
-| [Bitstamp](bitstamp.md) | spot | ✓ | | | ✓ | | |
-| [Crypto.com](cryptocom.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
-| [Deribit](deribit.md) | perp, option¹ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+#### 글로벌 · 현물과 선물 (16)
+
+| 거래소 | 시장 | T | B | K | O | D | C |
+|---|---|---|---|---|---|---|---|
+| [Backpack](backpack.md) | spot, perp | ✓ | ✓ | | ✓ | ✓ | ✓ |
+| [바이낸스 Binance](binance.md) | spot, perp, futures | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [BingX](bingx.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [dYdX v4](dydx.md) | perp | ✓ | | | ✓ | ✓ | ✓ |
-| [Gemini](gemini.md) | spot | ✓ | | | ✓ | | ✓ |
+| [Bitfinex](bitfinex.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
+| [Bitget](bitget.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [BTSE](btse.md) | spot, perp | ✓ |  |  | ✓ |  |  |
+| [Bullish](bullish.md) | spot, perp | ✓ |  | ✓ | ✓ | ✓ |  |
+| [Bybit](bybit.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [CoinEx](coinex.md) | spot, perp | ✓ |  |  | ✓ |  |  |
+| [Crypto.com](cryptocom.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
+| [Gate](gate.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [HTX](htx.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [KuCoin](kucoin.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [OKX](okx.md) | spot, perp, futures | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Phemex](phemex.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
 | [WhiteBIT](whitebit.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | | |
-| [Backpack](backpack.md) | spot, perp | ✓ | ✓ | | ✓ | ✓ | ✓ |
-| [Bitso](bitso.md) | spot | ✓ | | | ✓ | | |
-| [Bitvavo](bitvavo.md) | spot | ✓ | | ✓ | ✓ | | ✓ |
-| [Coincheck](coincheck.md) | spot | ✓ | | | ✓ | | |
-| [Independent Reserve](indepres.md) | spot | ✓ | | | | | |
-| [Indodax](indodax.md) | spot | ✓ | | | ✓ | | |
-| [MAX](max.md) | spot | ✓ | | ✓ | ✓ | | ✓ |
-| [Tokocrypto](tokocrypto.md) | spot | ✓ | | ✓ | ✓ | | |
-| [bitFlyer](bitflyer.md) | spot, perp | ✓ |  | ✓ | ✓ |  |  |
-| [GMO Coin](gmocoin.md) | spot, perp | ✓ |  | ✓ | ✓ |  |  |
-| [bitbank](bitbank.md) | spot | ✓ |  | ✓ | ✓ |  |  |
-| [BitoPro](bitopro.md) | spot | ✓ |  | ✓ | ✓ |  |  |
-| [Bitkub](bitkub.md) | spot | ✓ | | ✓ | ✓ |  |  |
-| [BTC Markets](btcmarkets.md) | spot | ✓ |  | ✓ | ✓ |  |  |
-| [CoinDCX](coindcx.md) | spot | ✓ |  |  | ✓ |  |  |
-| [BtcTurk](btcturk.md) | spot | ✓ |  | ✓ | ✓ |  |  |
-| [Foxbit](foxbit.md) | spot | ✓ |  | ✓ | ✓ |  |  |
-| [BloFin](blofin.md) | perp | ✓ |  | ✓ | ✓ | ✓ | ✓ |
-| [Lighter](lighter.md) | perp | ✓ |  |  | ✓ | ✓ |  |
-| [Aster](aster.md) | perp | ✓ |  |  | ✓ | ✓ |  |
+
+#### 글로벌 · 현물 (11)
+
+| 거래소 | 시장 | T | B | K | O | D | C |
+|---|---|---|---|---|---|---|---|
 | [BitMart](bitmart.md) | spot | ✓ |  | ✓ | ✓ |  |  |
 | [Bitrue](bitrue.md) | spot | ✓ |  | ✓ | ✓ |  |  |
-| [Bitunix](bitunix.md) | perp | ✓ |  | ✓ | ✓ |  |  |
-| [CoinEx](coinex.md) | spot, perp | ✓ |  |  | ✓ |  |  |
-| [Coins.ph](coinsph.md) | spot | ✓ |  |  | ✓ |  |  |
+| [Coinstore](coinstore.md) | spot | ✓ |  | ✓ | ✓ |  |  |
 | [DigiFinex](digifinex.md) | spot | ✓ |  | ✓ | ✓ |  |  |
 | [HashKey](hashkey.md) | spot | ✓ |  |  | ✓ |  |  |
+| [Hotcoin](hotcoin.md) | spot | ✓ |  |  | ✓ |  |  |
 | [LBank](lbank.md) | spot | ✓ |  | ✓ | ✓ |  |  |
-| [NDAX](ndax.md) | spot | ✓ |  |  | ✓ |  |  |
-| [Orderly](orderly.md) | perp | ✓ |  |  | ✓ |  |  |
+| [MEXC](mexc.md) | spot | ✓ | ✓ | ✓ | ✓ | | ✓² |
 | [Pionex](pionex.md) | spot | ✓ |  |  | ✓ |  |  |
 | [Poloniex](poloniex.md) | spot | ✓ |  | ✓ | ✓ |  |  |
-| [Polymarket](polymarket.md) | spot | ✓ | ✓ |  | ✓ |  |  |
 | [Toobit](toobit.md) | spot | ✓ |  |  | ✓ |  |  |
+
+#### 글로벌 · 선물과 옵션 (4)
+
+| 거래소 | 시장 | T | B | K | O | D | C |
+|---|---|---|---|---|---|---|---|
+| [Bitunix](bitunix.md) | perp | ✓ |  | ✓ | ✓ |  |  |
+| [BloFin](blofin.md) | perp | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| [Deribit](deribit.md) | perp, option¹ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [WEEX](weex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
+
+#### 국가·지역 거래소 (22)
+
+| 거래소 | 시장 | T | B | K | O | D | C |
+|---|---|---|---|---|---|---|---|
+| [bitbank](bitbank.md) | spot | ✓ |  | ✓ | ✓ |  |  |
+| [bitFlyer](bitflyer.md) | spot, perp | ✓ |  | ✓ | ✓ |  |  |
+| [Bitkub](bitkub.md) | spot | ✓ | | ✓ | ✓ |  |  |
+| [BitoPro](bitopro.md) | spot | ✓ |  | ✓ | ✓ |  |  |
+| [Bitso](bitso.md) | spot | ✓ | | | ✓ | | |
+| [Bitstamp](bitstamp.md) | spot | ✓ | | | ✓ | | |
+| [Bitvavo](bitvavo.md) | spot | ✓ | | ✓ | ✓ | | ✓ |
+| [BTC Markets](btcmarkets.md) | spot | ✓ |  | ✓ | ✓ |  |  |
+| [BtcTurk](btcturk.md) | spot | ✓ |  | ✓ | ✓ |  |  |
+| [Coinbase](coinbase.md) | spot | ✓ | | ✓ | ✓ | | ✓ |
+| [Coincheck](coincheck.md) | spot | ✓ | | | ✓ | | |
+| [CoinDCX](coindcx.md) | spot | ✓ |  |  | ✓ |  |  |
+| [Coins.ph](coinsph.md) | spot | ✓ |  |  | ✓ |  |  |
+| [Foxbit](foxbit.md) | spot | ✓ |  | ✓ | ✓ |  |  |
+| [Gemini](gemini.md) | spot | ✓ | | | ✓ | | ✓ |
+| [GMO Coin](gmocoin.md) | spot, perp | ✓ |  | ✓ | ✓ |  |  |
+| [Independent Reserve](indepres.md) | spot | ✓ | | | | | |
+| [Indodax](indodax.md) | spot | ✓ | | | ✓ | | |
+| [Kraken](kraken.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
+| [MAX](max.md) | spot | ✓ | | ✓ | ✓ | | ✓ |
+| [NDAX](ndax.md) | spot | ✓ |  |  | ✓ |  |  |
+| [Tokocrypto](tokocrypto.md) | spot | ✓ | | ✓ | ✓ | | |
+
+#### 온체인 (탈중앙) (10)
+
+| 거래소 | 시장 | T | B | K | O | D | C |
+|---|---|---|---|---|---|---|---|
+| [ApeX Omni](apex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
+| [Aster](aster.md) | perp | ✓ |  |  | ✓ | ✓ |  |
+| [dYdX v4](dydx.md) | perp | ✓ | | | ✓ | ✓ | ✓ |
 | [edgeX](edgex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
-| [Bullish](bullish.md) | spot, perp | ✓ |  | ✓ | ✓ | ✓ |  |
 | [Extended](extended.md) | perp, spot | ✓ |  |  | ✓ | ✓ |  |
 | [GRVT](grvt.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
+| [Hyperliquid](hyperliquid.md) | perp, spot | ✓ | ✓ | | ✓ | ✓ | ✓ |
+| [Lighter](lighter.md) | perp | ✓ |  |  | ✓ | ✓ |  |
+| [Orderly](orderly.md) | perp | ✓ |  |  | ✓ |  |  |
 | [Pacifica](pacifica.md) | perp | ✓ |  |  | ✓ | ✓ |  |
-| [ApeX Omni](apex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
-| [BTSE](btse.md) | spot, perp | ✓ |  |  | ✓ |  |  |
-| [Coinstore](coinstore.md) | spot | ✓ |  | ✓ | ✓ |  |  |
+
+#### 예측 시장 (1)
+
+| 거래소 | 시장 | T | B | K | O | D | C |
+|---|---|---|---|---|---|---|---|
+| [Polymarket](polymarket.md) | spot | ✓ | ✓ |  | ✓ |  |  |
 
 ✓는 그 거래소의 어떤 채널이 해당 레코드를 만든다는 뜻입니다. 모든 시장에서 된다는 뜻은 아닙니다. 거래소별 페이지에 채널, 필드 매핑, 알려진
 한계가 있습니다.
+
+### 국가·지역별 { #by-country }
+
+주로 그 나라 통화로 거래하는 거래소를 그 나라에 넣었습니다. 여러 나라에 같은 서비스를 하는 곳은 글로벌, 체인 위에서 도는 곳은 온체인입니다.
+
+| 국가·지역 | 거래소 |
+|---|---|
+| 한국 | [업비트 Upbit](upbit.md) · [빗썸 Bithumb](bithumb.md) · [코인원 Coinone](coinone.md) · [코빗 Korbit](korbit.md) |
+| 일본 | [bitbank](bitbank.md) · [bitFlyer](bitflyer.md) · [Coincheck](coincheck.md) · [GMO Coin](gmocoin.md) |
+| 대만 | [BitoPro](bitopro.md) · [MAX](max.md) |
+| 인도네시아 | [Indodax](indodax.md) · [Tokocrypto](tokocrypto.md) |
+| 태국 | [Bitkub](bitkub.md) |
+| 필리핀 | [Coins.ph](coinsph.md) |
+| 인도 | [CoinDCX](coindcx.md) |
+| 호주 | [BTC Markets](btcmarkets.md) · [Independent Reserve](indepres.md) |
+| 튀르키예 | [BtcTurk](btcturk.md) |
+| 유럽 | [Bitstamp](bitstamp.md) · [Bitvavo](bitvavo.md) |
+| 미국 | [Coinbase](coinbase.md) · [Gemini](gemini.md) · [Kraken](kraken.md) |
+| 캐나다 | [NDAX](ndax.md) |
+| 멕시코 | [Bitso](bitso.md) |
+| 브라질 | [Foxbit](foxbit.md) |
+| 글로벌 | [Backpack](backpack.md) · [바이낸스 Binance](binance.md) · [BingX](bingx.md) · [Bitfinex](bitfinex.md) · [Bitget](bitget.md) · [BitMart](bitmart.md) · [Bitrue](bitrue.md) · [Bitunix](bitunix.md) · [BloFin](blofin.md) · [BTSE](btse.md) · [Bullish](bullish.md) · [Bybit](bybit.md) · [CoinEx](coinex.md) · [Coinstore](coinstore.md) · [Crypto.com](cryptocom.md) · [Deribit](deribit.md) · [DigiFinex](digifinex.md) · [Gate](gate.md) · [HashKey](hashkey.md) · [Hotcoin](hotcoin.md) · [HTX](htx.md) · [KuCoin](kucoin.md) · [LBank](lbank.md) · [MEXC](mexc.md) · [OKX](okx.md) · [Phemex](phemex.md) · [Pionex](pionex.md) · [Poloniex](poloniex.md) · [Toobit](toobit.md) · [WEEX](weex.md) · [WhiteBIT](whitebit.md) |
+| 온체인 | [ApeX Omni](apex.md) · [Aster](aster.md) · [dYdX v4](dydx.md) · [edgeX](edgex.md) · [Extended](extended.md) · [GRVT](grvt.md) · [Hyperliquid](hyperliquid.md) · [Lighter](lighter.md) · [Orderly](orderly.md) · [Pacifica](pacifica.md) · [Polymarket](polymarket.md) |
+
+### 알파벳순 { #a-z }
+
+영문 이름 순서입니다.
+
+| | 거래소 |
+|---|---|
+| **A** | [ApeX Omni](apex.md) · [Aster](aster.md) |
+| **B** | [Backpack](backpack.md) · [바이낸스 Binance](binance.md) · [BingX](bingx.md) · [bitbank](bitbank.md) · [Bitfinex](bitfinex.md) · [bitFlyer](bitflyer.md) · [Bitget](bitget.md) · [빗썸 Bithumb](bithumb.md) · [Bitkub](bitkub.md) · [BitMart](bitmart.md) · [BitoPro](bitopro.md) · [Bitrue](bitrue.md) · [Bitso](bitso.md) · [Bitstamp](bitstamp.md) · [Bitunix](bitunix.md) · [Bitvavo](bitvavo.md) · [BloFin](blofin.md) · [BTC Markets](btcmarkets.md) · [BtcTurk](btcturk.md) · [BTSE](btse.md) · [Bullish](bullish.md) · [Bybit](bybit.md) |
+| **C** | [Coinbase](coinbase.md) · [Coincheck](coincheck.md) · [CoinDCX](coindcx.md) · [CoinEx](coinex.md) · [코인원 Coinone](coinone.md) · [Coins.ph](coinsph.md) · [Coinstore](coinstore.md) · [Crypto.com](cryptocom.md) |
+| **D** | [Deribit](deribit.md) · [DigiFinex](digifinex.md) · [dYdX v4](dydx.md) |
+| **E** | [edgeX](edgex.md) · [Extended](extended.md) |
+| **F** | [Foxbit](foxbit.md) |
+| **G** | [Gate](gate.md) · [Gemini](gemini.md) · [GMO Coin](gmocoin.md) · [GRVT](grvt.md) |
+| **H** | [HashKey](hashkey.md) · [Hotcoin](hotcoin.md) · [HTX](htx.md) · [Hyperliquid](hyperliquid.md) |
+| **I** | [Independent Reserve](indepres.md) · [Indodax](indodax.md) |
+| **K** | [코빗 Korbit](korbit.md) · [Kraken](kraken.md) · [KuCoin](kucoin.md) |
+| **L** | [LBank](lbank.md) · [Lighter](lighter.md) |
+| **M** | [MAX](max.md) · [MEXC](mexc.md) |
+| **N** | [NDAX](ndax.md) |
+| **O** | [OKX](okx.md) · [Orderly](orderly.md) |
+| **P** | [Pacifica](pacifica.md) · [Phemex](phemex.md) · [Pionex](pionex.md) · [Poloniex](poloniex.md) · [Polymarket](polymarket.md) |
+| **T** | [Tokocrypto](tokocrypto.md) · [Toobit](toobit.md) |
+| **U** | [업비트 Upbit](upbit.md) |
+| **W** | [WEEX](weex.md) · [WhiteBIT](whitebit.md) |
 
 ## 보관 전용 (0)
 
@@ -98,7 +183,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 
 - **옵션:** Deribit 옵션 체결은 `trade`가 아닌 [`option_trade`](../spec/canonical.md#option_trade) 레코드입니다.
   옵션 티커·호가창과 다른 거래소의 옵션은 정규화 미변환입니다(원본 무손실 저장).
-- **0.8.0에 더한 16곳**(Aster부터 WEEX까지)은 확인하지 못한 값을 비워 둡니다. 체결 방향이나 수량이 없는 곳은
+- **0.8.0에 더한 16곳**(Aster, BitMart, Bitrue, Bitunix, CoinEx, Coins.ph, DigiFinex, HashKey, LBank, NDAX, Orderly, Pionex, Poloniex, Polymarket, Toobit, WEEX)은 확인하지 못한 값을 비워 둡니다. 체결 방향이나 수량이 없는 곳은
   [스키마](../spec/canonical.md#new-venues)에 있습니다.
 - MEXC 선물의 웹소켓 행은 정규화 미변환입니다(원본 무손실 저장).
 - 어디서 무엇을 내려받을 수 있는지는 [자료 찾고 읽기](../guide/reading.md)에 있습니다.
