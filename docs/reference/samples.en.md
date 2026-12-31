@@ -10,7 +10,7 @@ Real messages of the exchanges, one file for each exchange, market and feed vers
 
 Not here yet: CoinEx, Coinbase Advanced Trade.
 
-## Files (89) {#files}
+## Files (90) {#files}
 
 | Exchange | Market | Feed | Received (UTC) | Rows | Unpacked | File |
 |---|---|---|---|---:|---:|---|
@@ -20,6 +20,7 @@ Not here yet: CoinEx, Coinbase Advanced Trade.
 | [backpack](../exchanges/backpack.md) | spot |  | 2026-12-28 16:29 | 247,877 | 100 MB | [12.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/backpack_spot_20261228.100mb.jsonl.zst) |
 | [binance](../exchanges/binance.md) | perp |  | 2026-12-29 13:40 | 249,959 | 100 MB | [8.8 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/binance_perp_20261229.100mb.jsonl.zst) |
 | [binance](../exchanges/binance.md) | spot |  | 2026-12-29 07:36 | 206,906 | 100 MB | [10.6 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/binance_spot_20261229.100mb.jsonl.zst) |
+| [binanceus](../exchanges/binanceus.md) | spot |  | 2026-12-31 14:55 | 162,237 | 100 MB | [6.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/binanceus_spot_20261231.jsonl.zst) |
 | [bingx](../exchanges/bingx.md) | perp |  | 2026-12-29 07:50 | 267,504 | 100 MB | [9.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bingx_perp_20261229.100mb.jsonl.zst) |
 | [bitbank](../exchanges/bitbank.md) | spot |  | 2026-12-29 06:59 | 161,581 | 100 MB | [9.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bitbank_spot_20261229.100mb.jsonl.zst) |
 | [bitfinex](../exchanges/bitfinex.md) | perp |  | 2026-12-29 07:00 | 1,183,810 | 100 MB | [9.6 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bitfinex_perp_20261229.100mb.jsonl.zst) |
