@@ -10,7 +10,7 @@ Real messages of the exchanges, one file for each exchange, market and feed vers
 
 Not here yet: CoinEx, Coinbase Advanced Trade.
 
-## Files (80) {#files}
+## Files (81) {#files}
 
 | Exchange | Market | Feed | Received (UTC) | Rows | Unpacked | File |
 |---|---|---|---|---:|---:|---|
@@ -55,6 +55,7 @@ Not here yet: CoinEx, Coinbase Advanced Trade.
 | [digifinex](../exchanges/digifinex.md) | spot |  | 2026-12-29 06:59 | 212,513 | 100 MB | [14.6 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/digifinex_spot_20261229.100mb.jsonl.zst) |
 | [dydx](../exchanges/dydx.md) | perp |  | 2026-12-30 06:21 | 233,868 | 62 MB | [3.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/dydx_perp_20261230.short.jsonl.zst) |
 | [edgex](../exchanges/edgex.md) | perp |  | 2026-12-31 06:36 | 13,924 | 100 MB | [2.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/edgex_perp_20261231.jsonl.zst) |
+| [extended](../exchanges/extended.md) | perp |  | 2026-12-31 10:00 | 353,643 | 100 MB | [7.3 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/extended_perp_20261231.jsonl.zst) |
 | [foxbit](../exchanges/foxbit.md) | spot |  | 2026-12-29 06:59 | 506,663 | 100 MB | [11.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/foxbit_spot_20261229.100mb.jsonl.zst) |
 | [gate](../exchanges/gate.md) | perp |  | 2026-12-29 12:14 | 296,305 | 100 MB | [7.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/gate_perp_20261229.100mb.jsonl.zst) |
 | [gate](../exchanges/gate.md) | spot |  | 2026-12-29 07:46 | 176,222 | 100 MB | [16.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/gate_spot_20261229.100mb.jsonl.zst) |

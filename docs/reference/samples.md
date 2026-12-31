@@ -10,7 +10,7 @@
 
 아직 없는 것: CoinEx, Coinbase Advanced Trade.
 
-## 파일 (80개) {#files}
+## 파일 (81개) {#files}
 
 | 거래소 | 시장 | 접속 | 받은 때 (UTC) | 줄 수 | 풀었을 때 | 파일 |
 |---|---|---|---|---:|---:|---|
@@ -55,6 +55,7 @@
 | [digifinex](../exchanges/digifinex.md) | 현물 |  | 2026-12-29 06:59 | 212,513 | 100 MB | [14.6 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/digifinex_spot_20261229.100mb.jsonl.zst) |
 | [dydx](../exchanges/dydx.md) | 무기한 |  | 2026-12-30 06:21 | 233,868 | 62 MB | [3.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/dydx_perp_20261230.short.jsonl.zst) |
 | [edgex](../exchanges/edgex.md) | 무기한 |  | 2026-12-31 06:36 | 13,924 | 100 MB | [2.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/edgex_perp_20261231.jsonl.zst) |
+| [extended](../exchanges/extended.md) | 무기한 |  | 2026-12-31 10:00 | 353,643 | 100 MB | [7.3 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/extended_perp_20261231.jsonl.zst) |
 | [foxbit](../exchanges/foxbit.md) | 현물 |  | 2026-12-29 06:59 | 506,663 | 100 MB | [11.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/foxbit_spot_20261229.100mb.jsonl.zst) |
 | [gate](../exchanges/gate.md) | 무기한 |  | 2026-12-29 12:14 | 296,305 | 100 MB | [7.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/gate_perp_20261229.100mb.jsonl.zst) |
 | [gate](../exchanges/gate.md) | 현물 |  | 2026-12-29 07:46 | 176,222 | 100 MB | [16.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/gate_spot_20261229.100mb.jsonl.zst) |
