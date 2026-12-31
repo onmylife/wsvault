@@ -27,7 +27,7 @@ writers. Archives of all earlier versions are read as before.
   symbol lists with thinning, and market data screens. See [Hub operations](integration/hub.md).
 - **REST data:** `sources` collects notices, indicators and the like on a schedule. See [Collector
   spec](guide/collector-spec.md#rest-sources).
-- **Joining small files:** `library gather` joins candle files kept per symbol into one a month. See [Spreading storage
+- **Joining small files:** `library gather` joins candle files kept per symbol into one a month, and with `--years` the months of finished years into quarters, halves, a year or several years. See [Spreading storage
   over places](guide/storage.md).
 - **Storage places:** `library shelve` moves finished months to another drive or Google Drive. See [Spreading storage
   over places](guide/storage.md).

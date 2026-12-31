@@ -65,7 +65,22 @@ wsvault library shelve rules.json --only drive --brief # 한 곳으로 가는 �
 wsvault library gather --dry-run          # 몇 개가 남았는지만 보기
 wsvault library gather --venue upbit      # 한 거래소만
 wsvault library gather --minutes 45       # 45분이 지나면 새 달을 시작하지 않기
+wsvault library gather --years            # 끝난 해의 달 파일을 더 큰 단위로 묶기
+wsvault library gather --years --max-gb 8 # 파일 하나의 한도 (기본 4 GB)
 ```
+
+**달 파일이 많으면 `--years`로 더 묶습니다.** 올해보다 앞선 해만 다루고, 파일 하나가 `--max-gb`를 넘지 않는 가장 큰 단위를 고릅니다.
+
+| 한도에 들어가는 것 | 만드는 파일 | 이름의 예 |
+|---|---|---|
+| 여러 해 | 이어진 해를 한 파일로 | `binance_spot_2017-2020_candle_1m.wsvault` |
+| 한 해 | 그 해를 한 파일로 | `binance_spot_2021_candle_1m.wsvault` |
+| 반기 | 한 해를 둘로 | `binance_spot_2022H1_candle_1m.wsvault` |
+| 분기 | 반기를 둘로 | `binance_spot_2023Q3_candle_1m.wsvault` |
+| 분기도 넘음 | 달 파일 그대로 | `binance_spot_202405_candle_1m.wsvault` |
+
+먼저 `gather`로 달 파일을 만든 뒤에 `gather --years`를 실행하세요. 나중에 받은 달은 다음 실행 때 그 파일에 더해지고,
+여러 해를 담은 파일은 다음 해가 들어갈 자리가 있으면 그 해까지 넓어집니다.
 
 - **읽는 방법은 그대로입니다.** `get`은 물어본 종목의 블록만 풉니다. 레코드의 `recv_seq`는 파일 안의 행 번호라서
   합치면 바뀝니다. 다른 값은 같습니다.

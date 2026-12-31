@@ -67,7 +67,23 @@ length, with every symbol as a member of its own.
 wsvault library gather --dry-run          # only count what is left
 wsvault library gather --venue upbit      # one exchange only
 wsvault library gather --minutes 45       # begin no further month after 45 minutes
+wsvault library gather --years            # join the month files of finished years into larger ones
+wsvault library gather --years --max-gb 8 # the largest file to make (default 4 GB)
 ```
+
+**With many month files, `--years` joins further.** Only years before the current one are touched, and the largest unit
+whose file stays within `--max-gb` is chosen.
+
+| What fits | The file made | Example name |
+|---|---|---|
+| Several years | years in a row as one file | `binance_spot_2017-2020_candle_1m.wsvault` |
+| One year | that year as one file | `binance_spot_2021_candle_1m.wsvault` |
+| A half | the year in two | `binance_spot_2022H1_candle_1m.wsvault` |
+| A quarter | the half in two | `binance_spot_2023Q3_candle_1m.wsvault` |
+| Not even a quarter | the month files stay | `binance_spot_202405_candle_1m.wsvault` |
+
+Run `gather` first to make the month files, then `gather --years`. A month taken later goes into its file at the next
+run, and a file of several years takes the next year while that fits.
 
 - **Reading stays the same.** `get` decodes only the blocks of the symbol asked for. `recv_seq` of a record is the
   number of the row in its file, so it changes; every other value is the same.
