@@ -10,7 +10,7 @@ Real messages of the exchanges, one file for each exchange, market and feed vers
 
 Not here yet: CoinEx, Coinbase Advanced Trade.
 
-## Files (90) {#files}
+## Files (93) {#files}
 
 | Exchange | Market | Feed | Received (UTC) | Rows | Unpacked | File |
 |---|---|---|---|---:|---:|---|
@@ -91,6 +91,8 @@ Not here yet: CoinEx, Coinbase Advanced Trade.
 | [ndax](../exchanges/ndax.md) | spot |  | 2026-12-29 10:51 | 252,180 | 100 MB | [13.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/ndax_spot_20261229.100mb.jsonl.zst) |
 | [okx](../exchanges/okx.md) | perp |  | 2026-12-29 09:59 | 252,096 | 100 MB | [10.3 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/okx_perp_20261229.100mb.jsonl.zst) |
 | [okx](../exchanges/okx.md) | spot |  | 2026-12-29 07:54 | 196,698 | 100 MB | [13.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/okx_spot_20261229.100mb.jsonl.zst) |
+| [onetrading](../exchanges/onetrading.md) | futures |  | 2026-12-31 16:47 | 322,507 | 100 MB | [7.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/onetrading_futures_20261231.jsonl.zst) |
+| [onetrading](../exchanges/onetrading.md) | spot |  | 2026-12-31 16:47 | 16,327 | 4 MB | [0.3 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/onetrading_spot_20261231.jsonl.zst) |
 | [orderly](../exchanges/orderly.md) | perp |  | 2026-12-29 03:27 | 21,073 | 100 MB | [1.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/orderly_perp_20261229.100mb.jsonl.zst) |
 | [pacifica](../exchanges/pacifica.md) | perp |  | 2026-12-31 12:37 | 94,188 | 100 MB | [5.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/pacifica_perp_20261231.jsonl.zst) |
 | [phemex](../exchanges/phemex.md) | perp |  | 2026-12-27 08:22 | 212,951 | 100 MB | [12.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/phemex_perp_20261227.100mb.jsonl.zst) |
@@ -101,6 +103,7 @@ Not here yet: CoinEx, Coinbase Advanced Trade.
 | [tokocrypto](../exchanges/tokocrypto.md) | spot |  | 2026-12-29 06:59 | 236,178 | 100 MB | [6.3 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/tokocrypto_spot_20261229.100mb.jsonl.zst) |
 | [toobit](../exchanges/toobit.md) | spot |  | 2026-12-28 01:36 | 28,651 | 100 MB | [7.3 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/toobit_spot_20261228.100mb.jsonl.zst) |
 | [upbit](../exchanges/upbit.md) | spot |  | 2026-12-29 07:51 | 70,106 | 100 MB | [8.2 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/upbit_spot_20261229.100mb.jsonl.zst) |
+| [wazirx](../exchanges/wazirx.md) | spot |  | 2026-12-31 16:03 | 137,814 | 98 MB | [2.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/wazirx_spot_20261231.jsonl.zst) |
 | [weex](../exchanges/weex.md) | perp |  | 2026-12-28 03:20 | 349,007 | 100 MB | [9.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/weex_perp_20261228.100mb.jsonl.zst) |
 | [whitebit](../exchanges/whitebit.md) | perp |  | 2026-12-28 01:36 | 327,451 | 100 MB | [10.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/whitebit_perp_20261228.100mb.jsonl.zst) |
 | [whitebit](../exchanges/whitebit.md) | spot |  | 2026-12-28 03:15 | 266,784 | 100 MB | [13.3 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/whitebit_spot_20261228.100mb.jsonl.zst) |

@@ -11,9 +11,9 @@ rows and the catalog their rows, times and coverage (`parser_version: 0`).
     those rows. `pack` stores every original message 100% losslessly, and `unpack` and `read --raw`
     restore it byte for byte.
 
-## Normalized (70)
+## Normalized (72)
 
-The same 70 exchanges are listed three ways: [by kind](#by-kind) · [by country or region](#by-country) · [A to Z](#a-z). The list on the left follows the groups by kind.
+The same 72 exchanges are listed three ways: [by kind](#by-kind) · [by country or region](#by-country) · [A to Z](#a-z). The list on the left follows the groups by kind.
 
 ### By kind { #by-kind }
 
@@ -74,7 +74,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ op
 | [Deribit](deribit.md) | perp, option¹ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [WEEX](weex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
 
-#### National and regional (24)
+#### National and regional (26)
 
 | Exchange | Markets | T | B | K | O | D | C |
 |---|---|---|---|---|---|---|---|
@@ -101,7 +101,9 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ op
 | [Kraken](kraken.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
 | [MAX](max.md) | spot | ✓ | | ✓ | ✓ | | ✓ |
 | [NDAX](ndax.md) | spot | ✓ |  |  | ✓ |  |  |
+| [One Trading](onetrading.md) | spot, futures | ✓ | ✓ |  | ✓ |  |  |
 | [Tokocrypto](tokocrypto.md) | spot | ✓ | | ✓ | ✓ | | |
+| [WazirX](wazirx.md) | spot | ✓ | ✓ |  |  |  |  |
 
 #### On-chain (10)
 
@@ -139,10 +141,10 @@ An exchange that trades mainly in a country's own currency is listed under that 
 | Indonesia | [Indodax](indodax.md) · [Tokocrypto](tokocrypto.md) |
 | Thailand | [Bitkub](bitkub.md) |
 | Philippines | [Coins.ph](coinsph.md) |
-| India | [CoinDCX](coindcx.md) |
+| India | [CoinDCX](coindcx.md) · [WazirX](wazirx.md) |
 | Australia | [BTC Markets](btcmarkets.md) · [Independent Reserve](indepres.md) |
 | Türkiye | [BtcTurk](btcturk.md) |
-| Europe | [Bitstamp](bitstamp.md) · [Bitvavo](bitvavo.md) |
+| Europe | [Bitstamp](bitstamp.md) · [Bitvavo](bitvavo.md) · [One Trading](onetrading.md) |
 | United States | [Binance.US](binanceus.md) · [Coinbase](coinbase.md) · [Gemini](gemini.md) · [Kraken](kraken.md) |
 | Canada | [NDAX](ndax.md) |
 | Mexico | [Bitso](bitso.md) |
@@ -167,11 +169,11 @@ An exchange that trades mainly in a country's own currency is listed under that 
 | **L** | [LBank](lbank.md) · [Lighter](lighter.md) |
 | **M** | [MAX](max.md) · [MEXC](mexc.md) |
 | **N** | [NDAX](ndax.md) |
-| **O** | [OKX](okx.md) · [Orderly](orderly.md) |
+| **O** | [OKX](okx.md) · [One Trading](onetrading.md) · [Orderly](orderly.md) |
 | **P** | [Pacifica](pacifica.md) · [Phemex](phemex.md) · [Pionex](pionex.md) · [Poloniex](poloniex.md) · [Polymarket](polymarket.md) |
 | **T** | [Tokocrypto](tokocrypto.md) · [Toobit](toobit.md) |
 | **U** | [Upbit](upbit.md) |
-| **W** | [WEEX](weex.md) · [WhiteBIT](whitebit.md) |
+| **W** | [WazirX](wazirx.md) · [WEEX](weex.md) · [WhiteBIT](whitebit.md) |
 
 ## Archive-only (0)
 

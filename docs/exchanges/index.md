@@ -9,9 +9,9 @@
     각 거래소 페이지의 '정규화 미변환'은 `read`가 그 행으로 표준 레코드를 만들지 않는다는 뜻일 뿐입니다. `pack`은
     모든 원본 메시지를 100% 무손실로 저장하고, `unpack`과 `read --raw`가 바이트 단위로 그대로 복원합니다.
 
-## 정규화 (70)
+## 정규화 (72)
 
-같은 70곳을 세 가지로 나눠 싣습니다: [종류별](#by-kind) · [국가·지역별](#by-country) · [알파벳순](#a-z). 왼쪽 목록은 종류별 묶음을 따릅니다.
+같은 72곳을 세 가지로 나눠 싣습니다: [종류별](#by-kind) · [국가·지역별](#by-country) · [알파벳순](#a-z). 왼쪽 목록은 종류별 묶음을 따릅니다.
 
 ### 종류별 { #by-kind }
 
@@ -72,7 +72,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | [Deribit](deribit.md) | perp, option¹ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [WEEX](weex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
 
-#### 국가·지역 거래소 (24)
+#### 국가·지역 거래소 (26)
 
 | 거래소 | 시장 | T | B | K | O | D | C |
 |---|---|---|---|---|---|---|---|
@@ -99,7 +99,9 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | [Kraken](kraken.md) | spot, perp | ✓ | | ✓ | ✓ | ✓ | ✓ |
 | [MAX](max.md) | spot | ✓ | | ✓ | ✓ | | ✓ |
 | [NDAX](ndax.md) | spot | ✓ |  |  | ✓ |  |  |
+| [One Trading](onetrading.md) | spot, futures | ✓ | ✓ |  | ✓ |  |  |
 | [Tokocrypto](tokocrypto.md) | spot | ✓ | | ✓ | ✓ | | |
+| [WazirX](wazirx.md) | spot | ✓ | ✓ |  |  |  |  |
 
 #### 온체인 (탈중앙) (10)
 
@@ -137,10 +139,10 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | 인도네시아 | [Indodax](indodax.md) · [Tokocrypto](tokocrypto.md) |
 | 태국 | [Bitkub](bitkub.md) |
 | 필리핀 | [Coins.ph](coinsph.md) |
-| 인도 | [CoinDCX](coindcx.md) |
+| 인도 | [CoinDCX](coindcx.md) · [WazirX](wazirx.md) |
 | 호주 | [BTC Markets](btcmarkets.md) · [Independent Reserve](indepres.md) |
 | 튀르키예 | [BtcTurk](btcturk.md) |
-| 유럽 | [Bitstamp](bitstamp.md) · [Bitvavo](bitvavo.md) |
+| 유럽 | [Bitstamp](bitstamp.md) · [Bitvavo](bitvavo.md) · [One Trading](onetrading.md) |
 | 미국 | [Binance.US](binanceus.md) · [Coinbase](coinbase.md) · [Gemini](gemini.md) · [Kraken](kraken.md) |
 | 캐나다 | [NDAX](ndax.md) |
 | 멕시코 | [Bitso](bitso.md) |
@@ -167,11 +169,11 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | **L** | [LBank](lbank.md) · [Lighter](lighter.md) |
 | **M** | [MAX](max.md) · [MEXC](mexc.md) |
 | **N** | [NDAX](ndax.md) |
-| **O** | [OKX](okx.md) · [Orderly](orderly.md) |
+| **O** | [OKX](okx.md) · [One Trading](onetrading.md) · [Orderly](orderly.md) |
 | **P** | [Pacifica](pacifica.md) · [Phemex](phemex.md) · [Pionex](pionex.md) · [Poloniex](poloniex.md) · [Polymarket](polymarket.md) |
 | **T** | [Tokocrypto](tokocrypto.md) · [Toobit](toobit.md) |
 | **U** | [업비트 Upbit](upbit.md) |
-| **W** | [WEEX](weex.md) · [WhiteBIT](whitebit.md) |
+| **W** | [WazirX](wazirx.md) · [WEEX](weex.md) · [WhiteBIT](whitebit.md) |
 
 ## 보관 전용 (0)
 

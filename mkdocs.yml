@@ -165,7 +165,9 @@ nav:
           - Kraken: exchanges/kraken.md
           - MAX: exchanges/max.md
           - NDAX: exchanges/ndax.md
+          - One Trading: exchanges/onetrading.md
           - Tokocrypto: exchanges/tokocrypto.md
+          - WazirX: exchanges/wazirx.md
       - 온체인 (탈중앙):
           - ApeX Omni: exchanges/apex.md
           - Aster: exchanges/aster.md

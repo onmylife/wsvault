@@ -1,6 +1,6 @@
 # Venues and access
 
-The 70 parsers include Kraken Futures under Kraken. A separate row describes that service. Implemented means a parser exists. Channel labels include logical parser names. Check the linked documentation before sending subscription messages.
+The 72 parsers include Kraken Futures under Kraken. A separate row describes that service. Implemented means a parser exists. Channel labels include logical parser names. Check the linked documentation before sending subscription messages.
 
 Unverified or — indicates unknown access. Public access does not grant redistribution rights. Account and contract tiers require registration or a separate agreement. Only field names are listed.
 
@@ -85,6 +85,8 @@ Unverified or — indicates unknown access. Public access does not grant redistr
 | [Hotcoin](../exchanges/hotcoin.md) | cex_spot | implemented | trade.detail, trade.depth · documented | — · unverified | — · unverified |
 | [Binance.US](../exchanges/binanceus.md) | cex_spot | implemented | trade, depth20 · documented | — · unverified | — · unverified |
 | [BitTrade](../exchanges/bittrade.md) | cex_spot | implemented | trade.detail, depth.step0, bbo · documented | — · unverified | — · unverified |
+| [WazirX](../exchanges/wazirx.md) | cex_spot | implemented | trades, depth · documented | — · unverified | — · unverified |
+| [One Trading](../exchanges/onetrading.md) | cex_spot | implemented | PRICE_TICKS, ORDER_BOOK, BOOK_TICKER · documented | — · unverified | — · unverified |
 
 Account tiers refer to the authenticated account only. VIP eligibility is not guaranteed by purchasing a subscription.
 
@@ -444,3 +446,5 @@ Official files carry official_archive separately. WSVault marks Binance archive 
 | Hotcoin | ws_live | exchange-tos | review-required | L2 trade.depth |
 | Binance.US | ws_live | exchange-tos | review-required | L2 depth20 |
 | BitTrade | ws_live | exchange-tos | review-required | L2 depth.step0 |
+| WazirX | ws_live | exchange-tos | review-required | L2 depth |
+| One Trading | ws_live | exchange-tos | review-required | L2 ORDER_BOOK, L2 BOOK_TICKER |
