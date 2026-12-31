@@ -107,6 +107,28 @@ wsvault upgrade archive/ -l 5 --seconds 3600  # start no archive after an hour
 When a new version brings a new method, older archives become candidates again. They can be read just as well if left
 as they are.
 
+## Writing archives again without connection messages: `clean-replies` {#clean-replies}
+
+The original of collected data is the market's rows. Messages about the connection (pings, pongs, heartbeats, answers to
+a subscription, refusals, greetings, status notices) are no part of it, and the collector does not store them now. This
+command takes such rows out of archives collected earlier.
+
+```sh
+wsvault clean-replies bybit_spot_202612_live.part002.wsvault --dry-run
+wsvault clean-replies D:\ws\gate -o E:\cleaned --report cleaned.jsonl -j 4
+```
+
+- The members, their names, order and levels stay, and no other row changes by a byte. Rows are told apart by the same
+  rule the collector uses.
+- The inputs are only read. A new archive is written under `-o`, decoded in full and compared member by member before it
+  gets its name; on failure nothing is left. An archive without such rows is not written again.
+- `--dry-run` only says what would go, by member and by shape. `--report` adds one line of JSON for each archive.
+- `--bitfinex-names`: Bitfinex before 2026-12-30 (rows carry only a channel number) would lose the meaning of the numbers
+  with the answers, so with this option the rows are written as the collector writes them now (`channel:symbol` in the
+  envelope's `c`) and the answers and `hb` rows go. Without it such members are left as they are.
+- `--drop-empty` allows leaving out a member that holds nothing but such messages; without it such an archive fails.
+- A touched member is packed with today's encoder, so a file may shrink by more than the removed rows.
+
 ## Source provenance and receipts {#source-provenance}
 
 While `pack` reads an input file, in that same single read, it computes the SHA-256 and size of the
