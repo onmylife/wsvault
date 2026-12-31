@@ -34,7 +34,7 @@ One WebSocket message per line, UTF-8 JSON, ending with `\n`. Three shapes are r
 ```json
 {"r":1797458400279,"us":1797458400279265,"v":"deribit","c":"btc","m":{"...":"the message as received"}}
 {"r":1797458400038,"local_ts_us":1797458400038593,"recv_seq":7886735,"m":{"...":"..."}}
-{"t":1797466846106583,"v":"kucoin","s":"futures","p":"{\"topic\":\"...\"}"}
+{"p":"{\"topic\":\"...\"}","s":"futures","t":1797466846106583,"v":"kucoin"}
 ```
 
 | Key | Rule |
@@ -66,6 +66,40 @@ Placement rules:
   Collectors before 0.8.0 wrote the replies again at the start of every hour file. Those files are still read.
 - Mark rows recovered from a REST history so they are not mistaken for live data
   (`"source":"rest-agg"` for MEXC trades). They become trades with `is_backfill: true`.
+
+## What the exchange sends and what is stored {#wire-vs-stored}
+
+The collector does not rewrite a message. The text under `m` is the frame as the exchange sent it (only a trailing line break is removed): it is not serialised again and no number changes shape. In these cases, though, the stored row is not the bytes that came over the socket.
+
+**Every exchange**
+
+| Difference | What happens |
+|---|---|
+| An envelope is added | The receive time (`r`, `us`: the collector's clock), the exchange (`v`) and the connection's label (`c`) around the message |
+| Messages about the connection are not stored | Pings, pongs, heartbeats, answers to a subscription, greetings, status notices, refusals. They are not market data and are no part of the original. A message that is not recognised is stored |
+| Compressed frames are stored unpacked | A frame sent as gzip, zlib or deflate is stored as its text. The content is the same; the compressed bytes are not kept |
+| Text that is not JSON | Stored as one JSON string when it does not start with `[` or `{` |
+| Rows the collector adds | REST answers such as market lists, as `"c":"rest_meta"` with `m` = `{"url","sha256","body"}`: when they change and once a day |
+| Thinned books and tickers | Book and ticker rows that arrive more often than the interval set are kept once an interval for each symbol. A kept row is unchanged and no book level is cut. Trades, liquidations, funding and candles are never thinned |
+| Order | Within one socket, the order of arrival. With several sockets `us` may be slightly out of order |
+| Repeats | Nothing is deduplicated when writing. For about 30 seconds while a collector is replaced, the old and the new one both receive, so a message is in two files. After a reconnect the exchange's first book is stored again |
+
+**By exchange**
+
+| Exchange | Difference |
+|---|---|
+| MEXC spot | Sent as protobuf. The known fields are given as JSON and the whole frame is kept beside them in `protobufBase64` (the original can be rebuilt from it). `c` is `public<number>` |
+| Bitfinex | A data row carries only a channel number. Its meaning is read from the subscription answers and written in `c` as `channel:symbol` (`trades:tBTCUSD`); the answers and `hb` rows are not stored. `m` is the array as received. Files recorded before 0.8.0 have the connection's label in `c` and still hold the answers |
+| bitbank, CoinDCX, KuCoin, Lighter, BloFin, HTX, BingX | Stored as `{"p":"…","s":…,"t":…,"v":…}`, where `p` is the message as a string. bitbank and CoinDCX speak socket.io: only frames starting with `42` are kept, and that number stays in `p` |
+| HTX, BingX, BitMart, Bitrue, CoinEx, DigiFinex | Compressed frames stored unpacked |
+| Upbit, Bithumb | JSON sent in binary frames is stored as text. The short field names (`ty`, `cd`) are the `SIMPLE` format the collector asks for: the exchange sends them so |
+| Bitkub, Indodax | A frame of several lines becomes one row a line (same time). `global.ticker` lines are not stored. For Bitkub only trade, ticker and book-change frames are kept |
+| Bitso | At every connection the whole book fetched over REST is added as `"c":"rest_snap"` |
+| Bybit, Polymarket | At every connection the instrument or market list is added as `rest_meta` rows |
+| Bybit, OKX, Gate, MEXC futures | For a symbol with an interval, a whole-book channel (`orderbook.1`, `books5`, …) is taken and thinned instead of the book changes, which are then not subscribed or not stored for that symbol |
+| Bitget, Coinbase, Kraken spot, KuCoin, HTX, BingX, Bitstamp, Bitvavo, Hyperliquid and others | These offer book changes only. For a symbol with an interval the book is not subscribed at all (trades are) |
+
+The intervals are in the collector's settings (`ob_ms`, `ticker_s` and others); 0 stores everything. For an exchange taken with all its symbols and no setting, the default symbols are kept whole and the others get one book row every 60 seconds and one ticker row every 10.
 
 ## After packing
 
