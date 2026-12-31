@@ -297,7 +297,8 @@ Aster, BitMart, Bitrue, Bitunix, CoinEx, Coins.ph, DigiFinex, HashKey, LBank, ND
 Toobit, WEEX를 레코드로 읽습니다. 수집한 행으로 확인하지 못한 값은 비워 둡니다.
 
 - `side`가 `0`인 곳: Bitrue, Toobit, CoinEx의 모든 체결과, LBank에서 단순히 `buy`나 `sell`로 온 체결입니다.
-- 수량이 없는 곳: Bitunix와 CoinEx 선물의 코인 증거금 시장입니다. 체결은 가격만 있고 호가창 레코드는 없습니다.
+- 수량이 없는 곳: CoinEx 선물의 코인 증거금 시장입니다. 체결은 가격만 있고 호가창 레코드는 없습니다.
+- Bitunix의 코인 증거금 시장은 수량이 USD 금액입니다. 체결은 `quote_qty`만 있고 `base_qty`는 없으며, 호가창은 `qty_quote`로 적습니다.
 - 거래소가 체결 번호를 보내지 않는 곳(BitMart, Bitunix, LBank, Orderly, Polymarket, WEEX)은 `trade_id`를
   `{event_ts_us}_{i}`로 만듭니다.
 - Polymarket의 `symbol`은 결과 토큰 번호이고 가격은 지분 하나의 USDC 값입니다.

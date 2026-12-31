@@ -1,6 +1,6 @@
 # MEXC
 
-아카이브와 옵션에서 쓰는 거래소 이름: `mexc` · 시장: 현물
+아카이브와 옵션에서 쓰는 거래소 이름: `mexc` · 시장: 현물(`BTCUSDT` → `BTC-USDT`), 무기한 선물(`BTC_USDT` → `BTC-USDT`, 코인으로 정산하는 `BTC_USD` → `BTC-USD`)
 
 ## 지원 범위
 
@@ -17,6 +17,10 @@
 | `spot@public.miniTicker(s)` (309 / 310) | ticker |
 | REST 백필 행 (`"source":"rest-agg"`) | `is_backfill: true`인 trade (`--include-backfill` 없으면 제외) |
 | 수집기 최우선 호가 행 | bbo |
+| 선물 `push.deal` | trade · 수량은 계약 수(`raw_contracts`), 기초자산 수량 없음 |
+| 선물 `push.depth` | orderbook (변경분) · `qty_contracts` |
+| 선물 `push.depth.full` | orderbook (스냅샷, 20단계) · `qty_contracts` |
+| 선물 `push.ticker` | ticker + derivative (마크, 지수, 펀딩 비율) |
 
 실측(2026-12-18 03:00 UTC, 파일마다 첫 40,000행): 정규화 미변환 0행.
 
@@ -59,6 +63,35 @@
 | `m` (매수자가 메이커) | side |
 | `T` (초 단위로 절삭) | event_ts_us |
 | — | trade_id `bf_{event_ts_us}_{recv_seq}_{sub_idx}` |
+
+**선물 trade** (`push.deal`)
+
+| 거래소 필드 | Canonical 필드 |
+|---|---|
+| `p` | price |
+| `v` (계약 수) | raw_contracts. base_qty와 quote_qty는 `null` |
+| `T` (1 매수, 2 매도) | side |
+| `t` (ms) | event_ts_us |
+| `i` | trade_id |
+
+**선물 orderbook** (`push.depth`, `push.depth.full`)
+
+| 거래소 필드 | Canonical 필드 |
+|---|---|
+| `bids` / `asks`: `[가격, 계약 수, 주문 수]` | 레벨, 수량은 `qty_contracts`. 변경분에서 계약 수 0은 그 가격을 지움 |
+| `begin` / `end` (`push.depth`) | seq_start / seq_end |
+| `version` (`push.depth.full`) | seq_start, seq_end |
+| `cts` (ms) | event_ts_us |
+
+**선물 ticker와 derivative** (`push.ticker`)
+
+| 거래소 필드 | Canonical 필드 |
+|---|---|
+| `lastPrice` / `bid1` / `ask1` | last_px / bid_px / ask_px |
+| `high24Price` / `lower24Price` | high_24h / low_24h |
+| `amount24` | turnover_24h_quote. 코인으로 정산하는 계약(`BTC_USD`)은 vol_24h_base |
+| `fairPrice` / `indexPrice` / `fundingRate` | mark_px / index_px / funding_rate |
+| `timestamp` (ms) | event_ts_us |
 
 **bbo** (수집기 최우선 호가 행)
 
@@ -106,44 +139,55 @@
 {"record_type":"ticker","exchange":"mexc","market_type":"spot","symbol":"UNP-USDT","raw_symbol":"UNPUSDT","recv_ts_ns":1798258964098664000,"event_ts_us":1798258964062000,"recv_seq":65,"sub_idx":0,"last_px":"0.13001","high_24h":"0.131","low_24h":"0.13","vol_24h_base":"758906.87","turnover_24h_quote":"98669.38531","window_type":"rolling_24h"}
 ```
 
-**무기한 · push.deal**
+**무기한 · trade**
 
 ```json
-{"r":1798538347071,"us":1798538347071810,"v":"mexcperp","c":"perp4","m":{"symbol":"BR_USDT","data":[{"p":0.314,"v":3,"T":2,"O":3,"M":1,"t":1798538347061,"i":"17575002727","cts":"1798538347061"}],"channel":"push.deal","ts":1798538347061}}
+{"r":1798538347311,"us":1798538347311979,"v":"mexcperp","c":"perp4","m":{"symbol":"BTC_USD","data":[{"p":48586.7,"v":20,"T":2,"O":2,"M":2,"t":1798538347303,"i":"17575002743","cts":"1798538347303"}],"channel":"push.deal","ts":1798538347303}}
 ```
-
-아직 레코드로 바꾸지 않습니다. `read --raw`로 원문을 읽습니다.
-
-**무기한 · push.depth**
 
 ```json
-{"r":1798538350051,"us":1798538350051085,"v":"mexcperp","c":"perp19","m":{"symbol":"XRP_USDT","data":{"cts":1798538350036,"asks":[],"bids":[[0.68480,2,1]],"end":8411762201,"begin":8411762201,"version":8411762201},"channel":"push.depth","ts":1798538350038}}
+{"record_type":"trade","exchange":"mexc","market_type":"perp","symbol":"BTC-USD","raw_symbol":"BTC_USD","recv_ts_ns":1798538347311979000,"event_ts_us":1798538347303000,"recv_seq":10,"sub_idx":0,"trade_id":"17575002743","price":"48586.7","side":-1,"is_snapshot":false,"raw_contracts":"20"}
 ```
 
-아직 레코드로 바꾸지 않습니다. `read --raw`로 원문을 읽습니다.
-
-**무기한 · push.depth.full**
+**무기한 · orderbook**
 
 ```json
-{"r":1798538356511,"us":1798538356511715,"v":"mexcperp","c":"perp1","m":{"symbol":"ALKSSTOCK_USDT","data":{"cts":1798538356501,"asks":[[66.60,23,1],[67.08,23,1],"… 18 more"],"bids":[[65.64,23,1],[65.16,23,1],"… 18 more"],"version":28244510},"channel":"push.depth.full","ts":1798538356504}}
+{"r":1798538347011,"us":1798538347011787,"v":"mexcperp","c":"perp7","m":{"symbol":"ETH_USD1","data":{"cts":1798538346997,"asks":[[1576.99,12777,1]],"bids":[],"end":7299747195,"begin":7299747195,"version":7299747195},"channel":"push.depth","ts":1798538347000}}
 ```
-
-아직 레코드로 바꾸지 않습니다. `read --raw`로 원문을 읽습니다.
-
-**무기한 · push.ticker**
 
 ```json
-{"r":1798538354606,"us":1798538354606455,"v":"mexcperp","c":"perp7","m":{"symbol":"EWZ_USDT","data":{"symbol":"EWZ_USDT","lastPrice":30.4,"riseFallRate":0.0113,"fairPrice":30.4,"indexPrice":30.42,"volume24":36467,"amount24":109841.846,"maxBidPrice":36.5,"minAskPrice":24.33,"lower24Price":29.83,"high24Price":30.41,"timestamp":1798538351612,"bid1":30.39,"ask1":30.41,"holdVol":320320,"riseFallValue":0.34,"fundingRate":0,"zone":"UTC+8","riseFallRates":[0.0113,0.0163,-0.0930,-0.1581,-0.1142,null],"riseFallRatesOfTimezone":[0.0150,0.0089,0.0113]},"channel":"push.ticker","ts":1798538351612}}
+{"record_type":"orderbook","exchange":"mexc","market_type":"perp","symbol":"ETH-USD1","raw_symbol":"ETH_USD1","recv_ts_ns":1798538347011787000,"event_ts_us":1798538346997000,"recv_seq":5,"sub_idx":0,"is_snapshot":false,"seq_start":7299747195,"seq_end":7299747195,"bids":[],"asks":[["1576.99",null,{"qty_contracts":"12777"}]]}
 ```
 
-아직 레코드로 바꾸지 않습니다. `read --raw`로 원문을 읽습니다.
+**무기한 · ticker**
+
+```json
+{"r":1798538346757,"us":1798538346757693,"v":"mexcperp","c":"perp3","m":{"symbol":"BBSTOCK_USDT","data":{"symbol":"BBSTOCK_USDT","lastPrice":13.1,"riseFallRate":0.0046,"fairPrice":13.1,"indexPrice":13.11,"volume24":93193,"amount24":120835.779,"maxBidPrice":15.73,"minAskPrice":10.48,"lower24Price":12.52,"high24Price":13.24,"timestamp":1798538343302,"bid1":13.1,"ask1":13.11,"holdVol":60110,"riseFallValue":0.06,"fundingRate":0,"zone":"UTC+8","riseFallRates":[0.0046,0.0084,0.4620,0.5197,-0.0157,null],"riseFallRatesOfTimezone":[0.0363,0.0046,0.0046]},"channel":"push.ticker","ts":1798538343302}}
+```
+
+```json
+{"record_type":"ticker","exchange":"mexc","market_type":"perp","symbol":"BBSTOCK-USDT","raw_symbol":"BBSTOCK_USDT","recv_ts_ns":1798538346757693000,"event_ts_us":1798538343302000,"recv_seq":0,"sub_idx":0,"last_px":"13.1","bid_px":"13.1","ask_px":"13.11","high_24h":"13.24","low_24h":"12.52","turnover_24h_quote":"120835.779","window_type":"rolling_24h"}
+```
+
+**무기한 · derivative**
+
+```json
+{"r":1798538346757,"us":1798538346757693,"v":"mexcperp","c":"perp3","m":{"symbol":"BBSTOCK_USDT","data":{"symbol":"BBSTOCK_USDT","lastPrice":13.1,"riseFallRate":0.0046,"fairPrice":13.1,"indexPrice":13.11,"volume24":93193,"amount24":120835.779,"maxBidPrice":15.73,"minAskPrice":10.48,"lower24Price":12.52,"high24Price":13.24,"timestamp":1798538343302,"bid1":13.1,"ask1":13.11,"holdVol":60110,"riseFallValue":0.06,"fundingRate":0,"zone":"UTC+8","riseFallRates":[0.0046,0.0084,0.4620,0.5197,-0.0157,null],"riseFallRatesOfTimezone":[0.0363,0.0046,0.0046]},"channel":"push.ticker","ts":1798538343302}}
+```
+
+```json
+{"record_type":"derivative","exchange":"mexc","market_type":"perp","symbol":"BBSTOCK-USDT","raw_symbol":"BBSTOCK_USDT","recv_ts_ns":1798538346757693000,"event_ts_us":1798538343302000,"recv_seq":0,"sub_idx":1,"sub_event":"mark_funding","mark_px":"13.1","index_px":"13.11","funding_rate":"0"}
+```
 <!-- /samples -->
 
 ## 알려진 한계
 
 - 백필 체결은 같은 시간대의 WebSocket 체결과 겹칠 수 있어 기본으로 제외합니다(요약의 `backfill_excluded`).
 - 미니 티커는 시가를 보내지 않아 `open_24h`가 null입니다.
-- 선물 메시지는 수집기가 원본 그대로 저장하지만 아직 레코드로 바꾸지 않습니다.
+- 선물 수량은 계약 수입니다. 계약 하나의 크기는 계약마다 다르고(`BTC_USDT`는 0.0001 BTC, `BTC_USD`는 100 USD) 메시지가 아니라 거래소의 계약 목록에 있습니다. 그래서 선물 체결에는 `raw_contracts`만 있고 `base_qty`는 없으며, 호가창은 `qty_contracts`로 적고, 24시간 계약 수(`volume24`)와 미결제약정(`holdVol`)은 바꾸지 않습니다.
+- 선물 호가 레벨은 `[가격, 계약 수, 주문 수]`입니다. 거래소 문서는 뒤의 둘을 반대로 읽히게 적었지만, 자료에서는 둘째 값이 셋째 값보다 작은 적이 없고 `[가격, 0, 0]`이 그 가격을 지웁니다(레벨 997,539개, 2026-12-29).
+- `push.depth`는 버전 `begin`부터 `end`까지의 변경분이고, 다음 메시지는 `end` + 1에서 시작합니다. `push.depth.full`은 전체 호가창이 아니라 양쪽 최우선 20단계입니다.
+- 선물 `amount24`는 견적 통화 금액입니다. 코인으로 정산하는 계약(`BTC_USD`, `ETH_USD`)에서는 그 코인의 수량입니다(`amount24` × 가격 ÷ `volume24`가 계약 하나의 100 USD, 10 USD와 맞습니다).
 - 데이터로 확정할 수 없는 필드는 추측하지 않고 `null`로 둡니다. [Canonical 스키마](../spec/canonical.md) 참고.
 
 ## 수집할 때 알아둘 점
@@ -159,7 +203,7 @@
 - REST `aggTrades`는 같은 가격의 체결을 합쳐서 줍니다. 실시간으로 받은 체결과 건수로 비교하면 안 됩니다. 초·가격·방향별 수량 합으로 비교하세요.
 - 체결 번호가 `X0_X0`처럼 의미 없는 값일 때가 있습니다. 번호로 중복을 지우면 안 됩니다.
 - 심볼에 한자나 괄호가 들어 있는 것이 있습니다(`GOLD(PAXG)USDT`).
-- 선물은 `mexcperp`라는 이름으로 따로 저장합니다. 주소는 `wss://contract.mexc.com/edge`이고 `sub.deal`, `sub.ticker`, 호가창을 받습니다. 호가창은 `BTC_USDT`만 변경분을, 나머지는 20단계를 1분에 한 번 저장합니다. 연결 하나에 계약 60개를 넣습니다.
+- 선물은 `mexcperp`라는 이름으로 따로 저장합니다. `read`는 이 이름을 알지 못하므로 그런 파일에는 `--exchange mexc --market perp`를 줍니다. 주소는 `wss://contract.mexc.com/edge`이고 `sub.deal`, `sub.ticker`, 호가창을 받습니다. 호가창은 `BTC_USDT`만 변경분을, 나머지는 20단계를 1분에 한 번 저장합니다. 연결 하나에 계약 60개를 넣습니다.
 
 ## 과거 자료
 

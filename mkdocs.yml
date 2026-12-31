@@ -142,12 +142,14 @@ nav:
           - Deribit: exchanges/deribit.md
           - WEEX: exchanges/weex.md
       - 국가·지역 거래소:
+          - Binance.US: exchanges/binanceus.md
           - bitbank: exchanges/bitbank.md
           - bitFlyer: exchanges/bitflyer.md
           - Bitkub: exchanges/bitkub.md
           - BitoPro: exchanges/bitopro.md
           - Bitso: exchanges/bitso.md
           - Bitstamp: exchanges/bitstamp.md
+          - BitTrade: exchanges/bittrade.md
           - Bitvavo: exchanges/bitvavo.md
           - BTC Markets: exchanges/btcmarkets.md
           - BtcTurk: exchanges/btcturk.md

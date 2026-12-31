@@ -1,6 +1,6 @@
 # Bitunix
 
-Exchange name in archives and options: `bitunix` · Market: perp · Symbols: `BTCUSDT` → `BTC-USDT`
+Exchange name in archives and options: `bitunix` · Market: perp · Symbols: `BTCUSDT` → `BTC-USDT`, coin-margined `BTCUSD` → `BTC-USD`
 
 ## Support matrix
 
@@ -9,7 +9,9 @@ Exchange name in archives and options: `bitunix` · Market: perp · Symbols: `BT
 | `trade` | trade | `p` / `v` / `s` / `t` → price / base_qty / side / event_ts_us |
 | `depth_book15` | orderbook (snapshot, 15 levels) | `b` / `a` / `ts` → bids / asks / event_ts_us |
 | `ticker` | ticker | `la` / `o` / `h` / `l` / `b` / `q` → last_px / open_24h / high_24h / low_24h / vol_24h_base / turnover_24h_quote |
-| `depth_book15` of coin-margined contracts (`BTCUSD`, ..) | not normalized (raw kept) |  |
+| `trade` of coin-margined contracts (`BTCUSD`, ..) | trade | `v` → quote_qty (an amount in USD); base_qty is `null` |
+| `depth_book15` of coin-margined contracts | orderbook (snapshot, 15 levels) | level quantities are amounts in USD, written as `qty_quote` |
+| `ticker` of coin-margined contracts | ticker | `q` / `b` → vol_24h_base / turnover_24h_quote (the other way round) |
 
 Messages that are not converted are archived all the same; `read --raw` shows them. Field meanings: [canonical schema](../spec/canonical.md).
 
@@ -25,17 +27,17 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 ```
 
 ```json
-{"record_type":"trade","exchange":"bitunix","market_type":"perp","symbol":"BNB-USD","raw_symbol":"BNBUSD","recv_ts_ns":1798427890798403000,"event_ts_us":1798427890000000,"recv_seq":9,"sub_idx":0,"trade_id":"1798427890000000_0","price":"460.14","side":-1,"is_snapshot":false}
+{"record_type":"trade","exchange":"bitunix","market_type":"perp","symbol":"BNB-USD","raw_symbol":"BNBUSD","recv_ts_ns":1798427890798403000,"event_ts_us":1798427890000000,"recv_seq":9,"sub_idx":0,"trade_id":"1798427890000000_0","price":"460.14","quote_qty":"16.25","side":-1,"is_snapshot":false}
 ```
 
 **perp · orderbook**
 
 ```json
-{"r":1798427890482,"us":1798427890482489,"v":"bitunix","c":"perp8","m":{"ch":"depth_book15","symbol":"TRXUSDC","ts":1798427890476,"data":{"b":[["0.28515","57028"],["0.28513","51995"],"… 13 more"],"a":[["0.28527","63989"],["0.28528","39799"],"… 13 more"]}}}
+{"r":1798427890495,"us":1798427890495904,"v":"bitunix","c":"perp2","m":{"ch":"depth_book15","symbol":"AVAXUSD","ts":1798427890490,"data":{"b":[["5.62","14692.59"],["5.61","19986.16"],"… 13 more"],"a":[["5.63","29697.59"],["5.64","18644.84"],"… 13 more"]}}}
 ```
 
 ```json
-{"record_type":"orderbook","exchange":"bitunix","market_type":"perp","symbol":"TRX-USDC","raw_symbol":"TRXUSDC","recv_ts_ns":1798427890482489000,"event_ts_us":1798427890476000,"recv_seq":0,"sub_idx":0,"is_snapshot":true,"depth_limit":15,"bids":[["0.28515","57028"],["0.28513","51995"],"… 13 more"],"asks":[["0.28527","63989"],["0.28528","39799"],"… 13 more"]}
+{"record_type":"orderbook","exchange":"bitunix","market_type":"perp","symbol":"AVAX-USD","raw_symbol":"AVAXUSD","recv_ts_ns":1798427890495904000,"event_ts_us":1798427890490000,"recv_seq":2,"sub_idx":0,"is_snapshot":true,"depth_limit":15,"bids":[["5.62",null,{"qty_quote":"14692.59"}],["5.61",null,{"qty_quote":"19986.16"}],"… 13 more"],"asks":[["5.63",null,{"qty_quote":"29697.59"}],["5.64",null,{"qty_quote":"18644.84"}],"… 13 more"]}
 ```
 
 **perp · ticker**
@@ -59,7 +61,9 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 ## Known limits
 
-- The quantity unit of coin-margined contracts (`BTCUSD`, ..) could not be proved. Their trades have a price and a `null` `base_qty`, their tickers no volume, and their books give no record.
+- On coin-margined contracts (`BTCUSD`, ..) a quantity is an amount in USD, not a quantity of the coin. Between two tickers the 24-hour `b` grows by exactly the sum of the trades' `v`, and `q` by the sum of `v` ÷ price (626 of 828 ticker pairs with trades in between, 15 contracts, 2026-12-28; in the others trades of a day before left the 24 hours). So there `b` is the turnover in USD and `q` the volume in the coin, the reverse of the USDT contracts and of what the exchange's document says of the two fields.
+- A coin-margined trade therefore has `quote_qty` and a `null` `base_qty` (the quantity in the coin is `quote_qty` ÷ `price`), and a coin-margined book carries `qty_quote`. The book amounts have the same number of decimals as the trade amounts on all 15 contracts, and read as coins the 15 best `BTCUSD` bids alone would be 3,090 times the 24-hour volume.
+- On coin-margined contracts the side of a trade showed no relation to the best bid and ask of the book before it (2026-12-28). The side is passed on as sent.
 - Trade times have whole seconds only. The trades of a message are listed newest first.
 - The feed sends no trade id, so `trade_id` is made as `{event_ts_us}_{place in the message}`.
 

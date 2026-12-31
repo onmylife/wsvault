@@ -9,9 +9,9 @@
     각 거래소 페이지의 '정규화 미변환'은 `read`가 그 행으로 표준 레코드를 만들지 않는다는 뜻일 뿐입니다. `pack`은
     모든 원본 메시지를 100% 무손실로 저장하고, `unpack`과 `read --raw`가 바이트 단위로 그대로 복원합니다.
 
-## 정규화 (68)
+## 정규화 (70)
 
-같은 68곳을 세 가지로 나눠 싣습니다: [종류별](#by-kind) · [국가·지역별](#by-country) · [알파벳순](#a-z). 왼쪽 목록은 종류별 묶음을 따릅니다.
+같은 70곳을 세 가지로 나눠 싣습니다: [종류별](#by-kind) · [국가·지역별](#by-country) · [알파벳순](#a-z). 왼쪽 목록은 종류별 묶음을 따릅니다.
 
 ### 종류별 { #by-kind }
 
@@ -58,7 +58,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | [HashKey](hashkey.md) | spot | ✓ |  |  | ✓ |  |  |
 | [Hotcoin](hotcoin.md) | spot | ✓ |  |  | ✓ |  |  |
 | [LBank](lbank.md) | spot | ✓ |  | ✓ | ✓ |  |  |
-| [MEXC](mexc.md) | spot | ✓ | ✓ | ✓ | ✓ | | ✓² |
+| [MEXC](mexc.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓² |
 | [Pionex](pionex.md) | spot | ✓ |  |  | ✓ |  |  |
 | [Poloniex](poloniex.md) | spot | ✓ |  | ✓ | ✓ |  |  |
 | [Toobit](toobit.md) | spot | ✓ |  |  | ✓ |  |  |
@@ -72,16 +72,18 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | [Deribit](deribit.md) | perp, option¹ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [WEEX](weex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
 
-#### 국가·지역 거래소 (22)
+#### 국가·지역 거래소 (24)
 
 | 거래소 | 시장 | T | B | K | O | D | C |
 |---|---|---|---|---|---|---|---|
+| [Binance.US](binanceus.md) | spot | ✓ |  |  | ✓ |  |  |
 | [bitbank](bitbank.md) | spot | ✓ |  | ✓ | ✓ |  |  |
 | [bitFlyer](bitflyer.md) | spot, perp | ✓ |  | ✓ | ✓ |  |  |
 | [Bitkub](bitkub.md) | spot | ✓ | | ✓ | ✓ |  |  |
 | [BitoPro](bitopro.md) | spot | ✓ |  | ✓ | ✓ |  |  |
 | [Bitso](bitso.md) | spot | ✓ | | | ✓ | | |
 | [Bitstamp](bitstamp.md) | spot | ✓ | | | ✓ | | |
+| [BitTrade](bittrade.md) | spot | ✓ | ✓ |  | ✓ |  |  |
 | [Bitvavo](bitvavo.md) | spot | ✓ | | ✓ | ✓ | | ✓ |
 | [BTC Markets](btcmarkets.md) | spot | ✓ |  | ✓ | ✓ |  |  |
 | [BtcTurk](btcturk.md) | spot | ✓ |  | ✓ | ✓ |  |  |
@@ -130,7 +132,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | 국가·지역 | 거래소 |
 |---|---|
 | 한국 | [업비트 Upbit](upbit.md) · [빗썸 Bithumb](bithumb.md) · [코인원 Coinone](coinone.md) · [코빗 Korbit](korbit.md) |
-| 일본 | [bitbank](bitbank.md) · [bitFlyer](bitflyer.md) · [Coincheck](coincheck.md) · [GMO Coin](gmocoin.md) |
+| 일본 | [bitbank](bitbank.md) · [bitFlyer](bitflyer.md) · [BitTrade](bittrade.md) · [Coincheck](coincheck.md) · [GMO Coin](gmocoin.md) |
 | 대만 | [BitoPro](bitopro.md) · [MAX](max.md) |
 | 인도네시아 | [Indodax](indodax.md) · [Tokocrypto](tokocrypto.md) |
 | 태국 | [Bitkub](bitkub.md) |
@@ -139,7 +141,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | 호주 | [BTC Markets](btcmarkets.md) · [Independent Reserve](indepres.md) |
 | 튀르키예 | [BtcTurk](btcturk.md) |
 | 유럽 | [Bitstamp](bitstamp.md) · [Bitvavo](bitvavo.md) |
-| 미국 | [Coinbase](coinbase.md) · [Gemini](gemini.md) · [Kraken](kraken.md) |
+| 미국 | [Binance.US](binanceus.md) · [Coinbase](coinbase.md) · [Gemini](gemini.md) · [Kraken](kraken.md) |
 | 캐나다 | [NDAX](ndax.md) |
 | 멕시코 | [Bitso](bitso.md) |
 | 브라질 | [Foxbit](foxbit.md) |
@@ -153,7 +155,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | | 거래소 |
 |---|---|
 | **A** | [ApeX Omni](apex.md) · [Aster](aster.md) |
-| **B** | [Backpack](backpack.md) · [바이낸스 Binance](binance.md) · [BingX](bingx.md) · [bitbank](bitbank.md) · [Bitfinex](bitfinex.md) · [bitFlyer](bitflyer.md) · [Bitget](bitget.md) · [빗썸 Bithumb](bithumb.md) · [Bitkub](bitkub.md) · [BitMart](bitmart.md) · [BitoPro](bitopro.md) · [Bitrue](bitrue.md) · [Bitso](bitso.md) · [Bitstamp](bitstamp.md) · [Bitunix](bitunix.md) · [Bitvavo](bitvavo.md) · [BloFin](blofin.md) · [BTC Markets](btcmarkets.md) · [BtcTurk](btcturk.md) · [BTSE](btse.md) · [Bullish](bullish.md) · [Bybit](bybit.md) |
+| **B** | [Backpack](backpack.md) · [바이낸스 Binance](binance.md) · [Binance.US](binanceus.md) · [BingX](bingx.md) · [bitbank](bitbank.md) · [Bitfinex](bitfinex.md) · [bitFlyer](bitflyer.md) · [Bitget](bitget.md) · [빗썸 Bithumb](bithumb.md) · [Bitkub](bitkub.md) · [BitMart](bitmart.md) · [BitoPro](bitopro.md) · [Bitrue](bitrue.md) · [Bitso](bitso.md) · [Bitstamp](bitstamp.md) · [BitTrade](bittrade.md) · [Bitunix](bitunix.md) · [Bitvavo](bitvavo.md) · [BloFin](blofin.md) · [BTC Markets](btcmarkets.md) · [BtcTurk](btcturk.md) · [BTSE](btse.md) · [Bullish](bullish.md) · [Bybit](bybit.md) |
 | **C** | [Coinbase](coinbase.md) · [Coincheck](coincheck.md) · [CoinDCX](coindcx.md) · [CoinEx](coinex.md) · [코인원 Coinone](coinone.md) · [Coins.ph](coinsph.md) · [Coinstore](coinstore.md) · [Crypto.com](cryptocom.md) |
 | **D** | [Deribit](deribit.md) · [DigiFinex](digifinex.md) · [dYdX v4](dydx.md) |
 | **E** | [edgeX](edgex.md) · [Extended](extended.md) |
@@ -185,7 +187,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
   옵션 티커·호가창과 다른 거래소의 옵션은 정규화 미변환입니다(원본 무손실 저장).
 - **0.8.0에 더한 16곳**(Aster, BitMart, Bitrue, Bitunix, CoinEx, Coins.ph, DigiFinex, HashKey, LBank, NDAX, Orderly, Pionex, Poloniex, Polymarket, Toobit, WEEX)은 확인하지 못한 값을 비워 둡니다. 체결 방향이나 수량이 없는 곳은
   [스키마](../spec/canonical.md#new-venues)에 있습니다.
-- MEXC 선물의 웹소켓 행은 정규화 미변환입니다(원본 무손실 저장).
+- MEXC 선물의 수량은 계약 수입니다(`raw_contracts`, `qty_contracts`). 계약 하나의 크기는 메시지에 없습니다.
 - 어디서 무엇을 내려받을 수 있는지는 [자료 찾고 읽기](../guide/reading.md)에 있습니다.
 - 인버스 호가는 원계약 수 또는 USD 수량을 보존합니다. [스키마](../spec/canonical.md) 참고.
 - 행에 시장이 드러나는 거래소(OKX, Bybit, Bitget, Gate, KuCoin)는 여러 시장을 한 파일에 담을 수 있으며(파일

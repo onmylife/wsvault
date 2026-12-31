@@ -1,6 +1,6 @@
 # Phemex
 
-Exchange name in archives and options: `phemex` · Markets: spot (scaled integers), USDT perps (real values, `_p` channels), coin-margined perps (24-hour figures only)
+Exchange name in archives and options: `phemex` · Markets: spot (scaled integers), USDT perps (real values, `_p` channels), coin-margined perps (24-hour figures; trades and book of `BTCUSD`)
 
 ## Support matrix
 
@@ -18,7 +18,9 @@ Exchange name in archives and options: `phemex` · Markets: spot (scaled integer
 | `spot_market24h` (USDT symbols) | ticker |
 | `perp_market24h_pack_p` | ticker + derivative |
 | `market24h` (coin-margined perps) | ticker + derivative |
-| `trades`, `book` of coin-margined perps | not normalized (raw kept losslessly) · no scale in the row |
+| `trades` of `BTCUSD` (coin-margined) | trade · the quantity is an amount in USD (`quote_qty`, `raw_contracts`), no base quantity |
+| `book` of `BTCUSD` (coin-margined) | orderbook · `qty_quote` |
+| `trades`, `book` of other coin-margined perps | not normalized (raw kept losslessly) · no scale in the row |
 | `tick_p` (`.M<SYM>`) | derivative (mark price) |
 | `result` / `error` replies | not normalized (raw kept losslessly) |
 
@@ -35,6 +37,7 @@ Exchange name in archives and options: `phemex` · Markets: spot (scaled integer
 | Exchange field | Canonical field |
 |---|---|
 | `[ts_ns, side, price, qty]` | event_ts_us, side, price, base_qty; trade_id `{ts_ns}_{i}` (none is sent) |
+| `BTCUSD` `[ts_ns, side, priceEp, qty]` | price is `priceEp` divided by 10,000; `qty` (contracts of 1 USD) → quote_qty and raw_contracts; base_qty `null` |
 
 **ticker and derivative (pack)**
 
@@ -65,6 +68,7 @@ Exchange name in archives and options: `phemex` · Markets: spot (scaled integer
 |---|---|
 | spot `book` `bids` / `asks` `[priceEp, qtyEv]` | levels divided by `priceScale` / `qtyScale` |
 | perp `orderbook_p` `bids` / `asks` `[price, qty]` | levels (real values) |
+| `BTCUSD` `book` `bids` / `asks` `[priceEp, qty]` | price divided by 10,000; the quantity in USD as `qty_quote` (0 removes the price) |
 | `type` `snapshot` / `incremental`, `depth` | is_snapshot, depth_limit (snapshots) |
 | `sequence` | seq_start = seq_end |
 | `timestamp` | event_ts_us |
@@ -169,6 +173,8 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 - Spot trades, books and candles are converted only when the row has a scale or the symbol is known (`sBTCUSDT`). Of the others only the raw rows are kept.
 - `spot_market24h` gives prices and turnover of USDT symbols (prices have 8 decimals, checked on 1,019 markets, 2026-12-28). The decimals of the volume differ by coin, so it is `null` except for `sBTCUSDT`. Symbols in other currencies are not converted.
+- Coin-margined `trades` and `book` rows carry no scale. Only `BTCUSD` is converted: its price has 4 decimals as in its `market24h` rows, and one contract is 1 USD. Between two `market24h` rows the 24-hour `volume` grew by exactly the sum of the trade quantities, and `turnover` by the sum of quantity ÷ price, in 1,264 of 1,327 pairs with trades in between (2026-12-29, three hours). Other coin-margined symbols give no trade or book record.
+- `BTCUSD` `Buy` is a buying taker: of 1,546 trades set against the book rebuilt from the same file, 614 buys were at or above the best ask and 593 sells at or below the best bid, 336 lay between the two and 3 on the other side (2026-12-27).
 - Fields the data could not settle are `null`, never guessed. See [Canonical schema](../spec/canonical.md).
 
 ## Collecting notes

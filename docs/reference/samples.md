@@ -10,7 +10,7 @@
 
 아직 없는 것: CoinEx, Coinbase Advanced Trade.
 
-## 파일 (88개) {#files}
+## 파일 (89개) {#files}
 
 | 거래소 | 시장 | 접속 | 받은 때 (UTC) | 줄 수 | 풀었을 때 | 파일 |
 |---|---|---|---|---:|---:|---|
@@ -36,6 +36,7 @@
 | [bitrue](../exchanges/bitrue.md) | 현물 |  | 2026-12-28 03:20 | 105,810 | 100 MB | [27.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bitrue_spot_20261228.100mb.jsonl.zst) |
 | [bitso](../exchanges/bitso.md) | 현물 |  | 2026-12-29 07:00 | 345,385 | 100 MB | [11.6 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bitso_spot_20261229.100mb.jsonl.zst) |
 | [bitstamp](../exchanges/bitstamp.md) | 현물 |  | 2026-12-22 18:24 | 119,204 | 100 MB | [11.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bitstamp_spot_20261222.100mb.jsonl.zst) |
+| [bittrade](../exchanges/bittrade.md) | 현물 |  | 2026-12-31 15:29 | 56,540 | 52 MB | [1.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bittrade_spot_20261231.jsonl.zst) |
 | [bitunix](../exchanges/bitunix.md) | 무기한 |  | 2026-12-28 03:18 | 225,398 | 100 MB | [12.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bitunix_perp_20261228.100mb.jsonl.zst) |
 | [bitvavo](../exchanges/bitvavo.md) | 현물 |  | 2026-12-29 07:51 | 243,065 | 100 MB | [14.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bitvavo_spot_20261229.100mb.jsonl.zst) |
 | [blofin](../exchanges/blofin.md) | 무기한 |  | 2026-12-29 07:00 | 307,275 | 100 MB | [5.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/blofin_perp_20261229.100mb.jsonl.zst) |

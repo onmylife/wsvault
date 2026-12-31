@@ -11,9 +11,9 @@ rows and the catalog their rows, times and coverage (`parser_version: 0`).
     those rows. `pack` stores every original message 100% losslessly, and `unpack` and `read --raw`
     restore it byte for byte.
 
-## Normalized (68)
+## Normalized (70)
 
-The same 68 exchanges are listed three ways: [by kind](#by-kind) · [by country or region](#by-country) · [A to Z](#a-z). The list on the left follows the groups by kind.
+The same 70 exchanges are listed three ways: [by kind](#by-kind) · [by country or region](#by-country) · [A to Z](#a-z). The list on the left follows the groups by kind.
 
 ### By kind { #by-kind }
 
@@ -60,7 +60,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ op
 | [HashKey](hashkey.md) | spot | ✓ |  |  | ✓ |  |  |
 | [Hotcoin](hotcoin.md) | spot | ✓ |  |  | ✓ |  |  |
 | [LBank](lbank.md) | spot | ✓ |  | ✓ | ✓ |  |  |
-| [MEXC](mexc.md) | spot | ✓ | ✓ | ✓ | ✓ | | ✓² |
+| [MEXC](mexc.md) | spot, perp | ✓ | ✓ | ✓ | ✓ | ✓ | ✓² |
 | [Pionex](pionex.md) | spot | ✓ |  |  | ✓ |  |  |
 | [Poloniex](poloniex.md) | spot | ✓ |  | ✓ | ✓ |  |  |
 | [Toobit](toobit.md) | spot | ✓ |  |  | ✓ |  |  |
@@ -74,16 +74,18 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ op
 | [Deribit](deribit.md) | perp, option¹ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [WEEX](weex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
 
-#### National and regional (22)
+#### National and regional (24)
 
 | Exchange | Markets | T | B | K | O | D | C |
 |---|---|---|---|---|---|---|---|
+| [Binance.US](binanceus.md) | spot | ✓ |  |  | ✓ |  |  |
 | [bitbank](bitbank.md) | spot | ✓ |  | ✓ | ✓ |  |  |
 | [bitFlyer](bitflyer.md) | spot, perp | ✓ |  | ✓ | ✓ |  |  |
 | [Bitkub](bitkub.md) | spot | ✓ | | ✓ | ✓ |  |  |
 | [BitoPro](bitopro.md) | spot | ✓ |  | ✓ | ✓ |  |  |
 | [Bitso](bitso.md) | spot | ✓ | | | ✓ | | |
 | [Bitstamp](bitstamp.md) | spot | ✓ | | | ✓ | | |
+| [BitTrade](bittrade.md) | spot | ✓ | ✓ |  | ✓ |  |  |
 | [Bitvavo](bitvavo.md) | spot | ✓ | | ✓ | ✓ | | ✓ |
 | [BTC Markets](btcmarkets.md) | spot | ✓ |  | ✓ | ✓ |  |  |
 | [BtcTurk](btcturk.md) | spot | ✓ |  | ✓ | ✓ |  |  |
@@ -132,7 +134,7 @@ An exchange that trades mainly in a country's own currency is listed under that 
 | Country or region | Exchanges |
 |---|---|
 | Korea | [Upbit](upbit.md) · [Bithumb](bithumb.md) · [Coinone](coinone.md) · [Korbit](korbit.md) |
-| Japan | [bitbank](bitbank.md) · [bitFlyer](bitflyer.md) · [Coincheck](coincheck.md) · [GMO Coin](gmocoin.md) |
+| Japan | [bitbank](bitbank.md) · [bitFlyer](bitflyer.md) · [BitTrade](bittrade.md) · [Coincheck](coincheck.md) · [GMO Coin](gmocoin.md) |
 | Taiwan | [BitoPro](bitopro.md) · [MAX](max.md) |
 | Indonesia | [Indodax](indodax.md) · [Tokocrypto](tokocrypto.md) |
 | Thailand | [Bitkub](bitkub.md) |
@@ -141,7 +143,7 @@ An exchange that trades mainly in a country's own currency is listed under that 
 | Australia | [BTC Markets](btcmarkets.md) · [Independent Reserve](indepres.md) |
 | Türkiye | [BtcTurk](btcturk.md) |
 | Europe | [Bitstamp](bitstamp.md) · [Bitvavo](bitvavo.md) |
-| United States | [Coinbase](coinbase.md) · [Gemini](gemini.md) · [Kraken](kraken.md) |
+| United States | [Binance.US](binanceus.md) · [Coinbase](coinbase.md) · [Gemini](gemini.md) · [Kraken](kraken.md) |
 | Canada | [NDAX](ndax.md) |
 | Mexico | [Bitso](bitso.md) |
 | Brazil | [Foxbit](foxbit.md) |
@@ -153,7 +155,7 @@ An exchange that trades mainly in a country's own currency is listed under that 
 | | Exchanges |
 |---|---|
 | **A** | [ApeX Omni](apex.md) · [Aster](aster.md) |
-| **B** | [Backpack](backpack.md) · [Binance](binance.md) · [BingX](bingx.md) · [bitbank](bitbank.md) · [Bitfinex](bitfinex.md) · [bitFlyer](bitflyer.md) · [Bitget](bitget.md) · [Bithumb](bithumb.md) · [Bitkub](bitkub.md) · [BitMart](bitmart.md) · [BitoPro](bitopro.md) · [Bitrue](bitrue.md) · [Bitso](bitso.md) · [Bitstamp](bitstamp.md) · [Bitunix](bitunix.md) · [Bitvavo](bitvavo.md) · [BloFin](blofin.md) · [BTC Markets](btcmarkets.md) · [BtcTurk](btcturk.md) · [BTSE](btse.md) · [Bullish](bullish.md) · [Bybit](bybit.md) |
+| **B** | [Backpack](backpack.md) · [Binance](binance.md) · [Binance.US](binanceus.md) · [BingX](bingx.md) · [bitbank](bitbank.md) · [Bitfinex](bitfinex.md) · [bitFlyer](bitflyer.md) · [Bitget](bitget.md) · [Bithumb](bithumb.md) · [Bitkub](bitkub.md) · [BitMart](bitmart.md) · [BitoPro](bitopro.md) · [Bitrue](bitrue.md) · [Bitso](bitso.md) · [Bitstamp](bitstamp.md) · [BitTrade](bittrade.md) · [Bitunix](bitunix.md) · [Bitvavo](bitvavo.md) · [BloFin](blofin.md) · [BTC Markets](btcmarkets.md) · [BtcTurk](btcturk.md) · [BTSE](btse.md) · [Bullish](bullish.md) · [Bybit](bybit.md) |
 | **C** | [Coinbase](coinbase.md) · [Coincheck](coincheck.md) · [CoinDCX](coindcx.md) · [CoinEx](coinex.md) · [Coinone](coinone.md) · [Coins.ph](coinsph.md) · [Coinstore](coinstore.md) · [Crypto.com](cryptocom.md) |
 | **D** | [Deribit](deribit.md) · [DigiFinex](digifinex.md) · [dYdX v4](dydx.md) |
 | **E** | [edgeX](edgex.md) · [Extended](extended.md) |
@@ -185,7 +187,7 @@ records, and with `pack ARCHIVE -o NEW` (no `-l`) to refresh the catalog.
   records, never `trade`. Option tickers and books, and other exchanges' options, are not normalized (raw rows kept losslessly).
 - **The 16 exchanges added in 0.8.0** (Aster, BitMart, Bitrue, Bitunix, CoinEx, Coins.ph, DigiFinex, HashKey, LBank, NDAX, Orderly, Pionex, Poloniex, Polymarket, Toobit, WEEX) leave empty what was not confirmed. Where the taker side or the
   quantity is missing is in the [schema](../spec/canonical.md#new-venues).
-- WebSocket rows of MEXC futures are not normalized (raw rows kept losslessly).
+- MEXC futures quantities are contract counts (`raw_contracts`, `qty_contracts`); the size of a contract is not in the message.
 - What can be downloaded from where is in [Finding and reading data](../guide/reading.md).
 - Inverse books retain contracts or USD sizes. See the [schema](../spec/canonical.md).
 - Exchanges whose rows carry the market (OKX, Bybit, Bitget, Gate, KuCoin) can share one file

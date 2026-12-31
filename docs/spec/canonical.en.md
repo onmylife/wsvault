@@ -309,8 +309,10 @@ Aster, BitMart, Bitrue, Bitunix, CoinEx, Coins.ph, DigiFinex, HashKey, LBank, ND
 Toobit and WEEX are read as records. What the collected rows did not confirm is left empty.
 
 - `side` is `0` for every trade of Bitrue, Toobit and CoinEx, and for LBank trades sent as a plain `buy` or `sell`.
-- No quantities on the coin-margined markets of Bitunix and CoinEx futures: trades have a price only, and there are no
+- No quantities on the coin-margined markets of CoinEx futures: trades have a price only, and there are no
   order book records.
+- On the coin-margined markets of Bitunix a quantity is an amount in USD: trades give `quote_qty` and no `base_qty`,
+  and books use `qty_quote`.
 - Where the exchange sends no trade id (BitMart, Bitunix, LBank, Orderly, Polymarket, WEEX), `trade_id` is made as
   `{event_ts_us}_{i}`.
 - On Polymarket `symbol` is the id of the outcome token and the price is USDC per share.

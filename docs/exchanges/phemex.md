@@ -1,6 +1,6 @@
 # Phemex
 
-아카이브와 옵션에서 쓰는 거래소 이름: `phemex` · 시장: 현물(스케일된 정수), USDT 무기한(실수 값, `_p` 채널), 코인 담보 무기한(24시간 값만)
+아카이브와 옵션에서 쓰는 거래소 이름: `phemex` · 시장: 현물(스케일된 정수), USDT 무기한(실수 값, `_p` 채널), 코인 담보 무기한(24시간 값, `BTCUSD`의 체결과 호가)
 
 ## 지원 범위
 
@@ -18,7 +18,9 @@
 | `spot_market24h` (USDT 종목) | ticker |
 | `perp_market24h_pack_p` | ticker + derivative |
 | `market24h` (코인 담보 무기한) | ticker + derivative |
-| 코인 담보 무기한의 `trades`, `book` | 정규화 미변환 (원본 무손실 저장) · 행에 스케일 없음 |
+| `BTCUSD`(코인 담보)의 `trades` | trade · 수량은 USD 금액(`quote_qty`, `raw_contracts`), 기초자산 수량 없음 |
+| `BTCUSD`(코인 담보)의 `book` | orderbook · `qty_quote` |
+| 다른 코인 담보 무기한의 `trades`, `book` | 정규화 미변환 (원본 무손실 저장) · 행에 스케일 없음 |
 | `tick_p` (`.M<SYM>`) | derivative (마크 가격) |
 | `result` / `error` 응답 | 정규화 미변환 (원본 무손실 저장) |
 
@@ -35,6 +37,7 @@
 | 거래소 필드 | Canonical 필드 |
 |---|---|
 | `[ts_ns, side, price, qty]` | event_ts_us, side, price, base_qty, trade_id는 `{ts_ns}_{i}` (거래소가 보내지 않음) |
+| `BTCUSD` `[ts_ns, side, priceEp, qty]` | price는 `priceEp`를 10,000으로 나눈 값. `qty`(1 USD짜리 계약 수) → quote_qty와 raw_contracts. base_qty는 `null` |
 
 **ticker와 derivative (팩)**
 
@@ -65,6 +68,7 @@
 |---|---|
 | 현물 `book` `bids` / `asks` `[priceEp, qtyEv]` | `priceScale` / `qtyScale`로 나눈 단계 |
 | 무기한 `orderbook_p` `bids` / `asks` `[price, qty]` | 단계(실제 값) |
+| `BTCUSD` `book` `bids` / `asks` `[priceEp, qty]` | 가격은 10,000으로 나눈 값. 수량은 USD 금액이며 `qty_quote`로 적음(0은 그 가격을 지움) |
 | `type` `snapshot` / `incremental`, `depth` | is_snapshot, depth_limit(스냅샷) |
 | `sequence` | seq_start = seq_end |
 | `timestamp` | event_ts_us |
@@ -169,6 +173,8 @@
 
 - 현물 체결·호가·봉은 스케일이 행에 있거나 알려진 심볼(`sBTCUSDT`)일 때만 변환합니다. 나머지는 원본만 남습니다.
 - `spot_market24h`는 USDT 종목의 가격과 거래대금을 읽습니다(가격은 소수 8자리, 1,019개 시장에서 확인, 2026-12-28). 거래량의 자릿수는 코인마다 달라 `sBTCUSDT`가 아니면 `null`입니다. USDT가 아닌 종목은 변환하지 않습니다.
+- 코인 담보 계약의 `trades`와 `book` 행에는 스케일이 없습니다. `BTCUSD`만 변환합니다. 가격은 `market24h` 행처럼 소수 4자리이고 계약 하나가 1 USD입니다. 두 `market24h` 행 사이에 24시간 `volume`은 그 사이 체결 수량의 합만큼, `turnover`는 수량 ÷ 가격의 합만큼 정확히 늘었습니다(사이에 체결이 있는 1,327쌍 중 1,264쌍, 2026-12-29의 세 시간). 다른 코인 담보 종목의 체결과 호가는 레코드가 없습니다.
+- `BTCUSD`의 `Buy`는 테이커 매수입니다. 같은 파일로 다시 쌓은 호가창과 견준 체결 1,546건 중 매수 614건이 최우선 매도 호가 이상, 매도 593건이 최우선 매수 호가 이하였고, 336건은 둘 사이, 3건은 반대쪽이었습니다(2026-12-27).
 - 데이터로 확정할 수 없는 필드는 추측하지 않고 `null`로 둡니다. [Canonical 스키마](../spec/canonical.md) 참고.
 
 ## 수집할 때 알아둘 점
