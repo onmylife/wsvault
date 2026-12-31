@@ -74,21 +74,23 @@ Live messages stored in each format with nothing lost, measured 2026-12-31. Perc
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all channels** | 67.1 MB | 29% | 10% | 100% | 9.7% | 2.9% | 2.1% | 2.1% | 14× smaller |
-| order book | 16.4 MB | 32% | 12% | 100% | 12% | 3.8% | 3.0% | 3.0% | 11× smaller |
-| funding, open interest | 49.8 MB | 25% | 8.4% | 100% | 8.2% | 2.1% | 1.6% | 1.6% | 15× smaller |
+| **all channels** | 100.0 MB | 29% | 10% | 100% | 9.7% | 2.9% | 2.1% | 2.1% | 14× smaller |
+| order book | 24.4 MB | 32% | 12% | 100% | 12% | 3.8% | 3.0% | 3.0% | 11× smaller |
+| funding, open interest | 74.2 MB | 25% | 8.4% | 100% | 8.2% | 2.1% | 1.6% | 1.6% | 15× smaller |
 
-Time and memory for the 67.1 MB of all perpetual channels on one core:
+Time and memory for the 100.0 MB of all perpetual channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 19.4 | 0.14 | 139 | 0.05 | 285 |
-| Parquet zstd | 6.72 | 0.15 | 138 | 0.07 | 280 |
-| WSVault level 1 | 67.1 | 0.62 | 151 | 0.39 | 138 |
-| WSVault level 2 | 6.49 | 1.1 | 125 | 0.39 | 172 |
-| WSVault level 3 | 1.93 | 3.8 | 317 | 0.41 | 281 |
-| WSVault level 4 | 1.38 | 16.2 | 375 | 0.38 | 283 |
-| WSVault level 5 | 1.38 | 16.3 | 375 | 0.36 | 283 |
+| Parquet default (snappy) | 28.9 | 0.20 | 139 | 0.07 | 285 |
+| Parquet zstd | 10.0 | 0.23 | 138 | 0.10 | 280 |
+| WSVault level 1 | 100 | 0.92 | 151 | 0.58 | 138 |
+| WSVault level 2 | 9.67 | 1.6 | 125 | 0.58 | 172 |
+| WSVault level 3 | 2.87 | 5.6 | 317 | 0.61 | 281 |
+| WSVault level 4 | 2.05 | 24.2 | 375 | 0.57 | 283 |
+| WSVault level 5 | 2.05 | 24.3 | 375 | 0.54 | 283 |
+
+Sizes and times were measured on the first 64 MiB of the [benchmark sample](../reference/samples.md) and restated in proportion for the file as it is now. Shares and memory are as measured.
 <!-- /size-table -->
 
 ## Example

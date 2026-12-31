@@ -71,21 +71,23 @@ Live messages stored in each format with nothing lost, measured 2026-12-31. Perc
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all channels** | 67.1 MB | 57% | 32% | 100% | 31% | 3.5% | 3.1% | 3.0% | 19× smaller |
-| order book | 48.1 MB | 68% | 37% | 100% | 37% | 3.4% | 2.9% | 2.9% | 23× smaller |
-| trades | 18.9 MB | 26% | 14% | 100% | 13% | 3.9% | 3.2% | 3.2% | 8.2× smaller |
+| **all channels** | 100.0 MB | 57% | 32% | 100% | 31% | 3.5% | 3.1% | 3.0% | 19× smaller |
+| order book | 71.7 MB | 68% | 37% | 100% | 37% | 3.4% | 2.9% | 2.9% | 23× smaller |
+| trades | 28.2 MB | 26% | 14% | 100% | 13% | 3.9% | 3.2% | 3.2% | 8.2× smaller |
 
-Time and memory for the 67.1 MB of all spot channels on one core:
+Time and memory for the 100.0 MB of all spot channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 38.2 | 0.27 | 126 | 0.08 | 344 |
-| Parquet zstd | 21.5 | 0.42 | 125 | 0.12 | 323 |
-| WSVault level 1 | 67.1 | 0.72 | 238 | 0.39 | 204 |
-| WSVault level 2 | 21.1 | 1.5 | 193 | 0.47 | 225 |
-| WSVault level 3 | 2.36 | 6.2 | 575 | 0.70 | 509 |
-| WSVault level 4 | 2.06 | 8.3 | 433 | 0.72 | 362 |
-| WSVault level 5 | 2.02 | 24.0 | 425 | 0.69 | 362 |
+| Parquet default (snappy) | 56.9 | 0.40 | 126 | 0.11 | 344 |
+| Parquet zstd | 32.0 | 0.63 | 125 | 0.17 | 323 |
+| WSVault level 1 | 100 | 1.1 | 238 | 0.58 | 204 |
+| WSVault level 2 | 31.4 | 2.2 | 193 | 0.70 | 225 |
+| WSVault level 3 | 3.52 | 9.3 | 575 | 1.0 | 509 |
+| WSVault level 4 | 3.06 | 12.4 | 433 | 1.1 | 362 |
+| WSVault level 5 | 3.01 | 35.8 | 425 | 1.0 | 362 |
+
+Sizes and times were measured on the first 64 MiB of the [benchmark sample](../reference/samples.md) and restated in proportion for the file as it is now. Shares and memory are as measured.
 <!-- /size-table -->
 
 ## Example

@@ -9,7 +9,7 @@
     각 거래소 페이지의 '정규화 미변환'은 `read`가 그 행으로 표준 레코드를 만들지 않는다는 뜻일 뿐입니다. `pack`은
     모든 원본 메시지를 100% 무손실로 저장하고, `unpack`과 `read --raw`가 바이트 단위로 그대로 복원합니다.
 
-## 정규화 (59)
+## 정규화 (60)
 
 T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ 옵션은 체결만, `option_trade`로 · ² 내려받은 과거 캔들만
 
@@ -74,6 +74,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | [Polymarket](polymarket.md) | spot | ✓ | ✓ |  | ✓ |  |  |
 | [Toobit](toobit.md) | spot | ✓ |  |  | ✓ |  |  |
 | [WEEX](weex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
+| [edgeX](edgex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
 
 ✓는 그 거래소의 어떤 채널이 해당 레코드를 만든다는 뜻입니다. 모든 시장에서 된다는 뜻은 아닙니다. 거래소별 페이지에 채널, 필드 매핑, 알려진
 한계가 있습니다.

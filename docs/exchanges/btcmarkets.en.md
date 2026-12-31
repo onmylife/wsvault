@@ -72,19 +72,21 @@ Live messages stored in each format with nothing lost, measured 2026-12-31. Perc
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all channels** | 67.1 MB | 18% | 10% | 100% | 10% | 5.3% | 3.6% | 3.6% | 4.9× smaller |
-| order book | 61.3 MB | 18% | 10% | 100% | 11% | 5.8% | 3.8% | 3.8% | 4.6× smaller |
-| ticker | 5.46 MB | 12% | 6.2% | 100% | 6.0% | 2.9% | 1.8% | 1.8% | 6.9× smaller |
+| **all channels** | 100.0 MB | 18% | 10% | 100% | 10% | 5.3% | 3.6% | 3.6% | 4.9× smaller |
+| order book | 91.4 MB | 18% | 10% | 100% | 11% | 5.8% | 3.8% | 3.8% | 4.6× smaller |
+| ticker | 8.14 MB | 12% | 6.2% | 100% | 6.0% | 2.9% | 1.8% | 1.8% | 6.9× smaller |
 
-Time and memory for the 67.1 MB of all spot channels on one core:
+Time and memory for the 100.0 MB of all spot channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 12.0 | 0.16 | 164 | 0.06 | 292 |
-| Parquet zstd | 6.75 | 0.24 | 163 | 0.08 | 251 |
-| WSVault level 1 | 67.1 | 0.72 | 224 | 0.48 | 205 |
-| WSVault level 2 | 7.04 | 1.2 | 170 | 0.59 | 226 |
-| WSVault level 3 | 3.57 | 4.8 | 384 | 0.61 | 329 |
-| WSVault level 4 | 2.43 | 74.6 | 424 | 0.56 | 215 |
-| WSVault level 5 | 2.43 | 75.1 | 427 | 0.53 | 215 |
+| Parquet default (snappy) | 17.8 | 0.23 | 164 | 0.09 | 292 |
+| Parquet zstd | 10.1 | 0.36 | 163 | 0.12 | 251 |
+| WSVault level 1 | 100 | 1.1 | 224 | 0.72 | 205 |
+| WSVault level 2 | 10.5 | 1.7 | 170 | 0.88 | 226 |
+| WSVault level 3 | 5.32 | 7.2 | 384 | 0.91 | 329 |
+| WSVault level 4 | 3.62 | 111.1 | 424 | 0.83 | 215 |
+| WSVault level 5 | 3.62 | 111.9 | 427 | 0.79 | 215 |
+
+Sizes and times were measured on the first 64 MiB of the [benchmark sample](../reference/samples.md) and restated in proportion for the file as it is now. Shares and memory are as measured.
 <!-- /size-table -->

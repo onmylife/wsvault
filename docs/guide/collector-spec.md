@@ -92,7 +92,7 @@ okx_deriv_20261216T220000Z_raw_run-1797442218226-686816.jsonl.zst
 | Upbit, Bithumb | 이진 프레임으로 오는 JSON을 글자로 저장. 짧은 필드 이름(`ty`, `cd`)은 수집기가 요청한 `SIMPLE` 형식이라 거래소가 그렇게 보낸 것입니다 |
 | Bitkub, Indodax | 한 프레임에 여러 줄이 오면 줄마다 한 행으로 나눕니다(시각은 같음). `global.ticker` 줄은 저장하지 않습니다. Bitkub은 체결·티커·호가 변경 프레임만 남깁니다 |
 | Bitso | 접속할 때마다 REST로 받은 호가 전체를 `"c":"rest_snap"`으로 넣습니다 |
-| Bybit, Polymarket | 접속할 때마다 종목·시장 목록을 `rest_meta` 줄로 넣습니다 |
+| Bybit, Polymarket, edgeX | 접속할 때마다 종목·시장 목록을 `rest_meta` 줄로 넣습니다. edgeX의 메시지는 종목을 번호로 적으므로 이 목록이 번호와 이름을 잇습니다 |
 | Bybit, OKX, Gate, MEXC 선물 | 간격을 둔 종목은 변경분 호가 대신 전체 호가 채널(`orderbook.1`, `books5` 등)을 받아 솎습니다. 그 종목의 변경분 채널은 구독하지 않거나 저장하지 않습니다 |
 | Bitget, Coinbase, Kraken 현물, KuCoin, HTX, BingX, Bitstamp, Bitvavo, Hyperliquid 등 | 변경분 호가만 있는 거래소입니다. 간격을 둔 종목의 호가는 아예 구독하지 않습니다(체결은 받음) |
 

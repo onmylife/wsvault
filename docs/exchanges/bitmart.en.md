@@ -83,6 +83,8 @@ Time and memory for the 13.5 MB of all spot channels on one core:
 | WSVault level 3 | 0.65 | 0.80 | 124 | 0.14 | 76 |
 | WSVault level 4 | 0.54 | 2.2 | 128 | 0.11 | 78 |
 | WSVault level 5 | 0.50 | 7.8 | 127 | 0.09 | 65 |
+
+Sizes and times were measured on the first 64 MiB of the [benchmark sample](../reference/samples.md) and restated in proportion for the file as it is now. Shares and memory are as measured.
 <!-- /size-table -->
 
 ## Example

@@ -72,20 +72,22 @@ Live messages stored in each format with nothing lost, measured 2026-12-31. Perc
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all channels** | 61.2 MB | 24% | 12% | 100% | 12% | 4.9% | 4.2% | 4.2% | 5.8× smaller |
-| order book | 51.3 MB | 25% | 12% | 100% | 12% | 5.4% | 4.6% | 4.6% | 5.4× smaller |
-| trades | 2.62 MB | 17% | 9.9% | 100% | 9.3% | 3.4% | 2.9% | 2.9% | 5.8× smaller |
-| ticker | 7.31 MB | 11% | 5.6% | 100% | 5.7% | 1.9% | 1.6% | 1.6% | 7.0× smaller |
+| **all channels** | 100.0 MB | 24% | 12% | 100% | 12% | 4.9% | 4.2% | 4.2% | 5.8× smaller |
+| order book | 83.8 MB | 25% | 12% | 100% | 12% | 5.4% | 4.6% | 4.6% | 5.4× smaller |
+| trades | 4.28 MB | 17% | 9.9% | 100% | 9.3% | 3.4% | 2.9% | 2.9% | 5.8× smaller |
+| ticker | 11.9 MB | 11% | 5.6% | 100% | 5.7% | 1.9% | 1.6% | 1.6% | 7.0× smaller |
 
-Time and memory for the 61.2 MB of all spot channels on one core:
+Time and memory for the 100.0 MB of all spot channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 14.9 | 0.11 | 111 | 0.04 | 323 |
-| Parquet zstd | 7.30 | 0.14 | 112 | 0.05 | 301 |
-| WSVault level 1 | 61.2 | 0.47 | 202 | 0.28 | 184 |
-| WSVault level 2 | 7.08 | 1.3 | 163 | 0.33 | 184 |
-| WSVault level 3 | 3.02 | 4.1 | 459 | 0.45 | 382 |
-| WSVault level 4 | 2.58 | 26.4 | 464 | 0.53 | 383 |
-| WSVault level 5 | 2.58 | 30.0 | 492 | 0.61 | 383 |
+| Parquet default (snappy) | 24.4 | 0.17 | 111 | 0.07 | 323 |
+| Parquet zstd | 11.9 | 0.23 | 112 | 0.09 | 301 |
+| WSVault level 1 | 100 | 0.77 | 202 | 0.46 | 184 |
+| WSVault level 2 | 11.6 | 2.1 | 163 | 0.54 | 184 |
+| WSVault level 3 | 4.94 | 6.7 | 459 | 0.73 | 382 |
+| WSVault level 4 | 4.21 | 43.2 | 464 | 0.87 | 383 |
+| WSVault level 5 | 4.21 | 49.0 | 492 | 1.00 | 383 |
+
+Sizes and times were measured on the first 64 MiB of the [benchmark sample](../reference/samples.md) and restated in proportion for the file as it is now. Shares and memory are as measured.
 <!-- /size-table -->

@@ -153,40 +153,42 @@ Live messages stored in each format with nothing lost, measured 2026-12-31. Perc
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **spot, all channels** | 67.1 MB | 27% | 14% | 100% | 14% | 9.2% | 6.8% | 6.8% | 4.0× smaller |
-| spot, order book | 3.29 MB | 33% | 21% | 100% | 21% | 9.3% | 8.0% | 8.0% | 4.2× smaller |
-| spot, trades | 41.5 MB | 29% | 15% | 100% | 14% | 11% | 8.8% | 8.6% | 3.3× smaller |
-| spot, funding, open interest | 13.5 MB | 18% | 9.9% | 100% | 10% | 4.4% | 3.8% | 3.8% | 4.7× smaller |
-| spot, candles | 8.65 MB | 16% | 9.8% | 100% | 9.5% | 2.8% | 2.3% | 2.3% | 7.0× smaller |
-| **perpetual, all channels** | 67.1 MB | 33% | 17% | 100% | 17% | 13% | 10% | 10.0% | 3.3× smaller |
-| perpetual, order book | 3.51 MB | 34% | 20% | 100% | 20% | 9.0% | 7.3% | 7.3% | 4.6× smaller |
-| perpetual, trades | 58.0 MB | 34% | 17% | 100% | 16% | 14% | 10% | 9.9% | 3.3× smaller |
-| perpetual, funding, open interest | 2.99 MB | 19% | 11% | 100% | 11% | 5.0% | 4.3% | 4.3% | 4.4× smaller |
-| perpetual, candles | 2.31 MB | 17% | 10% | 100% | 9.3% | 3.0% | 2.4% | 2.4% | 7.0× smaller |
+| **spot, all channels** | 100.0 MB | 27% | 14% | 100% | 14% | 9.2% | 6.8% | 6.8% | 4.0× smaller |
+| spot, order book | 4.90 MB | 33% | 21% | 100% | 21% | 9.3% | 8.0% | 8.0% | 4.2× smaller |
+| spot, trades | 61.8 MB | 29% | 15% | 100% | 14% | 11% | 8.8% | 8.6% | 3.3× smaller |
+| spot, funding, open interest | 20.2 MB | 18% | 9.9% | 100% | 10% | 4.4% | 3.8% | 3.8% | 4.7× smaller |
+| spot, candles | 12.9 MB | 16% | 9.8% | 100% | 9.5% | 2.8% | 2.3% | 2.3% | 7.0× smaller |
+| **perpetual, all channels** | 66.9 MB | 33% | 17% | 100% | 17% | 13% | 10% | 10.0% | 3.3× smaller |
+| perpetual, order book | 3.50 MB | 34% | 20% | 100% | 20% | 9.0% | 7.3% | 7.3% | 4.6× smaller |
+| perpetual, trades | 57.8 MB | 34% | 17% | 100% | 16% | 14% | 10% | 9.9% | 3.3× smaller |
+| perpetual, funding, open interest | 2.98 MB | 19% | 11% | 100% | 11% | 5.0% | 4.3% | 4.3% | 4.4× smaller |
+| perpetual, candles | 2.30 MB | 17% | 10% | 100% | 9.3% | 3.0% | 2.4% | 2.4% | 7.0× smaller |
 
-Time and memory for the 67.1 MB of all spot channels on one core:
+Time and memory for the 100.0 MB of all spot channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 18.0 | 0.10 | 130 | 0.04 | 317 |
-| Parquet zstd | 9.27 | 0.16 | 133 | 0.05 | 310 |
-| WSVault level 1 | 67.1 | 0.62 | 144 | 0.31 | 140 |
-| WSVault level 2 | 9.24 | 1.3 | 132 | 0.42 | 175 |
-| WSVault level 3 | 6.16 | 4.7 | 306 | 0.50 | 286 |
-| WSVault level 4 | 4.56 | 122.0 | 473 | 0.80 | 236 |
-| WSVault level 5 | 4.56 | 125.3 | 473 | 0.53 | 236 |
+| Parquet default (snappy) | 26.9 | 0.14 | 130 | 0.05 | 317 |
+| Parquet zstd | 13.8 | 0.24 | 133 | 0.07 | 310 |
+| WSVault level 1 | 100 | 0.92 | 144 | 0.46 | 140 |
+| WSVault level 2 | 13.8 | 2.0 | 132 | 0.63 | 175 |
+| WSVault level 3 | 9.18 | 7.0 | 306 | 0.75 | 286 |
+| WSVault level 4 | 6.80 | 181.8 | 473 | 1.2 | 236 |
+| WSVault level 5 | 6.80 | 186.7 | 473 | 0.79 | 236 |
 
-Time and memory for the 67.1 MB of all perpetual channels on one core:
+Time and memory for the 66.9 MB of all perpetual channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
 | Parquet default (snappy) | 22.4 | 0.11 | 127 | 0.04 | 315 |
 | Parquet zstd | 11.4 | 0.18 | 126 | 0.06 | 307 |
-| WSVault level 1 | 67.1 | 0.58 | 229 | 0.31 | 172 |
-| WSVault level 2 | 11.2 | 1.2 | 136 | 0.36 | 255 |
-| WSVault level 3 | 8.99 | 3.5 | 283 | 0.41 | 151 |
-| WSVault level 4 | 6.75 | 44.0 | 308 | 0.58 | 157 |
-| WSVault level 5 | 6.70 | 117.2 | 337 | 0.53 | 165 |
+| WSVault level 1 | 66.9 | 0.58 | 229 | 0.31 | 172 |
+| WSVault level 2 | 11.1 | 1.2 | 136 | 0.36 | 255 |
+| WSVault level 3 | 8.96 | 3.4 | 283 | 0.41 | 151 |
+| WSVault level 4 | 6.73 | 43.8 | 308 | 0.58 | 157 |
+| WSVault level 5 | 6.67 | 116.8 | 337 | 0.53 | 165 |
+
+Sizes and times were measured on the first 64 MiB of the [benchmark sample](../reference/samples.md) and restated in proportion for the file as it is now. Shares and memory are as measured.
 <!-- /size-table -->
 
 ## Examples

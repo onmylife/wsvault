@@ -1,6 +1,6 @@
 # 공급처와 권한
 
-59개 파서와 별도 서비스 항목을 함께 표시합니다. Kraken Futures는 Kraken 파서를 공유합니다. 구현 여부는 파서 기준이며 라이브 연결을 의미하지 않습니다. 채널 표기는 원래 피드명 또는 파서에서 쓰는 논리 이름입니다. 구독 요청을 만들기 전 개별 문서를 확인하세요.
+60개 파서와 별도 서비스 항목을 함께 표시합니다. Kraken Futures는 Kraken 파서를 공유합니다. 구현 여부는 파서 기준이며 라이브 연결을 의미하지 않습니다. 채널 표기는 원래 피드명 또는 파서에서 쓰는 논리 이름입니다. 구독 요청을 만들기 전 개별 문서를 확인하세요.
 
 unverified와 —는 확인되지 않은 권한입니다. 공개 채널이라도 재배포 허가를 뜻하지 않습니다. account는 계정, contract는 별도 계약이 필요합니다. 키 이름만 표시합니다.
 
@@ -74,6 +74,7 @@ unverified와 —는 확인되지 않은 권한입니다. 공개 채널이라도
 | [HashKey Global](../exchanges/hashkey.md) | cex_spot | implemented | trade, depth · documented | — · unverified | — · unverified |
 | [Bitrue](../exchanges/bitrue.md) | cex_spot | implemented | trade_ticker, depth_step0 · documented | — · unverified | — · unverified |
 | [NDAX](../exchanges/ndax.md) | cex_spot | implemented | SubscribeTrades, SubscribeLevel2 · documented | — · unverified | — · unverified |
+| [edgeX](../exchanges/edgex.md) | dex_perp | implemented | trades, depth, ticker.all.1s, fundingRate.all · documented | — · unverified | — · unverified |
 
 권한 확인 자료입니다. 계정 등급은 본인 계정 스트림에만 적용하며 타인의 주문 내역에 접근할 수 없습니다. VIP는 별도 대금 결제로 보장되는 권한이 아닙니다.
 
@@ -422,3 +423,4 @@ unverified와 —는 확인되지 않은 권한입니다. 공개 채널이라도
 | HashKey Global | ws_live | exchange-tos | review-required | L2 depth |
 | Bitrue | ws_live | exchange-tos | review-required | L2 depth_step0 |
 | NDAX | ws_live | exchange-tos | review-required | L2 SubscribeLevel2 |
+| edgeX | ws_live | exchange-tos | review-required | L2 depth |

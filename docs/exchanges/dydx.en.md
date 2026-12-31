@@ -141,6 +141,8 @@ Time and memory for the 62.0 MB of all perpetual channels on one core:
 | WSVault level 3 | 1.16 | 2.3 | 223 | 0.34 | 143 |
 | WSVault level 4 | 0.94 | 8.5 | 266 | 0.48 | 137 |
 | WSVault level 5 | 0.92 | 25.4 | 255 | 0.39 | 137 |
+
+Sizes and times were measured on the first 64 MiB of the [benchmark sample](../reference/samples.md) and restated in proportion for the file as it is now. Shares and memory are as measured.
 <!-- /size-table -->
 
 ## Examples

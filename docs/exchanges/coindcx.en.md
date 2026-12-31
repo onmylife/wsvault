@@ -61,19 +61,21 @@ Live messages stored in each format with nothing lost, measured 2026-12-31. Perc
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all channels** | 67.1 MB | 16% | 7.8% | 100% | 7.6% | 6.3% | 4.4% | 3.9% | 3.7× smaller |
-| order book | 31.2 MB | 19% | 9.5% | 100% | 9.3% | 8.5% | 5.2% | 5.2% | 3.6× smaller |
-| trades | 35.9 MB | 12% | 5.5% | 100% | 5.4% | 3.8% | 2.7% | 2.3% | 4.3× smaller |
+| **all channels** | 100.0 MB | 16% | 7.8% | 100% | 7.6% | 6.3% | 4.4% | 3.9% | 3.7× smaller |
+| order book | 46.5 MB | 19% | 9.5% | 100% | 9.3% | 8.5% | 5.2% | 5.2% | 3.6× smaller |
+| trades | 53.5 MB | 12% | 5.5% | 100% | 5.4% | 3.8% | 2.7% | 2.3% | 4.3× smaller |
 
-Time and memory for the 67.1 MB of all spot channels on one core:
+Time and memory for the 100.0 MB of all spot channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 10.9 | 0.10 | 130 | 0.05 | 348 |
-| Parquet zstd | 5.24 | 0.16 | 126 | 0.07 | 283 |
-| WSVault level 1 | 67.1 | 0.78 | 149 | 0.44 | 141 |
-| WSVault level 2 | 5.13 | 1.7 | 167 | 0.52 | 173 |
-| WSVault level 3 | 4.25 | 1.8 | 266 | 0.36 | 218 |
-| WSVault level 4 | 2.94 | 42.5 | 305 | 0.44 | 221 |
-| WSVault level 5 | 2.59 | 111.8 | 342 | 0.48 | 222 |
+| Parquet default (snappy) | 16.2 | 0.15 | 130 | 0.07 | 348 |
+| Parquet zstd | 7.81 | 0.24 | 126 | 0.10 | 283 |
+| WSVault level 1 | 100 | 1.2 | 149 | 0.66 | 141 |
+| WSVault level 2 | 7.64 | 2.5 | 167 | 0.77 | 173 |
+| WSVault level 3 | 6.34 | 2.7 | 266 | 0.54 | 218 |
+| WSVault level 4 | 4.38 | 63.3 | 305 | 0.66 | 221 |
+| WSVault level 5 | 3.86 | 166.5 | 342 | 0.72 | 222 |
+
+Sizes and times were measured on the first 64 MiB of the [benchmark sample](../reference/samples.md) and restated in proportion for the file as it is now. Shares and memory are as measured.
 <!-- /size-table -->

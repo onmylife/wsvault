@@ -52,21 +52,23 @@ Live messages stored in each format with nothing lost, measured 2026-12-31. Perc
 
 | Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all channels** | 67.1 MB | 38% | 14% | 100% | 14% | 4.7% | 4.1% | 4.0% | 9.3× smaller |
-| order book | 50.3 MB | 40% | 14% | 100% | 14% | 5.2% | 4.5% | 4.5% | 9.0× smaller |
-| trades | 16.8 MB | 22% | 12% | 100% | 12% | 2.9% | 2.2% | 2.2% | 9.8× smaller |
+| **all channels** | 100.0 MB | 38% | 14% | 100% | 14% | 4.7% | 4.1% | 4.0% | 9.3× smaller |
+| order book | 74.9 MB | 40% | 14% | 100% | 14% | 5.2% | 4.5% | 4.5% | 9.0× smaller |
+| trades | 25.1 MB | 22% | 12% | 100% | 12% | 2.9% | 2.2% | 2.2% | 9.8× smaller |
 
-Time and memory for the 67.1 MB of all spot channels on one core:
+Time and memory for the 100.0 MB of all spot channels on one core:
 
 | Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 25.7 | 0.19 | 124 | 0.07 | 373 |
-| Parquet zstd | 9.42 | 0.22 | 125 | 0.07 | 348 |
-| WSVault level 1 | 67.1 | 0.73 | 290 | 0.33 | 204 |
-| WSVault level 2 | 9.41 | 1.6 | 210 | 0.50 | 227 |
-| WSVault level 3 | 3.13 | 4.1 | 530 | 0.56 | 420 |
-| WSVault level 4 | 2.76 | 8.2 | 422 | 0.52 | 307 |
-| WSVault level 5 | 2.69 | 28.7 | 399 | 0.44 | 309 |
+| Parquet default (snappy) | 38.4 | 0.28 | 124 | 0.10 | 373 |
+| Parquet zstd | 14.0 | 0.33 | 125 | 0.10 | 348 |
+| WSVault level 1 | 100 | 1.1 | 290 | 0.49 | 204 |
+| WSVault level 2 | 14.0 | 2.4 | 210 | 0.75 | 227 |
+| WSVault level 3 | 4.67 | 6.1 | 530 | 0.83 | 420 |
+| WSVault level 4 | 4.11 | 12.2 | 422 | 0.77 | 307 |
+| WSVault level 5 | 4.01 | 42.8 | 399 | 0.66 | 309 |
+
+Sizes and times were measured on the first 64 MiB of the [benchmark sample](../reference/samples.md) and restated in proportion for the file as it is now. Shares and memory are as measured.
 <!-- /size-table -->
 
 ## Example

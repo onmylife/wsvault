@@ -95,7 +95,7 @@ The collector does not rewrite a message. The text under `m` is the frame as the
 | Upbit, Bithumb | JSON sent in binary frames is stored as text. The short field names (`ty`, `cd`) are the `SIMPLE` format the collector asks for: the exchange sends them so |
 | Bitkub, Indodax | A frame of several lines becomes one row a line (same time). `global.ticker` lines are not stored. For Bitkub only trade, ticker and book-change frames are kept |
 | Bitso | At every connection the whole book fetched over REST is added as `"c":"rest_snap"` |
-| Bybit, Polymarket | At every connection the instrument or market list is added as `rest_meta` rows |
+| Bybit, Polymarket, edgeX | At every connection the instrument or market list is added as `rest_meta` rows. edgeX's channels name a contract by number, and this list ties numbers to names |
 | Bybit, OKX, Gate, MEXC futures | For a symbol with an interval, a whole-book channel (`orderbook.1`, `books5`, …) is taken and thinned instead of the book changes, which are then not subscribed or not stored for that symbol |
 | Bitget, Coinbase, Kraken spot, KuCoin, HTX, BingX, Bitstamp, Bitvavo, Hyperliquid and others | These offer book changes only. For a symbol with an interval the book is not subscribed at all (trades are) |
 
