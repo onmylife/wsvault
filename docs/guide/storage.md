@@ -79,6 +79,8 @@ wsvault library gather --years --max-gb 8 # 파일 하나의 한도 (기본 4 GB
 | 분기 | 반기를 둘로 | `binance_spot_2023Q3_candle_1m.wsvault` |
 | 분기도 넘음 | 달 파일 그대로 | `binance_spot_202405_candle_1m.wsvault` |
 
+종목이 아주 많은 일봉처럼 구성 파일이 많으면 용량이 한도에 못 미쳐도 더 작은 단위로 나눕니다. 파일 하나의 목차에 한도가 있기 때문입니다.
+
 먼저 `gather`로 달 파일을 만든 뒤에 `gather --years`를 실행하세요. 나중에 받은 달은 다음 실행 때 그 파일에 더해지고,
 여러 해를 담은 파일은 다음 해가 들어갈 자리가 있으면 그 해까지 넓어집니다.
 

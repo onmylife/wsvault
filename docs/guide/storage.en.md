@@ -82,6 +82,9 @@ whose file stays within `--max-gb` is chosen.
 | A quarter | the half in two | `binance_spot_2023Q3_candle_1m.wsvault` |
 | Not even a quarter | the month files stay | `binance_spot_202405_candle_1m.wsvault` |
 
+Where there are very many members, as with daily candles of thousands of symbols, a smaller unit is chosen although
+the bytes would fit: the list of blocks and members of one file has a limit too.
+
 Run `gather` first to make the month files, then `gather --years`. A month taken later goes into its file at the next
 run, and a file of several years takes the next year while that fits.
 
