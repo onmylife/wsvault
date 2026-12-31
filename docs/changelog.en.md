@@ -27,6 +27,7 @@ writers. Archives of all earlier versions are read as before.
   symbol lists with thinning, and market data screens. See [Hub operations](integration/hub.md).
 - **REST data:** `sources` collects notices, indicators and the like on a schedule. See [Collector
   spec](guide/collector-spec.md#rest-sources).
+- **Candles are read several times faster:** `get` reads the rows once, finds files through an index of symbols and no longer opens the neighbouring months. Candles an exchange offers for download are read from the downloads only (`--source all` reads collected files too). See [Finding and reading](guide/reading.md).
 - **Joining small files:** `library gather` joins candle files kept per symbol into one a month, and with `--years` the months of finished years into quarters, halves, a year or several years; files of small blocks, as daily and hourly candles, are then written anew and shrink further. See [Spreading storage
   over places](guide/storage.md).
 - **Storage places:** `library shelve` moves finished months to another drive or Google Drive. See [Spreading storage

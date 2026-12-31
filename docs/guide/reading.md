@@ -52,7 +52,7 @@ wsvault get hyperliquid trade cash:TSLA 2026-07-02         # Hyperliquid는 기�
 |---|---|
 | `--plan` | 읽지 않고, 무엇을 읽고 무엇을 받게 되는지만 JSON으로 알려 줍니다. 종목을 `A,B,C`나 `@파일`로 여럿 줄 수 있고, 종목마다 `held`, `can_download`, `nothing_there`, `cannot` 중 하나로 답합니다. |
 | `--fetch` | 없는 것 가운데 받을 수 있는 것을 먼저 받은 뒤 읽습니다. |
-| `--source` | `auto`(기본), `live`(수집한 것만), `archive`(받은 것만), `all`(둘 다, 겹치는 것 포함) |
+| `--source` | `auto`(기본), `live`(수집한 것만), `archive`(받은 것만), `all`(둘 다, 겹치는 것 포함). 거래소가 내려받기를 제공하는 캔들은 `auto`에서 받은 것만 읽습니다. 수집 파일에는 모든 종목의 모든 채널이 섞여 있어 한 종목의 캔들을 찾는 데 오래 걸리기 때문입니다. 아직 받지 않은 기간은 `--fetch`로 받거나 `--source all`로 수집 파일까지 읽으세요. |
 | `--refilled` | 수집이 끊긴 동안을 나중에 REST로 다시 받은 체결도 냅니다(`is_backfill: true`). `read`에서는 `--include-backfill`입니다. |
 | `--limit`, `-j` | 레코드 수, 동시에 푸는 블록 수(기본 3) |
 

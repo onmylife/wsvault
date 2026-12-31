@@ -51,7 +51,7 @@ wsvault get hyperliquid trade cash:TSLA 2026-07-02         # Hyperliquid default
 |---|---|
 | `--plan` | does not read; says as JSON what would be read and downloaded. Takes several symbols (`A,B,C` or `@file`) and answers `held`, `can_download`, `nothing_there` or `cannot` for each. |
 | `--fetch` | downloads what is missing and can be had, then reads |
-| `--source` | `auto` (default), `live` (collected only), `archive` (downloaded only), `all` (both, repeats included) |
+| `--source` | `auto` (default), `live` (collected only), `archive` (downloaded only), `all` (both, repeats included). Candles an exchange offers for download are read from the downloads only under `auto`: collected files hold every channel of every symbol, so finding one symbol's candles in them takes long. For a period not downloaded yet use `--fetch`, or `--source all` to read the collected files too. |
 | `--refilled` | also trades asked for later over REST where the collection had a hole (`is_backfill: true`); `--include-backfill` in `read` |
 | `--limit`, `-j` | number of records, blocks decoded at once (default 3) |
 
