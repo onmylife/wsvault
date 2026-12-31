@@ -85,6 +85,13 @@ whose file stays within `--max-gb` is chosen.
 Where there are very many members, as with daily candles of thousands of symbols, a smaller unit is chosen although
 the bytes would fit: the list of blocks and members of one file has a limit too.
 
+**Daily candles shrink to less than half.** A month of daily candles is some thirty rows, so one member's entry in the
+file's list (about 250 bytes) weighs as much as its rows. Where the list is a twentieth of the file or more, `--years`
+writes the months of a symbol that follow each other as one member. The bytes of the downloaded CSV files stay as they
+are, one month after the other, and the name tells the first and the last month
+(`…_20250101T000000Z-20251201T000000Z_candle_1d_BTCUSDT.csv.data`). The SHA-256 of the whole replaces those of the
+single months. Binance spot, daily, nine years: 155 MB became 70 MB, and one symbol is read as fast as before.
+
 Run `gather` first to make the month files, then `gather --years`. A month taken later goes into its file at the next
 run, and a file of several years takes the next year while that fits.
 
