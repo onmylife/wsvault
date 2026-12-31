@@ -11,7 +11,7 @@ rows and the catalog their rows, times and coverage (`parser_version: 0`).
     those rows. `pack` stores every original message 100% losslessly, and `unpack` and `read --raw`
     restore it byte for byte.
 
-## Normalized (60)
+## Normalized (61)
 
 T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ option trades only, as `option_trade` · ² downloaded historical candles only
 
@@ -77,6 +77,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ op
 | [Toobit](toobit.md) | spot | ✓ |  |  | ✓ |  |  |
 | [WEEX](weex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
 | [edgeX](edgex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
+| [Bullish](bullish.md) | spot, perp | ✓ |  | ✓ | ✓ | ✓ |  |
 
 A ✓ means some channel of the exchange gives that record, not that every market does; each page lists the channels, the
 field mapping and the known limits.
