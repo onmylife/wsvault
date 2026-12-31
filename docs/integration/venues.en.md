@@ -1,6 +1,6 @@
 # Venues and access
 
-The 61 parsers include Kraken Futures under Kraken. A separate row describes that service. Implemented means a parser exists. Channel labels include logical parser names. Check the linked documentation before sending subscription messages.
+The 62 parsers include Kraken Futures under Kraken. A separate row describes that service. Implemented means a parser exists. Channel labels include logical parser names. Check the linked documentation before sending subscription messages.
 
 Unverified or — indicates unknown access. Public access does not grant redistribution rights. Account and contract tiers require registration or a separate agreement. Only field names are listed.
 
@@ -76,6 +76,7 @@ Unverified or — indicates unknown access. Public access does not grant redistr
 | [NDAX](../exchanges/ndax.md) | cex_spot | implemented | SubscribeTrades, SubscribeLevel2 · documented | — · unverified | — · unverified |
 | [edgeX](../exchanges/edgex.md) | dex_perp | implemented | trades, depth, ticker.all.1s, fundingRate.all · documented | — · unverified | — · unverified |
 | [Bullish](../exchanges/bullish.md) | cex_spot | implemented | anonymousTrades, l2Orderbook, tick · documented | — · unverified | — · unverified |
+| [Extended](../exchanges/extended.md) | dex_perp | implemented | publicTrades, orderbooks, funding, prices/mark, prices/index · documented | — · unverified | — · unverified |
 
 Account tiers refer to the authenticated account only. VIP eligibility is not guaranteed by purchasing a subscription.
 
@@ -426,3 +427,4 @@ Official files carry official_archive separately. WSVault marks Binance archive 
 | NDAX | ws_live | exchange-tos | review-required | L2 SubscribeLevel2 |
 | edgeX | ws_live | exchange-tos | review-required | L2 depth |
 | Bullish | ws_live | exchange-tos | review-required | L2 l2Orderbook |
+| Extended | ws_live | exchange-tos | review-required | L2 orderbooks |
