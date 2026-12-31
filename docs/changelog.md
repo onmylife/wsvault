@@ -25,7 +25,7 @@
   더했습니다. [통합 허브](integration/hub.md) 참고.
 - **REST 자료:** `sources`가 공지와 지표 같은 자료를 정해진 주기로 모읍니다. [수집기 규격](guide/collector-spec.md#rest-sources) 참고.
 - **작은 파일 합치기:** `library gather`가 종목별로 흩어진 캔들 파일을 달마다 하나로 합치고, `--years`로 끝난 해를
-  분기·반기·한 해·여러 해 단위로 더 묶습니다.
+  분기·반기·한 해·여러 해 단위로 더 묶습니다. 이때 일봉·1시간봉처럼 블록이 작은 파일은 다시 싸서 더 줄입니다.
   [작은 파일 합치기](guide/storage.md) 참고.
 - **보관 위치:** `library shelve`가 끝난 달을 다른 드라이브나 Google Drive로 옮깁니다. [보관 위치 나누기](guide/storage.md) 참고.
 
