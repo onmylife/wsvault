@@ -38,11 +38,26 @@ Web Backfill Studio queues daily selections for a mounted volume. Run the backfi
 |---|---|
 | Fleet monitor | state of nodes and venues, sockets, disk, pieces waiting; settings and deployment |
 | Market data | notices, listings, warnings, yields, exchanges, markets, market trends, and the list of what is collected |
-| Data management | what each data folder holds, from when to when |
-| Data inventory | data and gaps by day |
-| Venues & keys | channels, sockets and credentials per venue |
+| Data management | original size, size now, compression level and period of every dataset; a summary by level; compress a chosen dataset to level 4 or 5 |
+| Data inventory | which data of which period is held at what size (three charts); data and gaps by day |
+| Venues & keys | the live streams each collector receives and over how many connections; credentials |
 | Storage & sync | where each venue is kept, transfer rules, thresholds for direct sending |
-| Web backfill | requests for historical downloads |
+| Web backfill | the exchanges' published files of past days: choose → preview (counts, downloads nothing) → queue (starts downloading) |
+
+The light theme is the default; the button at the top right switches to the dark one. Tables sort by a click on a column
+header, and rows that open carry a chevron. The left menu shrinks to icons on a narrow window and opens from a button on
+a narrower one.
+
+**The level summary of Data management** lists L1 to L5, then other codecs (zstd), the old format, and data not packed
+yet. **Old format (level not recorded)** is data that is compressed but whose blocks carry no level number (made before
+levels were recorded, or with a codec chosen by hand). Packing it again at level 4 or 5 gives it a number.
+
+**Compressing from the screen.** `Compress` on the row of an archive dataset shows the dataset, its place, its size and
+levels now and the target level (4 or 5), and asks for confirmation. The `pull` agent of the computer that holds the
+place does the work one file at a time, by the same path as `wsvault upgrade`: the new file is written beside the old
+one, decoded in full and compared with the original, and only then put in its place. A file already at the level, one
+being written, and one changed within the last hour are passed over. On a place that is not connected, on a protected
+folder of originals, and where the agent is an older one that does not know this work, the button is off and says why.
 
 **Market data** shows summaries, not the originals. Run `wsvault sources views --out <agent's home>` on the PC that
 holds the data; the `pull` agent with that home sends them to the Hub every ten minutes, at most 900 KB a screen and
