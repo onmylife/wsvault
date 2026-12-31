@@ -10,7 +10,7 @@
 
 아직 없는 것: CoinEx, Coinbase Advanced Trade.
 
-## 파일 (81개) {#files}
+## 파일 (82개) {#files}
 
 | 거래소 | 시장 | 접속 | 받은 때 (UTC) | 줄 수 | 풀었을 때 | 파일 |
 |---|---|---|---|---:|---:|---|
@@ -61,6 +61,7 @@
 | [gate](../exchanges/gate.md) | 현물 |  | 2026-12-29 07:46 | 176,222 | 100 MB | [16.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/gate_spot_20261229.100mb.jsonl.zst) |
 | [gemini](../exchanges/gemini.md) | 현물 |  | 2026-12-28 23:55 | 660,512 | 100 MB | [6.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/gemini_spot_20261228.100mb.jsonl.zst) |
 | [gmocoin](../exchanges/gmocoin.md) | 현물 |  | 2026-12-29 04:00 | 60,178 | 100 MB | [4.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/gmocoin_spot_20261229.100mb.jsonl.zst) |
+| [grvt](../exchanges/grvt.md) | 무기한 |  | 2026-12-31 11:15 | 215,742 | 100 MB | [6.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/grvt_perp_20261231.jsonl.zst) |
 | [hashkey](../exchanges/hashkey.md) | 현물 |  | 2026-12-29 07:59 | 33,530 | 100 MB | [3.2 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/hashkey_spot_20261229.100mb.jsonl.zst) |
 | [htx](../exchanges/htx.md) | 무기한 |  | 2026-12-29 08:11 | 31,101 | 100 MB | [2.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/htx_perp_20261229.100mb.jsonl.zst) |
 | [htx](../exchanges/htx.md) | 현물 |  | 2026-12-29 12:51 | 137,480 | 100 MB | [7.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/htx_spot_20261229.100mb.jsonl.zst) |

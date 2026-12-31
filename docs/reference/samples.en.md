@@ -10,7 +10,7 @@ Real messages of the exchanges, one file for each exchange, market and feed vers
 
 Not here yet: CoinEx, Coinbase Advanced Trade.
 
-## Files (81) {#files}
+## Files (82) {#files}
 
 | Exchange | Market | Feed | Received (UTC) | Rows | Unpacked | File |
 |---|---|---|---|---:|---:|---|
@@ -61,6 +61,7 @@ Not here yet: CoinEx, Coinbase Advanced Trade.
 | [gate](../exchanges/gate.md) | spot |  | 2026-12-29 07:46 | 176,222 | 100 MB | [16.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/gate_spot_20261229.100mb.jsonl.zst) |
 | [gemini](../exchanges/gemini.md) | spot |  | 2026-12-28 23:55 | 660,512 | 100 MB | [6.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/gemini_spot_20261228.100mb.jsonl.zst) |
 | [gmocoin](../exchanges/gmocoin.md) | spot |  | 2026-12-29 04:00 | 60,178 | 100 MB | [4.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/gmocoin_spot_20261229.100mb.jsonl.zst) |
+| [grvt](../exchanges/grvt.md) | perp |  | 2026-12-31 11:15 | 215,742 | 100 MB | [6.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/grvt_perp_20261231.jsonl.zst) |
 | [hashkey](../exchanges/hashkey.md) | spot |  | 2026-12-29 07:59 | 33,530 | 100 MB | [3.2 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/hashkey_spot_20261229.100mb.jsonl.zst) |
 | [htx](../exchanges/htx.md) | perp |  | 2026-12-29 08:11 | 31,101 | 100 MB | [2.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/htx_perp_20261229.100mb.jsonl.zst) |
 | [htx](../exchanges/htx.md) | spot |  | 2026-12-29 12:51 | 137,480 | 100 MB | [7.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/htx_spot_20261229.100mb.jsonl.zst) |
