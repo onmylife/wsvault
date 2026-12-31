@@ -1,6 +1,6 @@
 # Venues and access
 
-The 63 parsers include Kraken Futures under Kraken. A separate row describes that service. Implemented means a parser exists. Channel labels include logical parser names. Check the linked documentation before sending subscription messages.
+The 67 parsers include Kraken Futures under Kraken. A separate row describes that service. Implemented means a parser exists. Channel labels include logical parser names. Check the linked documentation before sending subscription messages.
 
 Unverified or — indicates unknown access. Public access does not grant redistribution rights. Account and contract tiers require registration or a separate agreement. Only field names are listed.
 
@@ -78,6 +78,10 @@ Unverified or — indicates unknown access. Public access does not grant redistr
 | [Bullish](../exchanges/bullish.md) | cex_spot | implemented | anonymousTrades, l2Orderbook, tick · documented | — · unverified | — · unverified |
 | [Extended](../exchanges/extended.md) | dex_perp | implemented | publicTrades, orderbooks, funding, prices/mark, prices/index · documented | — · unverified | — · unverified |
 | [GRVT](../exchanges/grvt.md) | dex_perp | implemented | v1.trade, v1.book.d, v1.ticker.d · documented | — · unverified | — · unverified |
+| [Pacifica](../exchanges/pacifica.md) | dex_perp | implemented | trades, book, prices · documented | — · unverified | — · unverified |
+| [ApeX Omni](../exchanges/apex.md) | dex_perp | implemented | recentlyTrade, orderBook200, instrumentInfo · documented | — · unverified | — · unverified |
+| [BTSE](../exchanges/btse.md) | cex_spot | implemented | tradeHistoryApi, update · documented | — · unverified | — · unverified |
+| [Coinstore](../exchanges/coinstore.md) | cex_spot | implemented | trade, depth, ticker · documented | — · unverified | — · unverified |
 
 Account tiers refer to the authenticated account only. VIP eligibility is not guaranteed by purchasing a subscription.
 
@@ -430,3 +434,7 @@ Official files carry official_archive separately. WSVault marks Binance archive 
 | Bullish | ws_live | exchange-tos | review-required | L2 l2Orderbook |
 | Extended | ws_live | exchange-tos | review-required | L2 orderbooks |
 | GRVT | ws_live | exchange-tos | review-required | L2 v1.book.d |
+| Pacifica | ws_live | exchange-tos | review-required | L2 book |
+| ApeX Omni | ws_live | exchange-tos | review-required | L2 orderBook200 |
+| BTSE | ws_live | exchange-tos | review-required | L2 update |
+| Coinstore | ws_live | exchange-tos | review-required | L2 depth |

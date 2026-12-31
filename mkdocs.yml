@@ -158,6 +158,10 @@ nav:
       - Bullish: exchanges/bullish.md
       - Extended: exchanges/extended.md
       - GRVT: exchanges/grvt.md
+      - Pacifica: exchanges/pacifica.md
+      - ApeX Omni: exchanges/apex.md
+      - BTSE: exchanges/btse.md
+      - Coinstore: exchanges/coinstore.md
   - 레퍼런스:
       - 통합 허브: integration/hub.md
       - 데이터 소비자: integration/consumer-guide.md
