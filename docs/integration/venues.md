@@ -1,6 +1,6 @@
 # 공급처와 권한
 
-62개 파서와 별도 서비스 항목을 함께 표시합니다. Kraken Futures는 Kraken 파서를 공유합니다. 구현 여부는 파서 기준이며 라이브 연결을 의미하지 않습니다. 채널 표기는 원래 피드명 또는 파서에서 쓰는 논리 이름입니다. 구독 요청을 만들기 전 개별 문서를 확인하세요.
+63개 파서와 별도 서비스 항목을 함께 표시합니다. Kraken Futures는 Kraken 파서를 공유합니다. 구현 여부는 파서 기준이며 라이브 연결을 의미하지 않습니다. 채널 표기는 원래 피드명 또는 파서에서 쓰는 논리 이름입니다. 구독 요청을 만들기 전 개별 문서를 확인하세요.
 
 unverified와 —는 확인되지 않은 권한입니다. 공개 채널이라도 재배포 허가를 뜻하지 않습니다. account는 계정, contract는 별도 계약이 필요합니다. 키 이름만 표시합니다.
 
@@ -77,6 +77,7 @@ unverified와 —는 확인되지 않은 권한입니다. 공개 채널이라도
 | [edgeX](../exchanges/edgex.md) | dex_perp | implemented | trades, depth, ticker.all.1s, fundingRate.all · documented | — · unverified | — · unverified |
 | [Bullish](../exchanges/bullish.md) | cex_spot | implemented | anonymousTrades, l2Orderbook, tick · documented | — · unverified | — · unverified |
 | [Extended](../exchanges/extended.md) | dex_perp | implemented | publicTrades, orderbooks, funding, prices/mark, prices/index · documented | — · unverified | — · unverified |
+| [GRVT](../exchanges/grvt.md) | dex_perp | implemented | v1.trade, v1.book.d, v1.ticker.d · documented | — · unverified | — · unverified |
 
 권한 확인 자료입니다. 계정 등급은 본인 계정 스트림에만 적용하며 타인의 주문 내역에 접근할 수 없습니다. VIP는 별도 대금 결제로 보장되는 권한이 아닙니다.
 
@@ -428,3 +429,4 @@ unverified와 —는 확인되지 않은 권한입니다. 공개 채널이라도
 | edgeX | ws_live | exchange-tos | review-required | L2 depth |
 | Bullish | ws_live | exchange-tos | review-required | L2 l2Orderbook |
 | Extended | ws_live | exchange-tos | review-required | L2 orderbooks |
+| GRVT | ws_live | exchange-tos | review-required | L2 v1.book.d |
