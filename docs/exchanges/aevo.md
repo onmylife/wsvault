@@ -1,6 +1,6 @@
 # Aevo
 
-아카이브와 옵션에서 쓰는 거래소 이름: `aevo` · 시장: 무기한 선물 · 심볼: `BTC-PERP` → `BTC-USDC`
+아카이브와 옵션에서 쓰는 거래소 이름: `aevo` · 시장: 무기한 선물, 옵션 · 심볼: `BTC-PERP` → `BTC-USDC`, 옵션은 `BTC-08JAN27-50000-C` 그대로
 
 ## 지원 범위
 
@@ -8,6 +8,7 @@
 |---|---|---|
 | `trades:<종목>` | trade | `price` / `amount` / `side` / `trade_id` / `created_timestamp` → price / base_qty / side / trade_id / event_ts_us |
 | `orderbook-100ms:<종목>` | orderbook (스냅샷, 그 뒤 변경분) | `bids` / `asks` / `checksum` / `last_updated` → bids / asks / checksum / event_ts_us |
+| `book-ticker:<자산>:OPTION` | bbo (옵션마다 하나) | `bid.price` / `bid.amount` / `ask.price` / `ask.amount` / `timestamp` → bid_px / bid_qty / ask_px / ask_qty / event_ts_us |
 
 변환하지 않는 메시지도 원본은 그대로 보관되며 `read --raw`로 볼 수 있습니다. 필드의 뜻은 [Canonical 스키마](../spec/canonical.md)에 있습니다.
 
@@ -15,6 +16,16 @@
 ## 실제 메시지 예
 
 수집기가 저장한 행과, 그 행에서 `wsvault read`가 내는 첫 레코드입니다. 긴 목록은 잘랐고(`… N more`), 레코드에서 `null`인 필드는 뺐습니다.
+
+**옵션 · bbo**
+
+```json
+{"r":1798769279404,"us":1798769279404457,"v":"aevo","c":"option","m":{"channel":"book-ticker:SOL:OPTION","data":{"timestamp":"1798769279405566388","tickers":[{"instrument_id":"159939","instrument_name":"SOL-01JAN27-61-C","instrument_type":"OPTION","bid":{},"ask":{}}]}}}
+```
+
+```json
+{"record_type":"bbo","exchange":"aevo","market_type":"option","symbol":"SOL-01JAN27-61-C","raw_symbol":"SOL-01JAN27-61-C","recv_ts_ns":1798769279404457000,"event_ts_us":1798769279405566,"recv_seq":0,"sub_idx":0}
+```
 
 **무기한 · trade**
 
@@ -46,12 +57,14 @@
 - 호가는 구독하면 전체가 한 번 오고(`type`이 `snapshot`, `checksum` 있음) 그 뒤로 변경분(`update`)이 옵니다. 수량 `0`은 그 가격을 지운다는 뜻입니다. 순번은 없고 변경분에는 `checksum`도 없습니다.
 - 체결은 아주 드뭅니다. 110분 동안 103종목에서 2건이었습니다. 체결 id는 거래의 해시입니다.
 - 시각은 나노초입니다. 저장하는 양은 하루 약 1.5 GB입니다(110분 동안 잰 값을 하루로 늘림). 모든 종목의 호가를 솎지 않고 저장합니다.
-- 옵션(받은 날 2,500종목)은 받지 않습니다.
+- 옵션(받은 날 2,500종목)은 종목마다 구독하지 않고 자산별 채널로 받습니다: BTC, ETH, SOL, HYPE의 `trades:<자산>`과 `book-ticker:<자산>:OPTION`을 연결 하나로 구독합니다. 옵션의 최우선 매수·매도 호가가 바뀔 때마다 오며, 한 행에 옵션 여럿이 실리기도 합니다(구독 직후의 첫 행에는 그 자산의 모든 옵션). 종목별 옵션 호가창(`orderbook-100ms`)은 받지 않습니다.
+- 옵션 쪽 저장량은 하루 약 1.6 GB입니다(40분 동안 잰 값을 하루로 늘림). 40분 동안 옵션 체결은 한 건도 없었습니다.
 
 ## 알려진 한계
 
 - 호가에 순번이 없어 `seq_*` 필드는 비어 있고, 변경분이 빠졌는지는 레코드만으로 알 수 없습니다. 스냅샷의 `checksum`은 그대로 담지만 계산 방법이 문서에 없어 검증하지 않습니다.
-- 옵션 행은 읽지 않습니다.
+- 옵션은 최우선 호가(bbo)만 있고 호가창은 없습니다. 호가와 함께 오는 그릭스와 내재 변동성(`greeks`)은 레코드에 담지 않습니다. 한쪽 호가가 없으면(`{}`) 그쪽 필드는 비어 있습니다.
+- 옵션 체결은 받은 적이 없어, 무기한 선물 체결과 같은 모양이라고 보고 `trade` 레코드(시장 `option`)로 읽습니다. 행사가·만기 같은 옵션 전용 필드는 채우지 않습니다.
 - `BTC-PERP`의 결제 통화는 종목 목록의 `quote_asset`(USDC)을 따라 `BTC-USDC`로 적습니다.
 
 ## 압축 크기와 속도
@@ -62,6 +75,8 @@
 |---|---:|---:|---:|---:|---:|---:|
 | 3 | 8.68 | 8.7% | 11.4 | 362 | 1.4 | 150 |
 | 4 | 5.84 | 5.8% | 48.7 | 409 | 1.8 | 177 |
+
+옵션 표본(2027-01-01, 94,970행, 44.9 MB, 40분 분량)은 레벨 3에서 4.8%, 레벨 4에서 4.0%였습니다.
 
 ## 예제
 

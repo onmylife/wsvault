@@ -10,10 +10,11 @@ Real messages of the exchanges, one file for each exchange, market and feed vers
 
 Not here yet: CoinEx, Coinbase Advanced Trade.
 
-## Files (94) {#files}
+## Files (95) {#files}
 
 | Exchange | Market | Feed | Received (UTC) | Rows | Unpacked | File |
 |---|---|---|---|---:|---:|---|
+| [aevo](../exchanges/aevo.md) | option |  | 2027-01-01 02:12 | 94,970 | 45 MB | [1.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/aevo_option_20270101.jsonl.zst) |
 | [aevo](../exchanges/aevo.md) | perp |  | 2026-12-31 23:45 | 267,427 | 100 MB | [7.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/aevo_perp_20270101.jsonl.zst) |
 | [apex](../exchanges/apex.md) | perp |  | 2026-12-31 12:45 | 395,772 | 100 MB | [8.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/apex_perp_20261231.jsonl.zst) |
 | [aster](../exchanges/aster.md) | perp |  | 2026-12-29 10:10 | 378,288 | 100 MB | [7.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/aster_perp_20261229.100mb.jsonl.zst) |

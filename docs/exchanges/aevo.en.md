@@ -1,6 +1,6 @@
 # Aevo
 
-Exchange name in archives and options: `aevo` · Markets: perpetual futures · Symbols: `BTC-PERP` → `BTC-USDC`
+Exchange name in archives and options: `aevo` · Markets: perpetual futures, options · Symbols: `BTC-PERP` → `BTC-USDC`; options stay as `BTC-08JAN27-50000-C`
 
 ## Support matrix
 
@@ -8,6 +8,7 @@ Exchange name in archives and options: `aevo` · Markets: perpetual futures · S
 |---|---|---|
 | `trades:<instrument>` | trade | `price` / `amount` / `side` / `trade_id` / `created_timestamp` → price / base_qty / side / trade_id / event_ts_us |
 | `orderbook-100ms:<instrument>` | orderbook (snapshot, then changes) | `bids` / `asks` / `checksum` / `last_updated` → bids / asks / checksum / event_ts_us |
+| `book-ticker:<asset>:OPTION` | bbo (one an option) | `bid.price` / `bid.amount` / `ask.price` / `ask.amount` / `timestamp` → bid_px / bid_qty / ask_px / ask_qty / event_ts_us |
 
 Messages that are not converted are archived all the same; `read --raw` shows them. Field meanings: [canonical schema](../spec/canonical.md).
 
@@ -15,6 +16,16 @@ Messages that are not converted are archived all the same; `read --raw` shows th
 ## Sample messages
 
 Rows as the collector stored them, and the first record `wsvault read` gives for each. Long lists are cut (`… N more`); fields that are `null` are left out of the record.
+
+**option · bbo**
+
+```json
+{"r":1798769279404,"us":1798769279404457,"v":"aevo","c":"option","m":{"channel":"book-ticker:SOL:OPTION","data":{"timestamp":"1798769279405566388","tickers":[{"instrument_id":"159939","instrument_name":"SOL-01JAN27-61-C","instrument_type":"OPTION","bid":{},"ask":{}}]}}}
+```
+
+```json
+{"record_type":"bbo","exchange":"aevo","market_type":"option","symbol":"SOL-01JAN27-61-C","raw_symbol":"SOL-01JAN27-61-C","recv_ts_ns":1798769279404457000,"event_ts_us":1798769279405566,"recv_seq":0,"sub_idx":0}
+```
 
 **perp · trade**
 
@@ -46,12 +57,14 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 - After subscribing the book comes whole once (`type` is `snapshot`, with a `checksum`), then as changes (`update`). Amount `0` removes that price. There is no sequence number, and a change carries no `checksum`.
 - Trades are very rare: 2 over 103 instruments in 110 minutes. A trade id is the hash of the transaction.
 - Times are nanoseconds. About 1.5 GB a day is stored (measured over 110 minutes, scaled to a day). Every book is stored without thinning.
-- Options (2,500 instruments on the day of the sample) are not collected.
+- Options (2,500 instruments on the day of the sample) are not subscribed one by one but through the per-asset channels: `trades:<asset>` and `book-ticker:<asset>:OPTION` for BTC, ETH, SOL and HYPE on one connection. A row comes whenever the best bid or ask of an option changes and may carry several options (the first row after subscribing carries every option of the asset). The book of a single option (`orderbook-100ms`) is not collected.
+- The option side stores about 1.6 GB a day (measured over 40 minutes, scaled to a day). No option trade came in those 40 minutes.
 
 ## Known limits
 
 - With no sequence number the `seq_*` fields are empty, and the records alone cannot show a missed change. The `checksum` of a snapshot is kept as sent but not verified: the documents do not say how it is computed.
-- Option rows are not read.
+- Options have best quotes (bbo) only, no book. The greeks and implied volatility sent with each quote (`greeks`) are not kept in the records. A missing side (`{}`) leaves its fields empty.
+- No option trade was ever received, so one is read as a `trade` record (market `option`) on the assumption that it has the shape of a perpetual trade. Fields special to options, such as strike and expiry, are not filled.
 - `BTC-PERP` is written `BTC-USDC`, after `quote_asset` (USDC) in the instrument list.
 
 ## Size and speed
@@ -62,6 +75,8 @@ A sample taken from 2026-12-31 to 2027-01-01 (267,427 rows, 100.0 MB, 94 minutes
 |---|---:|---:|---:|---:|---:|---:|
 | 3 | 8.68 | 8.7% | 11.4 | 362 | 1.4 | 150 |
 | 4 | 5.84 | 5.8% | 48.7 | 409 | 1.8 | 177 |
+
+The option sample (2027-01-01, 94,970 rows, 44.9 MB, 40 minutes) came to 4.8% at level 3 and 4.0% at level 4.
 
 ## Example
 

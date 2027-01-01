@@ -109,7 +109,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ op
 
 | Exchange | Markets | T | B | K | O | D | C |
 |---|---|---|---|---|---|---|---|
-| [Aevo](aevo.md) | perp | ✓ | ✓ |  |  |  |  |
+| [Aevo](aevo.md) | perp, option | ✓ | ✓ |  | ✓ |  |  |
 | [ApeX Omni](apex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
 | [Aster](aster.md) | perp | ✓ |  |  | ✓ | ✓ |  |
 | [dYdX v4](dydx.md) | perp | ✓ | | | ✓ | ✓ | ✓ |
