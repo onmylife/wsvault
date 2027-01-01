@@ -10,7 +10,7 @@
 
 아직 없는 것: CoinEx, Coinbase Advanced Trade.
 
-## 파일 (95개) {#files}
+## 파일 (96개) {#files}
 
 | 거래소 | 시장 | 접속 | 받은 때 (UTC) | 줄 수 | 풀었을 때 | 파일 |
 |---|---|---|---|---:|---:|---|
@@ -46,6 +46,7 @@
 | [btcmarkets](../exchanges/btcmarkets.md) | 현물 |  | 2026-12-29 08:10 | 372,933 | 100 MB | [8.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/btcmarkets_spot_20261229.100mb.jsonl.zst) |
 | [btcturk](../exchanges/btcturk.md) | 현물 |  | 2026-12-29 07:52 | 41,519 | 100 MB | [1.6 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/btcturk_spot_20261229.100mb.jsonl.zst) |
 | [btse](../exchanges/btse.md) | 무기한 |  | 2026-12-31 12:35 | 50,521 | 35 MB | [3.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/btse_perp_20261231.jsonl.zst) |
+| [btse](../exchanges/btse.md) | 무기한 |  | 2027-01-01 02:39 | 132,548 | 59 MB | [5.1 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/btse_perp_20270101.jsonl.zst) |
 | [btse](../exchanges/btse.md) | 현물 |  | 2026-12-31 12:35 | 90,759 | 100 MB | [8.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/btse_spot_20261231.jsonl.zst) |
 | [bullish](../exchanges/bullish.md) | 무기한 |  | 2026-12-31 08:46 | 10,978 | 100 MB | [1.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bullish_perp_20261231.jsonl.zst) |
 | [bullish](../exchanges/bullish.md) | 현물 |  | 2026-12-31 08:31 | 32,516 | 100 MB | [3.8 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bullish_spot_20261231.jsonl.zst) |

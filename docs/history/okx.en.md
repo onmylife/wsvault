@@ -17,6 +17,8 @@ How to download past data the exchange publishes. Live (WebSocket) collection is
 wsvault get okx 1h BTC 2026-12-01 2026-12-20 --fetch   # download what is missing, then read
 wsvault catalog backfill --venue okx --market spot --kind candle_1h --symbol BTC-USDT --start 2026-12-01 --end 2026-12-20
 wsvault catalog backfill --venue okx --market perp --kind candle_1h --symbol BTC-USDT-SWAP --start 2026-12-01 --end 2026-12-20
+wsvault catalog backfill --venue okx --market spot --kind orderbook --symbol DOT-USDT --start 2026-12-20 --end 2026-12-20
+wsvault catalog backfill --venue okx --market perp --kind orderbook --symbol DOT-USDT-SWAP --start 2026-12-20 --end 2026-12-20
 ```
 
 `--dry-run` only counts, `--all-symbols` takes every symbol. The answers are stored as received at level 4 and verified in full. Reading is described in [Finding and reading data](../guide/reading.md).
@@ -48,3 +50,5 @@ A small test (2027-01-01, one symbol, against the unpacked original). The smalle
 | perpetual futures | BTC `1m` | 4,400 | 425.3 KB | 44.0 KB | 10.3% |
 | perpetual futures | BTC `1h` | 1,400 | 143.3 KB | 21.3 KB | 14.8% |
 | perpetual futures | BTC `1d` | 400 | 42.3 KB | 8.5 KB | 20.2% |
+| spot | DOT order book, 2026-12-20 | — | 1.40 GB | 19.5 MB | 1.4% |
+| perpetual futures | DOT order book, 2026-12-20 | — | 2.15 GB | 25.3 MB | 1.2% |

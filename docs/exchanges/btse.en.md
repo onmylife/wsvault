@@ -80,7 +80,7 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 ## Size and speed
 
-A spot sample taken on 2026-12-31 (90,759 rows, 100.0 MB, 25 minutes) on one core. Percentages are the size against the original JSONL. Levels 3 and 4 were measured; at both the SHA-256 of the restored rows equalled the original's. The table is the spot sample; the perpetual sample gave 4.5% at level 3 and 3.7% at level 4 of 35.1 MB (30 minutes).
+A spot sample taken on 2026-12-31 (90,759 rows, 100.0 MB, 25 minutes) on one core. Percentages are the size against the original JSONL. Levels 3 and 4 were measured; at both the SHA-256 of the restored rows equalled the original's. The table is the spot sample; a perpetual sample of 2 hours 5 minutes taken on 2027-01-01 (132,548 rows, 59.2 MB) gave 4.2% at level 3 and 3.4% at level 4.
 
 | Level | Size (MB) | Of original | Compress (s) | Compress memory (MB) | Full read (s) | Read memory (MB) |
 |---|---:|---:|---:|---:|---:|---:|

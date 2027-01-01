@@ -17,6 +17,8 @@
 wsvault get okx 1h BTC 2026-12-01 2026-12-20 --fetch   # 없으면 받아서 바로 읽기
 wsvault catalog backfill --venue okx --market spot --kind candle_1h --symbol BTC-USDT --start 2026-12-01 --end 2026-12-20
 wsvault catalog backfill --venue okx --market perp --kind candle_1h --symbol BTC-USDT-SWAP --start 2026-12-01 --end 2026-12-20
+wsvault catalog backfill --venue okx --market spot --kind orderbook --symbol DOT-USDT --start 2026-12-20 --end 2026-12-20
+wsvault catalog backfill --venue okx --market perp --kind orderbook --symbol DOT-USDT-SWAP --start 2026-12-20 --end 2026-12-20
 ```
 
 `--dry-run`은 받지 않고 세기만 하고, `--all-symbols`는 모든 종목을 받습니다. 받은 답은 그대로 레벨 4로 저장되고 전체 검증을 거칩니다. 읽는 법은 [자료 찾고 읽기](../guide/reading.md)에 있습니다.
@@ -48,3 +50,5 @@ wsvault catalog backfill --venue okx --market perp --kind candle_1h --symbol BTC
 | 무기한 선물 | BTC `1m` | 4,400 | 425.3 KB | 44.0 KB | 10.3% |
 | 무기한 선물 | BTC `1h` | 1,400 | 143.3 KB | 21.3 KB | 14.8% |
 | 무기한 선물 | BTC `1d` | 400 | 42.3 KB | 8.5 KB | 20.2% |
+| 현물 | DOT 호가창, 2026-12-20 | — | 1.40 GB | 19.5 MB | 1.4% |
+| 무기한 선물 | DOT 호가창, 2026-12-20 | — | 2.15 GB | 25.3 MB | 1.2% |
