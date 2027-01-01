@@ -8,7 +8,7 @@
 | 2 | fast | rows as they are | zstd 3 | throughput first |
 | 3 | edge | exchange columns | zstd 3 | the collector machine (low CPU) |
 | 4 | archive (default) | exchange columns | LZMA2 or brotli, chosen per file | long-term storage |
-| 5 | cold | exchange columns | LZMA2 or brotli, chosen per lane | smallest; slowest to write |
+| 5 | cold | exchange columns, or the rows' text by context mixing | LZMA2 or brotli per lane, and also an integer context-mixing coder (codec 9); the smaller is kept | smallest; very slow to write and to read (0.1 to 0.5 MB a second) |
 
 **Exchange columns** means the rows of each exchange and stream are split into typed lanes
 (symbols, prices, quantities, times, the JSON skeleton) with stream-specific transforms such as
@@ -96,6 +96,13 @@ Of 69 markets measured 45 became smaller and none larger. `pack` turns every tra
 with the original before writing; a layout that differs is not used.
 
 **Programs older than 0.8.0 cannot read these blocks.** Update the readers first, then the writers.
+
+### Files that mix several kinds of rows
+
+Where one file holds trades, book rows and tickers together, levels 4 and 5 try the layouts for each kind of row apart
+and keep the smallest for each kind. Level 3 leaves these trials out to save time; `pack -l 3 --kinds` asks for them at
+level 3 too, for about a third more time. Over the 94 public samples level 3 came out 2.6% smaller (4.4% with
+`--kinds`) and level 4 1.5% smaller; no sample grew by more than 16 bytes.
 
 ## Threads {#threads}
 

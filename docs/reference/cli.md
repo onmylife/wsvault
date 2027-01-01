@@ -115,10 +115,13 @@ Options:
           Expert: adapter instead of the level's choice
 
       --codec <CODEC>
-          Expert: codec instead of the level's choice (raw, zstd3, zstd19, zstd22, lzma2, lzma2_text, brotli, lzma2_brotli)
+          Expert: codec instead of the level's choice (raw, zstd3, zstd19, zstd22, lzma2, lzma2_text, brotli, lzma2_brotli, cm)
 
       --block-mib <BLOCK_MIB>
           Expert: block size in MiB instead of the stream's default
+
+      --kinds
+          Try other codings for each kind of mixed rows also below level 4 (levels 4 and 5 do): smaller files for about a third more time
 
       --json
           The report is JSON either way (with `entries`: one receipt per input member); the flag is accepted for scripts that ask for it
