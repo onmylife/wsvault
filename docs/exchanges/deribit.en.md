@@ -192,11 +192,7 @@ Traps in the data:
 
 ## History
 
-- Perp candles: `get_tradingview_chart_data`, in 1m, 3m, 5m, 15m, 30m, 1h, 4h and 1d. WSVault asks from 2018-08-01 on. How many candles one answer can hold is not confirmed.
-- A daily candle starts at 08:00 UTC. Do not compare it directly with daily candles of other exchanges.
-- The answer does not name the instrument. Only the file name does.
-- Past values of the volatility index (DVOL): `get_volatility_index_data`, for BTC and ETH.
-- The option summary (`get_book_summary_by_currency`) gives only the values of the moment.
+Candles and past files that can be downloaded have a page of their own: [Deribit charts and history](../history/deribit.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

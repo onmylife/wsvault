@@ -207,8 +207,7 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 ## History
 
-- Spot candles: 1, 5, 15 and 30 minutes, 1 and 4 hours, day, week, month, 1,000 in one answer. Futures have the same kinds; a period of 1,900 candles is asked for at a time.
-- Gaps in the live spot trades can be filled from REST `aggTrades`. For BTC all 250 minutes compared agreed with the 1-minute candles (2026-12-28). These rows have no trade id and their time is cut to the second. This does not work for futures.
+Candles and past files that can be downloaded have a page of their own: [MEXC charts and history](../history/mexc.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

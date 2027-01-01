@@ -152,8 +152,7 @@
 
 ## 과거 자료
 
-- 받을 수 있는 봉: 1분, 5분, 15분, 1시간, 일. 30분, 4시간, 주, 월봉은 없습니다.
-- wsvault는 한 번에 봉 290개 길이의 기간을 요청합니다.
+내려받을 수 있는 봉과 과거 파일은 [Coinbase 차트와 과거 자료](../history/coinbase.md)에 따로 정리했습니다.
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## 압축 크기와 속도

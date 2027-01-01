@@ -206,9 +206,7 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 ## History
 
-- Candles that can be downloaded: 1, 5, 15 and 30 minutes, 1 and 4 hours, day, week (spot and perps).
-- Requests 0.35 s apart are refused with 429. wsvault sends them 0.7 s apart.
-- The answer does not name the symbol.
+Candles and past files that can be downloaded have a page of their own: [KuCoin charts and history](../history/kucoin.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

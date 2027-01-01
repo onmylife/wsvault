@@ -191,11 +191,7 @@
 
 ## 과거 자료
 
-- 무기한 봉: `get_tradingview_chart_data`. 1m, 3m, 5m, 15m, 30m, 1h, 4h, 1d가 있습니다. WSVault는 2018-08-01부터 요청합니다. 한 번에 봉을 몇 개까지 주는지는 확인 안 됨.
-- 일봉의 하루는 08:00 UTC에 시작합니다. 다른 거래소의 일봉과 바로 비교하면 안 됩니다.
-- 응답에 종목 이름이 없습니다. 이름은 파일 이름으로만 알 수 있습니다.
-- 변동성 지수(DVOL)의 과거 값: `get_volatility_index_data`. BTC와 ETH가 있습니다.
-- 옵션 요약(`get_book_summary_by_currency`)은 그 순간의 값뿐입니다.
+내려받을 수 있는 봉과 과거 파일은 [Deribit 차트와 과거 자료](../history/deribit.md)에 따로 정리했습니다.
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## 압축 크기와 속도

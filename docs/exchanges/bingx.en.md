@@ -213,9 +213,7 @@ Traps in the data:
 
 ## History
 
-- Perp candles: 1m, 3m, 5m, 15m, 30m, 1h, 4h, 1d, 1w and 1M. One answer gives 1,000, read backwards from the end. WSVault asks from 2020-01-01 on.
-- The answer does not name the symbol. Only the file name does.
-- WSVault does not download spot candles.
+Candles and past files that can be downloaded have a page of their own: [BingX charts and history](../history/bingx.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

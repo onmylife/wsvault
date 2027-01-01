@@ -73,7 +73,7 @@ answers are kept as received; `read --raw` shows them.
 | trades | binance, bybit, gate |
 | order books | okx, bybit, gate |
 
-- Markets and candle lengths per exchange are in [Venues and access](../integration/venues.md).
+- The markets and candle lengths of each exchange, what to watch out for and the stored sizes are in [Charts and history](../history/index.md).
 - Binance data carries the non-commercial mark `binance-nc`.
 - Days already asked are remembered, so a day the exchange has nothing for is not asked every time.
 - A 429 or 418 ends the download at once.

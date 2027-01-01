@@ -219,10 +219,7 @@ This exchange has more than one version of its feed. The same kind of record is 
 
 ## History
 
-- Only spot candles can be downloaded: 1, 5, 15 and 30 minutes, 1 and 4 hours, day, week.
-- Only the newest 720 candles are given, which is 12 hours of 1-minute candles. No end time can be asked for, so older candles cannot be had this way.
-- The last candle is not finished yet.
-- Candles name pairs otherwise than the live feed: old pairs have a letter before the coin and the money (`XXBTZUSD`, `XETHXXBT`), the others are written in one word (`XBTUSDT`, `ADAUSD`); bitcoin is `XBT` and dogecoin `XDG`. Since the 0.8.0 development version all are read and found as `BTC-USD`, `BTC-USDT` and so on.
+Candles and past files that can be downloaded have a page of their own: [Kraken charts and history](../history/kraken.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

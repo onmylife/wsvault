@@ -286,10 +286,7 @@ Traps in the data:
 
 ## History
 
-- Spot and perp candles: 1m, 5m, 15m, 30m, 1h, 4h, 1d, 1w and 1M. One answer gives 1,000, oldest first. WSVault asks from 2013-04-01 on.
-- Asking too often brings 429 (seen 2026-12-26), so WSVault leaves 2.2 seconds between requests. The documents say 10–90 requests a minute, depending on the kind.
-- The answer does not name the symbol. Only the file name does. A perp is written there as `BTCF0_USTF0`.
-- Past sizes of margin longs and shorts are available too (`pos.size` of `stats1`). `tickers?symbols=ALL` gives only the values of the moment.
+Candles and past files that can be downloaded have a page of their own: [Bitfinex charts and history](../history/bitfinex.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

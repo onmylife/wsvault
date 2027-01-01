@@ -78,6 +78,9 @@ plugins:
             온체인 (탈중앙): On-chain
             예측 시장: Prediction markets
             한국: Korea
+            차트와 과거 자료: Charts and history
+            글로벌: Global
+            미국: United States
             레퍼런스: Reference
             데이터 소비자: Consumer guide
             공급처와 권한: Venues and access
@@ -182,6 +185,30 @@ nav:
           - Pacifica: exchanges/pacifica.md
       - 예측 시장:
           - Polymarket: exchanges/polymarket.md
+  - 차트와 과거 자료:
+      - 개요: history/index.md
+      - 한국:
+          - 업비트: history/upbit.md
+          - 빗썸: history/bithumb.md
+          - 코인원: history/coinone.md
+          - 코빗: history/korbit.md
+      - 글로벌:
+          - 바이낸스: history/binance.md
+          - BingX: history/bingx.md
+          - Bitfinex: history/bitfinex.md
+          - Bitget: history/bitget.md
+          - Bybit: history/bybit.md
+          - Deribit: history/deribit.md
+          - Gate: history/gate.md
+          - HTX: history/htx.md
+          - KuCoin: history/kucoin.md
+          - MEXC: history/mexc.md
+          - OKX: history/okx.md
+      - 미국:
+          - Coinbase: history/coinbase.md
+          - Kraken: history/kraken.md
+      - 온체인 (탈중앙):
+          - Hyperliquid: history/hyperliquid.md
   - 레퍼런스:
       - 통합 허브: integration/hub.md
       - 데이터 소비자: integration/consumer-guide.md

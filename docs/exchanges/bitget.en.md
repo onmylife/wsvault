@@ -205,10 +205,7 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 ## History
 
-- Candles that can be downloaded: 1, 5, 15 and 30 minutes, 1 and 4 hours, day, week, month (spot and perps). One answer gives 200.
-- Requests 0.35 s apart get the connection cut without any refusal message. wsvault sends them 0.5 s apart.
-- Daily spot candles begin at 16:00 UTC; daily perp candles are taken with days from 00:00 UTC. Do not compare the two by date.
-- The exchange has a page for downloading past trades. Whether it can be used automatically is not confirmed.
+Candles and past files that can be downloaded have a page of their own: [Bitget charts and history](../history/bitget.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

@@ -232,13 +232,7 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 ## History
 
-- The public archive `data.binance.vision` holds files. Trades of spot and USDⓈ-M come one file a day, candles (1, 5 and 15 minutes, 1 and 4 hours, day, week, month) one file a month. Where a monthly file is missing, daily files are used.
-- The oldest candles are from 2017. Months before a listing answer 404, so read the file listing first.
-- Delisted symbols stay in the archive (`XMRUSDT`, `SRMUSDT`, `MCOBTC`).
-- Some monthly files are 0 bytes long.
-- Listings read too fast answer 503 `Slow Down`. wsvault waits 15 s and doubles the wait each time.
-- Open interest and long/short ratios of perps are in daily files with 5-minute steps (`metrics`). REST gives only the latest 30 days.
-- The archive has no past liquidations. What is not collected live is lost.
+Candles and past files that can be downloaded have a page of their own: [Binance charts and history](../history/binance.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

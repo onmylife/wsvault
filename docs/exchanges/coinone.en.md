@@ -117,12 +117,7 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 ## History
 
-- Candles that can be downloaded: 1, 3, 5, 15 and 30 minutes, 1 and 4 hours, day, week, month. One answer gives 200.
-- The documented limit is 1,200 requests a minute.
-- The answer does not name the coin. Keep a note of which request it belongs to.
-- The last candle is not finished yet.
-- A coin that was listed again returns the candles from before the delisting and from after it as one series, with nothing in between (PayCoin: none from 2023-04-24 to 2024-04-18).
-- Some old weekly candles begin on a Thursday (996 of them).
+Candles and past files that can be downloaded have a page of their own: [Coinone charts and history](../history/coinone.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

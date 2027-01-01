@@ -142,14 +142,7 @@ What the built-in collector (`wsvault-crawler`) does, and behaviour that was see
 
 ## History
 
-- Candles that can be downloaded: 1, 3, 5, 15 and 30 minutes, 1 and 4 hours, day, week, month, year. One answer gives 200.
-- The limit is per IP. The documentation gives 10 candle requests a second; the header `Remaining-Req` tells what is left.
-- A minute without trades has no candle at all. An empty stretch is not necessarily a gap.
-- A delisted market answers 404. When a coin was renamed, the old name answers 404 and the old candles are under the new name (`MATIC`→`POL`, `EOS`→`A`, `TON`→`TOKAMAK`).
-- Swaps that were not 1:1 change the base of prices and quantities: `NPXS`→`PUNDIX` 1000:1, `MKR`→`SKY` 1:24000, `OM`→`MANTRA` 1:4.
-- Coins merged into another (`OGV`→`OGN`, `STG`→`ZRO`, `AQT`→`HPP`) may have no old candles.
-- Numbers may come in exponent form, such as `1E-8` or `0E-8`.
-- The `timestamp` of a candle can be slightly later than the end of the candle (5.5% of BTC candles, 66 ms at most).
+Candles and past files that can be downloaded have a page of their own: [Upbit charts and history](../history/upbit.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

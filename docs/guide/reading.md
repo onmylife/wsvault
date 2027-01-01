@@ -74,7 +74,7 @@ wsvault get hyperliquid trade cash:TSLA 2026-07-02         # Hyperliquid는 기�
 | 체결 | binance, bybit, gate |
 | 호가창 | okx, bybit, gate |
 
-- 거래소마다 되는 시장과 캔들 길이는 [공급처와 권한](../integration/venues.md)에 있습니다.
+- 거래소마다 되는 시장과 캔들 길이, 주의할 점, 압축 크기는 [차트와 과거 자료](../history/index.md)에 있습니다.
 - Binance 자료에는 비상업 조건 표시(`binance-nc`)가 붙습니다.
 - 한 번 물어본 날은 기억합니다. 자료가 없다고 답한 날을 매번 다시 묻지 않습니다.
 - 429나 418을 받으면 그 자리에서 멈춥니다.

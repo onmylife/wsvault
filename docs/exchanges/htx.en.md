@@ -213,9 +213,7 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 ## History
 
-- Candles that can be downloaded: 1, 5, 15 and 30 minutes, 1 and 4 hours, day, week, month.
-- Spot ignores the period asked for and always gives the newest 2,000 candles. Older spot candles cannot be had this way. Swaps accept a start and an end.
-- The last spot candle is not finished yet, and daily candles begin at 16:00 UTC.
+Candles and past files that can be downloaded have a page of their own: [HTX charts and history](../history/htx.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

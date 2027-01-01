@@ -214,9 +214,7 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 ## History
 
-- Candles that can be downloaded: 1, 5, 15 and 30 minutes, 1 and 4 hours, day, week. wsvault asks for a period of 900 candles at a time. With less than 0.5 s between requests the connection is cut.
-- `download.gatedata.org` also holds files: spot 1-minute candles, spot trades and futures funding rates by month, spot and futures order books by hour.
-- The side of downloaded spot trades is 1 = buy, 2 = sell: 19 trades of 2026-11-30 matched `side` of `/api/v4/spot/trades` by trade id. The spot order book files are the reverse: 1 = ask, 2 = bid.
+Candles and past files that can be downloaded have a page of their own: [Gate charts and history](../history/gate.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

@@ -109,10 +109,7 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 ## History
 
-- Candles that can be downloaded: 1, 5, 15 and 30 minutes, 1 and 4 hours, day, week. One answer gives 200. There are no 3-minute and no monthly candles.
-- Daily candles begin at 15:00 UTC (00:00 KST).
-- The answer does not name the market.
-- Answers hold candles from outside the period asked for: 27% of the rows when asking year by year. Filter them by time.
+Candles and past files that can be downloaded have a page of their own: [Korbit charts and history](../history/korbit.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

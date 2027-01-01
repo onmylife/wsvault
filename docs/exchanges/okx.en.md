@@ -226,11 +226,7 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 ## History
 
-- Candles that can be downloaded: 1, 3, 5, 15 and 30 minutes, 1 and 4 hours, day, week, month (spot and perps). One answer gives 100. Days, weeks and months are taken by UTC date.
-- The answer does not name the symbol.
-- Order books come as one file a day (400 levels, tar.gz) for spot and perps. From the file of 2026-08-05 on the format is a CSV with many columns.
-- Funding rates reach back only about 3 months. The documented limit is 10 requests per 2 s.
-- The BTC long/short ratio covers the latest 180 days.
+Candles and past files that can be downloaded have a page of their own: [OKX charts and history](../history/okx.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

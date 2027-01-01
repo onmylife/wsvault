@@ -142,9 +142,7 @@ Traps in the data:
 
 ## History
 
-- Perp candles: `candleSnapshot` of `POST /info`, in 1m, 3m, 5m, 15m, 30m, 1h, 4h, 1d, 1w and 1M. WSVault asks from 2023-06-01 on. How many candles one answer can hold is not confirmed.
-- Hourly funding: `fundingHistory`, up to 500 rows an answer. A request weighs 20 plus 1 for every 20 rows; the limit is 1,200 a minute per address.
-- Past open interest is not served. `metaAndAssetCtxs` gives only the value of the moment.
+Candles and past files that can be downloaded have a page of their own: [Hyperliquid charts and history](../history/hyperliquid.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

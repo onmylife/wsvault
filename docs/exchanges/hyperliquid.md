@@ -142,9 +142,7 @@
 
 ## 과거 자료
 
-- 무기한 봉: `POST /info`의 `candleSnapshot`. 1m, 3m, 5m, 15m, 30m, 1h, 4h, 1d, 1w, 1M이 있습니다. WSVault는 2023-06-01부터 요청합니다. 한 번에 봉을 몇 개까지 주는지는 확인 안 됨.
-- 시간별 펀딩: `fundingHistory`. 한 번에 500행까지 줍니다. 요청 가중치는 20에 20행마다 1을 더한 값이고, 한도는 주소마다 1분에 1,200입니다.
-- 미결제약정의 과거 값은 주지 않습니다. `metaAndAssetCtxs`로 그 순간의 값만 받을 수 있습니다.
+내려받을 수 있는 봉과 과거 파일은 [Hyperliquid 차트와 과거 자료](../history/hyperliquid.md)에 따로 정리했습니다.
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## 압축 크기와 속도

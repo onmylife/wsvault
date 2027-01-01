@@ -160,12 +160,7 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 ## History
 
-- Candles that can be downloaded: 1, 3, 5, 15 and 30 minutes, 1 and 4 hours, day, week, month. One answer gives 200. There is no yearly candle.
-- The `to` time of a request is read as KST. A UTC time is off by nine hours.
-- Daily candles begin at 15:00 UTC (00:00 KST). Daily candles back to 2019 were received; anything earlier is not confirmed.
-- The documented limit for public requests is 150 a second.
-- A delisted market answers 404. The list held 504 markets (2026-12-26).
-- Daily volumes do not add up exactly to the weekly or monthly volume.
+Candles and past files that can be downloaded have a page of their own: [Bithumb charts and history](../history/bithumb.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

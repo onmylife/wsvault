@@ -152,8 +152,7 @@ This exchange has more than one version of its feed. The same kind of record is 
 
 ## History
 
-- Candles that can be downloaded: 1, 5 and 15 minutes, 1 hour, day. There are no 30-minute, 4-hour, weekly or monthly candles.
-- wsvault asks for a period of 290 candles at a time.
+Candles and past files that can be downloaded have a page of their own: [Coinbase charts and history](../history/coinbase.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed

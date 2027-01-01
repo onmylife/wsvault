@@ -220,10 +220,7 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 ## History
 
-- Candles that can be downloaded: 1, 3, 5, 15 and 30 minutes, 1 and 4 hours, day, week, month (spot and linear), 200 in one answer. The documented limit is 600 requests per 5 s.
-- Trades come from `public.bybit.com`, one file a day (spot and perps).
-- Order books also come one file a day, with 200 levels; for perps the 500-level file is used where the 200-level one is missing.
-- The funding history gives 200 entries in one answer.
+Candles and past files that can be downloaded have a page of their own: [Bybit charts and history](../history/bybit.md).
 
 <!-- size-table: written by scripts/bench/venue_pages.py -->
 ## Size and speed
