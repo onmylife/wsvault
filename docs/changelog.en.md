@@ -5,6 +5,7 @@
 **First of all:** programs up to 0.7.1 may not read archives written by 0.8.0. Update the readers first, then the
 writers. Archives of all earlier versions are read as before.
 
+- **Level 5 is about a fifth smaller.** The rows are coded a second way (codec 9) and the smaller result is kept. On 20 samples it was 21.8% smaller on average and none grew. Writing takes about 9 times as long and reading runs at 0.1 to 0.5 MB a second. Programs older than this version cannot read such a file. Other levels and level 5 files written before are unchanged.
 - **16 more exchanges, 59 in all, are read as records:** Aster, BitMart, Bitrue, Bitunix, CoinEx, Coins.ph, DigiFinex,
   HashKey, LBank, NDAX, Orderly, Pionex, Poloniex, Polymarket, Toobit and WEEX. What was not confirmed is left empty
   ([schema](spec/canonical.md#new-venues)). BitoPro's trades and tickers are read too. Catalog `parser_version` is 8.

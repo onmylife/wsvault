@@ -29,7 +29,7 @@ level keep the received lines so that they restore to the same bytes, and that w
 | Keeping data for long | level 4 (default) | smaller than zstd Parquet in every market and every kind of data |
 | Compressing while collecting | level 3 | far less processor time than level 4, and in most markets much smaller than Parquet |
 | Bundling now, compressing later | level 1 or 2 | level 1 does not compress; level 2 is about the size of zstd Parquet |
-| Every byte counts | level 5 | the same as level 4 or a little smaller, usually for more time: try it on your data first |
+| Hardly ever read, and size is everything | level 5 | from the next version level 5 also codes the rows a second way and keeps the smaller result. On 20 samples it was 21.8% smaller on average than the earlier level 5 (0 to 49.5%). The price: about 9 times as long to write, and reading at 0.1 to 0.5 MB a second, so minutes to a quarter of an hour for 100 MB; reading one symbol still decodes a whole unit (at most 127 MiB). The level 5 figures in the tables below were measured with the earlier way |
 | Reading the same data many times in analysis tools | Parquet | much faster to write and to read, and many tools open it directly |
 
 Keeping the originals in WSVault and turning only the period in use into Parquet, from the output of `read`, gives the

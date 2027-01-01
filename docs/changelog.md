@@ -5,6 +5,7 @@
 **먼저 볼 것:** 0.8.0이 쓴 아카이브는 0.7.1 이하의 프로그램이 읽지 못할 수 있습니다. 읽는 쪽을 먼저 바꾸고 쓰는 쪽을 바꾸세요.
 이전 버전의 아카이브는 모두 그대로 읽힙니다.
 
+- **레벨 5가 약 5분의 1 더 작아집니다.** 줄을 한 번 더 다른 방식(코덱 9)으로 담아 작은 쪽을 남깁니다. 표본 20개에서 평균 21.8% 작았고 커진 것은 없습니다. 대신 담기는 약 9배 오래 걸리고 읽기는 초당 0.1~0.5 MB입니다. 이 판보다 앞선 프로그램은 그런 파일을 읽지 못합니다. 다른 레벨과 전에 쓴 레벨 5 파일은 그대로입니다.
 - **거래소 16곳을 더해 59곳을 레코드로 읽습니다:** Aster, BitMart, Bitrue, Bitunix, CoinEx, Coins.ph, DigiFinex, HashKey, LBank,
   NDAX, Orderly, Pionex, Poloniex, Polymarket, Toobit, WEEX. 확인하지 못한 값은 비워 둡니다
   ([스키마](spec/canonical.md#new-venues)). BitoPro의 체결과 티커도 읽습니다. 카탈로그 `parser_version`은 8입니다.
