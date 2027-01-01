@@ -93,7 +93,7 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 ## Collecting notes
 
 - No account. Book, trades and ticks are three different addresses, so a market needs three kinds of socket. A subscription is one JSON-RPC request for one market.
-- The only limit in the documents is "100 open connections an address without a key"; subscriptions per socket and the request rate are not given. A socket carries 50 markets and one request goes out every 0.1 seconds. 180 spot and 13 perpetual markets take 15 sockets (2026-12-31).
+- The only limit in the documents is "100 open connections an address without a key"; subscriptions per socket and the request rate are not given. A socket carries 50 markets and one request goes out every 0.1 seconds. 180 spot and 13 perpetual markets took 15 sockets (2026-12-31). Book sockets among them that held no market whose book is taken subscribed nothing; such sockets are no longer opened.
 - The server closes a connection that was idle for 5 minutes. A `keepalivePing` is sent every 60 seconds.
 - `l2Orderbook` sends the whole book (up to 200 levels a side) at every change; there is no channel of changes. All spot markets together bring about 3.7 MB a second, and the sockets that carried 50 books each were cut by the server after about two minutes. So the book is taken for the default markets only (spot BTCUSD, ETHUSD, BTCUSDC; perp BTC-USDC-PERP, ETH-USDC-PERP). Trades and ticks are taken for every market.
 - With these settings about 41 GB arrive a day (book 35, trades 4.4, ticks 2.2; 15 minutes scaled up to a day). One book socket was cut once after 14 minutes and connected again at once.

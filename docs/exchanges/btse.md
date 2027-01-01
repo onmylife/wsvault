@@ -62,7 +62,7 @@
 
 - 계정 없이 주소 네 개에 붙습니다. 체결은 `wss://ws.btse.com/ws/spot`과 `.../ws/futures`, 호가는 `wss://ws.btse.com/ws/oss/spot`과 `.../ws/oss/futures`입니다. `{"op":"subscribe","args":["tradeHistoryApi:BTC-USD"]}`, `{"op":"subscribe","args":["update:BTC-USD_0"]}` 꼴로 구독합니다.
 - 종목 목록은 `GET https://api.btse.com/spot/api/v3.2/market_summary`와 `GET https://api.btse.com/futures/api/v2.1/market_summary`로 한 번씩 읽습니다. 받은 날에는 거래 중인 현물 935개와 무기한 241개가 있었습니다. 만기가 있는 선물 4개는 받지 않습니다.
-- 문서에는 웹소켓 연결 수와 토픽 수 한도가 적혀 있지 않습니다(REST는 1초에 15회). 수집기는 소켓 하나에 100종목, 요청 하나에 토픽 20개씩 소켓 26개, 요청 64개로 받았고 거절이 없었습니다. 30초마다 글자 `ping`을 보내면 `pong`이 옵니다.
+- 문서에는 웹소켓 연결 수와 토픽 수 한도가 적혀 있지 않습니다(REST는 1초에 15회). 수집기는 소켓 하나에 100종목, 요청 하나에 토픽 20개씩 소켓 26개, 요청 64개로 받았고 거절이 없었습니다. 그 가운데 호가 소켓 9개는 호가를 받는 종목이 들지 않아 아무것도 구독하지 않았고, 지금은 그런 소켓을 열지 않습니다(소켓 17개). 30초마다 글자 `ping`을 보내면 `pong`이 옵니다.
 - 체결은 모든 종목을 받고, 호가는 시장 종류마다 기본 3종목만 받습니다(현물 `BTC-USD`, `ETH-USD`, `BTC-USDT`, 무기한 `BTCPFC`, `ETHPFC`, `SOLPFC`). 모든 종목의 호가를 2분 30초 동안 받아 보니 하루로 늘려 현물 약 230 GB, 무기한 약 32 GB였습니다.
 - 호가는 구독하면 한쪽 50단계 스냅샷이 오고 그 뒤로 변경분이 옵니다. 변경분의 `prevSeqNum`은 같은 종목 앞 행의 `seqNum`과 같습니다(받은 94,460행 모두). 수량이 `0`이면 그 가격 단계가 없어진 것이고, `bids`와 `asks`가 모두 빈 변경분도 옵니다.
 - 무기한의 체결 토픽에는 종목이 붙지 않습니다(`"topic":"tradeHistoryApi"`). 종목은 체결마다 `symbol`에 있습니다.
