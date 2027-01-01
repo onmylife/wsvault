@@ -1,6 +1,6 @@
 # Venues and access
 
-The 72 parsers include Kraken Futures under Kraken. A separate row describes that service. Implemented means a parser exists. Channel labels include logical parser names. Check the linked documentation before sending subscription messages.
+The 73 parsers include Kraken Futures under Kraken. A separate row describes that service. Implemented means a parser exists. Channel labels include logical parser names. Check the linked documentation before sending subscription messages.
 
 Unverified or — indicates unknown access. Public access does not grant redistribution rights. Account and contract tiers require registration or a separate agreement. Only field names are listed.
 
@@ -87,6 +87,7 @@ Unverified or — indicates unknown access. Public access does not grant redistr
 | [BitTrade](../exchanges/bittrade.md) | cex_spot | implemented | trade.detail, depth.step0, bbo · documented | — · unverified | — · unverified |
 | [WazirX](../exchanges/wazirx.md) | cex_spot | implemented | trades, depth · documented | — · unverified | — · unverified |
 | [One Trading](../exchanges/onetrading.md) | cex_spot | implemented | PRICE_TICKS, ORDER_BOOK, BOOK_TICKER · documented | — · unverified | — · unverified |
+| [Aevo](../exchanges/aevo.md) | dex_perp | implemented | trades, orderbook-100ms · documented | — · unverified | — · unverified |
 
 Account tiers refer to the authenticated account only. VIP eligibility is not guaranteed by purchasing a subscription.
 
@@ -448,3 +449,4 @@ Official files carry official_archive separately. WSVault marks Binance archive 
 | BitTrade | ws_live | exchange-tos | review-required | L2 depth.step0 |
 | WazirX | ws_live | exchange-tos | review-required | L2 depth |
 | One Trading | ws_live | exchange-tos | review-required | L2 ORDER_BOOK, L2 BOOK_TICKER |
+| Aevo | ws_live | exchange-tos | review-required | L2 orderbook-100ms |

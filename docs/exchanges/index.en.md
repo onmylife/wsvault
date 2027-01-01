@@ -11,9 +11,9 @@ rows and the catalog their rows, times and coverage (`parser_version: 0`).
     those rows. `pack` stores every original message 100% losslessly, and `unpack` and `read --raw`
     restore it byte for byte.
 
-## Normalized (72)
+## Normalized (73)
 
-The same 72 exchanges are listed three ways: [by kind](#by-kind) · [by country or region](#by-country) · [A to Z](#a-z). The list on the left follows the groups by kind.
+The same 73 exchanges are listed three ways: [by kind](#by-kind) · [by country or region](#by-country) · [A to Z](#a-z). The list on the left follows the groups by kind.
 
 ### By kind { #by-kind }
 
@@ -105,10 +105,11 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ op
 | [Tokocrypto](tokocrypto.md) | spot | ✓ | | ✓ | ✓ | | |
 | [WazirX](wazirx.md) | spot | ✓ | ✓ |  |  |  |  |
 
-#### On-chain (10)
+#### On-chain (11)
 
 | Exchange | Markets | T | B | K | O | D | C |
 |---|---|---|---|---|---|---|---|
+| [Aevo](aevo.md) | perp | ✓ | ✓ |  |  |  |  |
 | [ApeX Omni](apex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
 | [Aster](aster.md) | perp | ✓ |  |  | ✓ | ✓ |  |
 | [dYdX v4](dydx.md) | perp | ✓ | | | ✓ | ✓ | ✓ |
@@ -150,13 +151,13 @@ An exchange that trades mainly in a country's own currency is listed under that 
 | Mexico | [Bitso](bitso.md) |
 | Brazil | [Foxbit](foxbit.md) |
 | Global | [Backpack](backpack.md) · [Binance](binance.md) · [BingX](bingx.md) · [Bitfinex](bitfinex.md) · [Bitget](bitget.md) · [BitMart](bitmart.md) · [Bitrue](bitrue.md) · [Bitunix](bitunix.md) · [BloFin](blofin.md) · [BTSE](btse.md) · [Bullish](bullish.md) · [Bybit](bybit.md) · [CoinEx](coinex.md) · [Coinstore](coinstore.md) · [Crypto.com](cryptocom.md) · [Deribit](deribit.md) · [DigiFinex](digifinex.md) · [Gate](gate.md) · [HashKey](hashkey.md) · [Hotcoin](hotcoin.md) · [HTX](htx.md) · [KuCoin](kucoin.md) · [LBank](lbank.md) · [MEXC](mexc.md) · [OKX](okx.md) · [Phemex](phemex.md) · [Pionex](pionex.md) · [Poloniex](poloniex.md) · [Toobit](toobit.md) · [WEEX](weex.md) · [WhiteBIT](whitebit.md) |
-| On-chain | [ApeX Omni](apex.md) · [Aster](aster.md) · [dYdX v4](dydx.md) · [edgeX](edgex.md) · [Extended](extended.md) · [GRVT](grvt.md) · [Hyperliquid](hyperliquid.md) · [Lighter](lighter.md) · [Orderly](orderly.md) · [Pacifica](pacifica.md) · [Polymarket](polymarket.md) |
+| On-chain | [Aevo](aevo.md) · [ApeX Omni](apex.md) · [Aster](aster.md) · [dYdX v4](dydx.md) · [edgeX](edgex.md) · [Extended](extended.md) · [GRVT](grvt.md) · [Hyperliquid](hyperliquid.md) · [Lighter](lighter.md) · [Orderly](orderly.md) · [Pacifica](pacifica.md) · [Polymarket](polymarket.md) |
 
 ### A to Z { #a-z }
 
 | | Exchanges |
 |---|---|
-| **A** | [ApeX Omni](apex.md) · [Aster](aster.md) |
+| **A** | [Aevo](aevo.md) · [ApeX Omni](apex.md) · [Aster](aster.md) |
 | **B** | [Backpack](backpack.md) · [Binance](binance.md) · [Binance.US](binanceus.md) · [BingX](bingx.md) · [bitbank](bitbank.md) · [Bitfinex](bitfinex.md) · [bitFlyer](bitflyer.md) · [Bitget](bitget.md) · [Bithumb](bithumb.md) · [Bitkub](bitkub.md) · [BitMart](bitmart.md) · [BitoPro](bitopro.md) · [Bitrue](bitrue.md) · [Bitso](bitso.md) · [Bitstamp](bitstamp.md) · [BitTrade](bittrade.md) · [Bitunix](bitunix.md) · [Bitvavo](bitvavo.md) · [BloFin](blofin.md) · [BTC Markets](btcmarkets.md) · [BtcTurk](btcturk.md) · [BTSE](btse.md) · [Bullish](bullish.md) · [Bybit](bybit.md) |
 | **C** | [Coinbase](coinbase.md) · [Coincheck](coincheck.md) · [CoinDCX](coindcx.md) · [CoinEx](coinex.md) · [Coinone](coinone.md) · [Coins.ph](coinsph.md) · [Coinstore](coinstore.md) · [Crypto.com](cryptocom.md) |
 | **D** | [Deribit](deribit.md) · [DigiFinex](digifinex.md) · [dYdX v4](dydx.md) |

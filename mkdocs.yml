@@ -169,6 +169,7 @@ nav:
           - Tokocrypto: exchanges/tokocrypto.md
           - WazirX: exchanges/wazirx.md
       - 온체인 (탈중앙):
+          - Aevo: exchanges/aevo.md
           - ApeX Omni: exchanges/apex.md
           - Aster: exchanges/aster.md
           - dYdX: exchanges/dydx.md

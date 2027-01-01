@@ -10,10 +10,11 @@
 
 아직 없는 것: CoinEx, Coinbase Advanced Trade.
 
-## 파일 (93개) {#files}
+## 파일 (94개) {#files}
 
 | 거래소 | 시장 | 접속 | 받은 때 (UTC) | 줄 수 | 풀었을 때 | 파일 |
 |---|---|---|---|---:|---:|---|
+| [aevo](../exchanges/aevo.md) | 무기한 |  | 2026-12-31 23:45 | 267,427 | 100 MB | [7.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/aevo_perp_20270101.jsonl.zst) |
 | [apex](../exchanges/apex.md) | 무기한 |  | 2026-12-31 12:45 | 395,772 | 100 MB | [8.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/apex_perp_20261231.jsonl.zst) |
 | [aster](../exchanges/aster.md) | 무기한 |  | 2026-12-29 10:10 | 378,288 | 100 MB | [7.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/aster_perp_20261229.100mb.jsonl.zst) |
 | [backpack](../exchanges/backpack.md) | 무기한 |  | 2026-12-29 07:00 | 257,612 | 100 MB | [11.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/backpack_perp_20261229.100mb.jsonl.zst) |

@@ -9,9 +9,9 @@
     각 거래소 페이지의 '정규화 미변환'은 `read`가 그 행으로 표준 레코드를 만들지 않는다는 뜻일 뿐입니다. `pack`은
     모든 원본 메시지를 100% 무손실로 저장하고, `unpack`과 `read --raw`가 바이트 단위로 그대로 복원합니다.
 
-## 정규화 (72)
+## 정규화 (73)
 
-같은 72곳을 세 가지로 나눠 싣습니다: [종류별](#by-kind) · [국가·지역별](#by-country) · [알파벳순](#a-z). 왼쪽 목록은 종류별 묶음을 따릅니다.
+같은 73곳을 세 가지로 나눠 싣습니다: [종류별](#by-kind) · [국가·지역별](#by-country) · [알파벳순](#a-z). 왼쪽 목록은 종류별 묶음을 따릅니다.
 
 ### 종류별 { #by-kind }
 
@@ -103,10 +103,11 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | [Tokocrypto](tokocrypto.md) | spot | ✓ | | ✓ | ✓ | | |
 | [WazirX](wazirx.md) | spot | ✓ | ✓ |  |  |  |  |
 
-#### 온체인 (탈중앙) (10)
+#### 온체인 (탈중앙) (11)
 
 | 거래소 | 시장 | T | B | K | O | D | C |
 |---|---|---|---|---|---|---|---|
+| [Aevo](aevo.md) | perp | ✓ | ✓ |  |  |  |  |
 | [ApeX Omni](apex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
 | [Aster](aster.md) | perp | ✓ |  |  | ✓ | ✓ |  |
 | [dYdX v4](dydx.md) | perp | ✓ | | | ✓ | ✓ | ✓ |
@@ -148,7 +149,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | 멕시코 | [Bitso](bitso.md) |
 | 브라질 | [Foxbit](foxbit.md) |
 | 글로벌 | [Backpack](backpack.md) · [바이낸스 Binance](binance.md) · [BingX](bingx.md) · [Bitfinex](bitfinex.md) · [Bitget](bitget.md) · [BitMart](bitmart.md) · [Bitrue](bitrue.md) · [Bitunix](bitunix.md) · [BloFin](blofin.md) · [BTSE](btse.md) · [Bullish](bullish.md) · [Bybit](bybit.md) · [CoinEx](coinex.md) · [Coinstore](coinstore.md) · [Crypto.com](cryptocom.md) · [Deribit](deribit.md) · [DigiFinex](digifinex.md) · [Gate](gate.md) · [HashKey](hashkey.md) · [Hotcoin](hotcoin.md) · [HTX](htx.md) · [KuCoin](kucoin.md) · [LBank](lbank.md) · [MEXC](mexc.md) · [OKX](okx.md) · [Phemex](phemex.md) · [Pionex](pionex.md) · [Poloniex](poloniex.md) · [Toobit](toobit.md) · [WEEX](weex.md) · [WhiteBIT](whitebit.md) |
-| 온체인 | [ApeX Omni](apex.md) · [Aster](aster.md) · [dYdX v4](dydx.md) · [edgeX](edgex.md) · [Extended](extended.md) · [GRVT](grvt.md) · [Hyperliquid](hyperliquid.md) · [Lighter](lighter.md) · [Orderly](orderly.md) · [Pacifica](pacifica.md) · [Polymarket](polymarket.md) |
+| 온체인 | [Aevo](aevo.md) · [ApeX Omni](apex.md) · [Aster](aster.md) · [dYdX v4](dydx.md) · [edgeX](edgex.md) · [Extended](extended.md) · [GRVT](grvt.md) · [Hyperliquid](hyperliquid.md) · [Lighter](lighter.md) · [Orderly](orderly.md) · [Pacifica](pacifica.md) · [Polymarket](polymarket.md) |
 
 ### 알파벳순 { #a-z }
 
@@ -156,7 +157,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 
 | | 거래소 |
 |---|---|
-| **A** | [ApeX Omni](apex.md) · [Aster](aster.md) |
+| **A** | [Aevo](aevo.md) · [ApeX Omni](apex.md) · [Aster](aster.md) |
 | **B** | [Backpack](backpack.md) · [바이낸스 Binance](binance.md) · [Binance.US](binanceus.md) · [BingX](bingx.md) · [bitbank](bitbank.md) · [Bitfinex](bitfinex.md) · [bitFlyer](bitflyer.md) · [Bitget](bitget.md) · [빗썸 Bithumb](bithumb.md) · [Bitkub](bitkub.md) · [BitMart](bitmart.md) · [BitoPro](bitopro.md) · [Bitrue](bitrue.md) · [Bitso](bitso.md) · [Bitstamp](bitstamp.md) · [BitTrade](bittrade.md) · [Bitunix](bitunix.md) · [Bitvavo](bitvavo.md) · [BloFin](blofin.md) · [BTC Markets](btcmarkets.md) · [BtcTurk](btcturk.md) · [BTSE](btse.md) · [Bullish](bullish.md) · [Bybit](bybit.md) |
 | **C** | [Coinbase](coinbase.md) · [Coincheck](coincheck.md) · [CoinDCX](coindcx.md) · [CoinEx](coinex.md) · [코인원 Coinone](coinone.md) · [Coins.ph](coinsph.md) · [Coinstore](coinstore.md) · [Crypto.com](cryptocom.md) |
 | **D** | [Deribit](deribit.md) · [DigiFinex](digifinex.md) · [dYdX v4](dydx.md) |
