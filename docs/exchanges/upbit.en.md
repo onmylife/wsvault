@@ -136,7 +136,14 @@ What the built-in collector (`wsvault-crawler`) does, and behaviour that was see
 - The address is `wss://api.upbit.com/websocket/v1`. Three connections each ask for every KRW, BTC and USDT market: `trade` with `orderbook`, `ticker`, and `candle.1s`.
 - Several connections in a short time are refused with 429 (seen 2026-12-25 and 27).
 - After a drop the collector waits 1, 2, 4 s and so on, up to 5 minutes, before it connects again. After a refusal (429 and the like) it waits at least 60 s.
-- No past trades are sent after a subscription. Trades missed during a drop cannot be filled from the live connection.
+- After subscribing, each market sends only its last trade, in a row with `st` `SNAPSHOT`. The other trades missed during a drop are filled from the REST list, as follows.
+- **Missing trades are filled in.** Every ten minutes, and whenever a trade socket is opened, the collector compares the list of `GET /v1/trades/ticks` with the trades the socket brought. Trades only the list has are written as rows of the socket's shape.
+    - Filled rows carry no mark. Their fields stand in the order of the socket's rows, under the channel name of the market's socket, and their receive time is that of the REST answer. What the list does not give is left out: `tms`, the best bid and ask (`bap`, `bas`, `bbp`, `bbs`) and `st`. The inner `c` and `cp` are the direction and size of the list's `change_price`.
+    - The list reaches back 7 days, so trades of the time a collector was off are filled too. Older stretches are noted in the log and in `lists/upbit.holes.jsonl`.
+    - Markets without trades are asked less and less often, but at least once an hour. At most 2 requests a second are sent.
+    - After a power cut a filled trade can stand twice. The same trade has the same `trade_id`.
+- **`days_ago` does not count from today.** It counts back from the day of the market's last trade (seen on 2027-01-01, not documented). `USDT-XLM`, last traded on 12-31, answers `days_ago=2` with trades of 12-29. One answer holds trades of a single UTC day, and `cursor` does not go past midnight.
+- Article 5 of the Open API terms (in force since 2026-12-10, read on 2027-01-01) says that the data the API provides is the copyright of Dunamu, and forbids using, copying, distributing or changing it without permission, or using it for profit.
 - The market list comes from `/v1/market/all`: 941 markets on 2026-12-26 (KRW 308, BTC 356, USDT 277).
 - The trades received added up to 99.88% (12-15) and 99.93% (12-20) of the daily volume the exchange reports. The cause of the rest is not confirmed.
 

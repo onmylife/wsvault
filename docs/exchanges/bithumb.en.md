@@ -155,6 +155,13 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 - The address is `wss://ws-api.bithumb.com/websocket/v1`. The built-in collector asks for `trade` and `orderbook` on one connection and `ticker` on others.
 - From 2026-12-29 17:00 KST one connection may hold at most 250 `codes`, counted over `ticker`, `trade` and `orderbook` together. The collector plans for 200 and never goes above 220, so a connection for trades and books holds about 100 markets.
 - More than 10 connection requests a second bring a 429 and block the IP for 10 minutes. After a refusal the collector stays away for 600 s.
+- **Missing trades are filled in.** Every ten minutes, and whenever a trade socket is opened, the collector compares the list of `GET /v1/trades/ticks` with the trades the socket brought. Trades only the list has are written as rows of the socket's shape.
+    - Filled rows carry no mark. Their fields stand in the order of the socket's rows, under the channel name of the market's socket, and their receive time is that of the REST answer. `pcp`, `c`, `cp`, `tms` and `st` are left out. `td` and `ttm` are the list's `timestamp` in Korean time. The list's previous close differs from the socket's (116 on the socket and 136 in the list for one trade of `KRW-CC`).
+    - The list reaches back 7 days, so trades of the time a collector was off are filled too. Older stretches are noted in the log and in `lists/bithumb.holes.jsonl`.
+    - Markets without trades are asked less and less often, but at least once an hour. At most 2 requests a second are sent.
+    - After a power cut a filled trade can stand twice. The same trade has the same `trade_id`.
+- The list's `daysAgo` counts from today in Korean time. One answer runs on over midnight into the day before (seen on 2027-01-01).
+- The terms of use have not been read yet.
 - Some books have a best level with a price and the quantity `0.0000` (202 of 5,412). Such levels are left out of the record.
 - The trading day of the ticker follows KST. See [Known limits](#known-limits).
 
