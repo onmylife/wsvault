@@ -91,7 +91,7 @@ The collector does not rewrite a message. The text under `m` is the frame as the
 | MEXC spot | Sent as protobuf. The known fields are given as JSON and the whole frame is kept beside them in `protobufBase64` (the original can be rebuilt from it). `c` is `public<number>` |
 | Bitfinex | A data row carries only a channel number. Its meaning is read from the subscription answers and written in `c` as `channel:symbol` (`trades:tBTCUSD`); the answers and `hb` rows are not stored. `m` is the array as received. Files recorded before 0.8.0 have the connection's label in `c` and still hold the answers |
 | bitbank, CoinDCX, KuCoin, Lighter, BloFin, HTX, BingX | Stored as `{"p":"…","s":…,"t":…,"v":…}`, where `p` is the message as a string. bitbank and CoinDCX speak socket.io: only frames starting with `42` are kept, and that number stays in `p` |
-| HTX, BingX, BitMart, Bitrue, CoinEx, DigiFinex | Compressed frames stored unpacked |
+| HTX, BingX, BitMart, Bitrue, DigiFinex | Compressed frames stored unpacked |
 | Upbit, Bithumb | JSON sent in binary frames is stored as text. The short field names (`ty`, `cd`) are the `SIMPLE` format the collector asks for: the exchange sends them so |
 | Bitkub, Indodax | A frame of several lines becomes one row a line (same time). `global.ticker` lines are not stored. For Bitkub only trade, ticker and book-change frames are kept |
 | Bitso | At every connection the whole book fetched over REST is added as `"c":"rest_snap"` |

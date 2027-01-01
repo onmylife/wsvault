@@ -103,7 +103,7 @@ This exchange has more than one version of its feed. The same kind of record is 
     - **Each socket misses other trades.** All 5 missing from the first socket came on the second. Two sockets with the same symbols fill each other's gaps.
     - **The REST lists:** the V2 list gives past trades by time, but is to end in January 2027. The V3 list holds the latest 100 only, and at the busiest moment 100 trades passed in 17 seconds. Its id `execId` lacks the `.0` at the end of the socket's `i`.
 - **The collector checks the socket all the time.** The V3 socket is the main line; beside it the V3 REST list is asked up to 8 times a second, and trades the socket left out are filled in.
-    - **Filled rows** have the shape of the socket's rows, with the channel (`c`) `rest`. What the list does not give is left out, never made up. Each trade is written once.
+    - **Filled rows** have the shape and the channel (`c`) of the socket's rows and carry no mark. What the list does not give (the outer `ts`, `data.t` and the turnover `v`) is left out, never made up. Each trade is written once.
     - **A symbol that fell silent.** When the list has trades and the socket does not, they are filled in and that one symbol is subscribed anew.
     - **How late it is noticed.** A silence shows only after the time 60 trades take at that symbol's usual pace: 15 minutes at most, plus a few seconds of waiting for its turn. The filled trades are written that much later.
     - **Symbols that come by the list alone.** Those whose subscription is refused, or that stay silent when subscribed anew, are taken from the list: after the time 40 trades take, and at least every 90 seconds.

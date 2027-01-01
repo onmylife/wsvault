@@ -119,6 +119,16 @@ A folder the agent reports itself as a storage location is not counted again fro
    With a day (the first of a month) in `Before this day`, the time before it is cut into stretches of three months. A
    node that has finished its own part takes the latest stretch nobody has. A stretch belongs to the node that began it,
    so no month is fetched by two nodes.
+   With `How the nodes divide it` set to `one coin after the other`, the symbols are finished one by one in the order
+   given. A coin is taken from its first trade to the last day, as many of its months side by side as `At once` says. When
+   fewer are left, the next coin is begun so that the pace is used. A coin belongs to the node that began it. The screen
+   shows the finished coins, those at work with their finished months, and the order of those waiting. Write the names as
+   the exchange does (`BTC_USDT`); `wsvault catalog backfill --venue lbank --market spot --kind trade --list-symbols`
+   lists all of them.
+   With `How the nodes divide it` set to a month or three months at a time, the whole period is cut that way. Each node
+   takes the latest free stretch with every symbol, so a faster node does more. Nodes can be added to a job of stretches or coins
+   while it runs (`Add a node`) and taken out again (`Take out of the job`). The next node goes on with what the one
+   that left had begun and does not fetch again what was finished.
 3. The job is stored in the Hub. An agent with the `backfill` role asks for its part every 20 seconds or so, runs
    `wsvault catalog backfill` on its computer and reports every five seconds. It goes on after a restart of the Hub or
    the node.
@@ -165,6 +175,47 @@ Both agents run with the `backfill` role. A second agent on a computer where a c
 A file of the same name with other content is neither packed nor deleted; the agent's log says so. While the packing
 computer is off the files pile up: with `Keep free on the disk` (`--free-gb`) the job begins no new month when less is
 free, and goes on by itself once files have been taken. The details of the job show how many files wait, and their size.
+
+### Downloading by a phone's line {#tethering}
+
+A laptop that shares its public address at home with another node can download too while it has another line, by USB
+tethering or a hotspot. With Wi-Fi and USB tethering both on, **only the requests to the exchange** go by the phone; the
+Hub, gathering files and Google Drive stay on Wi-Fi. For now this works on Windows nodes only.
+
+In a job of stretches or coins, choose the node and tick `only by a line whose public address no other node has`. For a job that
+is running, open its details, tick the same box and use `Add a node`. Such a node takes one stretch or coin at a time.
+
+- **The Hub approves the line.** The node finds the public address of each network that has a gateway, and the Hub
+  approves one whose address no other node of the job has. If the address of any other node is not known, nothing is
+  downloaded and the screen says why.
+- **Public addresses are asked outside.** Only in a job with such a node, every node of that job sends a small UDP
+  question to `stun.cloudflare.com` (or `stun.l.google.com` if that does not answer) every two minutes. The Hub gets a
+  hash and not the address. The key of the hash is made anew each time the Hub starts and is stored nowhere.
+- **Every request is checked.** Right before each one, retries and the list of markets included, the node compares the
+  network (adapter, own address, gateway and its hardware address) with the approved one. If it differs or cannot be
+  read, nothing is sent and the download pauses. The sockets are bound to that line's address as well: if the cable is
+  pulled just after the check, the request fails and does not leave by another line. Such jobs use IPv4 only.
+- **A cut is no failure.** It counts as no retry and is noted as no refusal. The state becomes "waiting for tethering",
+  and the download goes on by itself from the last whole page when the line is back.
+- When the node has sent nothing for a day, the stretch or coin it had begun is free again. The next node skips the months
+  already finished, and the first one drops its unfinished months when it returns.
+- The DNS question for the exchange's name may go by the computer's default line. It does not go to the exchange.
+
+**If everything else goes by the phone too.** Windows often prefers a newly plugged network card to Wi-Fi. The program
+does not change this setting; it only says so on the screen. Correct it once:
+
+1. With tethering on, press `Win`+`R` and run `ncpa.cpl`.
+2. Right-click the USB tethering card (usually "Remote NDIS based Internet Sharing Device") and open `Properties`.
+3. `Internet Protocol Version 4 (TCP/IPv4)` → `Properties` → `Advanced`: clear `Automatic metric` and enter `500` as
+   `Interface metric`.
+4. Do the same for `Internet Protocol Version 6 (TCP/IPv6)`.
+
+In an administrator's PowerShell: find the name with `Get-NetIPInterface`, then run
+`Set-NetIPInterface -InterfaceAlias "Ethernet 3" -InterfaceMetric 500`. Another phone or USB port can appear as a new
+card and needs the same again.
+
+While the computer's default line is the phone (also when there is no Wi-Fi), [gathering files](#carry) rests and the
+files wait. To gather anyway, set `WSVAULT_CARRY_BY_PHONE=1` on the packing computer.
 
 ### Packing and measuring
 

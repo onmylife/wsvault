@@ -88,7 +88,7 @@ okx_deriv_20261216T220000Z_raw_run-1797442218226-686816.jsonl.zst
 | MEXC 현물 | 프로토버프로 옵니다. 아는 필드를 JSON으로 풀고, 받은 프레임 전체를 `protobufBase64`에 함께 넣습니다(원본은 여기서 되살릴 수 있음). `c`는 `public<번호>` |
 | Bitfinex | 데이터 줄에는 채널 번호만 있습니다. 구독 응답에서 번호의 뜻을 읽어 `c`에 `채널:종목`으로 적고(`trades:tBTCUSD`), 응답과 `hb` 줄은 저장하지 않습니다. `m`은 받은 배열 그대로입니다. 0.8.0 전 수집본은 `c`가 접속 이름이고 구독 응답 줄이 남아 있습니다 |
 | bitbank, CoinDCX, KuCoin, Lighter, BloFin, HTX, BingX | `{"p":"…","s":…,"t":…,"v":…}` 형태로 저장합니다. `p`는 메시지를 문자열로 감싼 것입니다. bitbank·CoinDCX는 socket.io라 `42`로 시작하는 프레임만 남기고 그 머리 숫자도 `p`에 들어 있습니다 |
-| HTX, BingX, BitMart, Bitrue, CoinEx, DigiFinex | 압축된 프레임을 풀어서 저장 |
+| HTX, BingX, BitMart, Bitrue, DigiFinex | 압축된 프레임을 풀어서 저장 |
 | Upbit, Bithumb | 이진 프레임으로 오는 JSON을 글자로 저장. 짧은 필드 이름(`ty`, `cd`)은 수집기가 요청한 `SIMPLE` 형식이라 거래소가 그렇게 보낸 것입니다 |
 | Bitkub, Indodax | 한 프레임에 여러 줄이 오면 줄마다 한 행으로 나눕니다(시각은 같음). `global.ticker` 줄은 저장하지 않습니다. Bitkub은 체결·티커·호가 변경 프레임만 남깁니다 |
 | Bitso | 접속할 때마다 REST로 받은 호가 전체를 `"c":"rest_snap"`으로 넣습니다 |

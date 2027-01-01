@@ -63,8 +63,8 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 ## Collecting notes
 
-- The built-in collector subscribes BTCUSDT only, on spot and futures. No symbol list is read.
-- Messages come compressed. `server.ping` goes out every 20 seconds.
+- The exchange has closed, so the built-in collector no longer connects to it. It used to subscribe BTCUSDT only, on spot and futures.
+- Messages came compressed; the collector stored them unpacked.
 
 ## Known limits
 
