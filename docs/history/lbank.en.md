@@ -32,13 +32,15 @@ wsvault catalog backfill --venue lbank --market spot --kind trade --all-symbols 
 - `--missing-only` leaves out months already taken. Use it whenever you start again.
 - To share the work between two computers, add `--shard 1/2` on one and `--shard 2/2` on the other. Symbols are divided by their names alone, so no symbol is taken twice.
 - `--partial-gb 2` begins no new month while those being downloaded take more than 2 GB. Months already begun go on, so it can grow somewhat above that. A month is about 0.3 GB a symbol, 0.9 GB for BTC and ETH.
+- `--free-gb 10` begins no new month while less than 10 GB of the disk is free, and goes on when there is room.
 - Packing at level 4 can take longer than downloading (about 0.4 MB a second on one thread). In a hurry, store with `--level 2` and raise it later in VaultHub, or with `wsvault pack FILE -o NEW_FILE -l 4`.
 - A stored month may be moved elsewhere and is not downloaded again. The days taken are noted in the library's `catalog.sqlite`, so keep that file.
 - If the exchange closes before a month is finished, `wsvault catalog store-parts` stores what was received. The file name then has `_until_` and the time of the last trade, and only whole days count as taken.
 - The months before a listing cost one request a symbol.
 
 With a Hub, [register the same work as a job](../integration/hub.md#download) under `Download`. Two nodes divide the
-symbols between them, and a node that was refused stays stopped until a person has looked.
+symbols between them; if one is refused, all stay stopped until a person has looked. The number of requests is for all
+nodes together and starts at 190. Finished months can be [gathered on another computer](../integration/hub.md#carry).
 
 ## Good to know
 

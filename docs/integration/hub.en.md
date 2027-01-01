@@ -110,10 +110,15 @@ A folder the agent reports itself as a storage location is not counted again fro
    and the request limit the exchange states.
 2. Press `New job` and set symbols, period, nodes and pace. The command each node will run and an estimate appear there.
    With several nodes the symbols are divided by name, so that no two fetch the same (`--shard`).
-   An exchange counts requests by public address. Where nodes that go out by one address would together pass the limit, the
+   The number of requests is for the whole job. The nodes at work divide it equally, and when one is done the others take
+   more. A new node begins 12 seconds after the others have confirmed a lower pace, so the total is never passed. It can be
+   changed in the job's details while it runs; nothing is started again. Where nodes that go out by one address would together pass the limit, the
    Hub refuses the job; parts of other registered jobs count too. A node that came to share an address after the job was made
    waits until the other's part is over. The Hub neither stores nor shows an address and says only which nodes share one.
    The address of a node connected through a relay cannot be known, and the form says so.
+   With a day (the first of a month) in `Before this day`, the time before it is cut into stretches of three months. A
+   node that has finished its own part takes the latest stretch nobody has. A stretch belongs to the node that began it,
+   so no month is fetched by two nodes.
 3. The job is stored in the Hub. An agent with the `backfill` role asks for its part every 20 seconds or so, runs
    `wsvault catalog backfill` on its computer and reports every five seconds. It goes on after a restart of the Hub or
    the node.
@@ -123,11 +128,43 @@ A folder the agent reports itself as a storage location is not counted again fro
 | Pause | the node ends the program at its next report; what was stored stays, and a month in progress goes on later |
 | Resume | the paused parts wait to be taken again; only what is missing is fetched |
 | Cancel | ends the job; files already downloaded are kept |
-| Clear refusal | when an exchange refuses, that part stops and never starts again by itself; someone who has looked at the reason presses this |
+| Clear refusal | when an exchange refuses one node, all nodes of the job stop and do not start again by themselves; someone who has looked at the reason presses this |
 
 A failure such as a lost connection is tried again after ten minutes, five times at most. The data goes to the node's
 `WSVAULT_DOWNLOAD_HOME`, or else to the home `wsvault catalog` uses. Update the Hub before the agents. An older agent
-does not know the question and takes no part: the job stays "queued" and the agent's other work is unchanged.
+does not know the question and takes no part: the job stays "queued" and the agent's other work is unchanged. A job with
+a total pace or stretches is given only to versions that know them. A node at such a job stops by itself when it has not
+reached the Hub for five minutes, and goes on once it does.
+
+The details of a job show what each node received from the exchange, counted as it came, compressed; the few percent that
+encryption and the line add are not in it.
+
+### Gathering downloaded months on another computer {#carry}
+
+Where the downloading computer has a small disk, another one can take the finished months, pack them at level 4 and have
+them [moved to Google Drive](../guide/storage.md).
+
+| Environment variable | Where | Meaning |
+|---|---|---|
+| `WSVAULT_CARRY_OFFER=lbank:spot:trade` | the computer that downloads | offers the finished months of this data (`exchange:market:kind`, several with commas); the agent needs `--endpoint` |
+| `WSVAULT_CARRY_TO=<library folder>` | the computer that packs | learns from the Hub which nodes offer and takes their files; one program only may write to this folder |
+| `WSVAULT_PULL_TOKEN` | both | the secret also used for collected pieces |
+
+Both agents run with the `backfill` role. A second agent on a computer where a collector or puller already runs takes `WSVAULT_NODE_BESIDE=1`, a `--node` name and a `--home` of its own; otherwise the Hub takes one computer as one node only. If the packing computer downloads too, set `WSVAULT_CARRY_OFFER` there as well; it needs no `--endpoint` for that.
+
+1. Files of months before the present one are offered ten minutes after they were written.
+2. When 1 GB or 500 files of one month have come together they are packed into one new part, and after six hours in any
+   case. Nothing is added to an existing part. Parts lie under `official_archive/<license>/<exchange>/<market>/`.
+3. The new part is decoded in full and every member is compared with the hash of its original.
+4. `library shelve` moves the part to Google Drive. In its rules `from` is this folder and `sub` is
+   `official_archive/<license>`. Run it as a scheduled job.
+5. Only when the note of the move says that Google Drive has the part is the downloader told. It reads its file again,
+   deletes it only if it is the one that was taken, and writes a line in `carried.jsonl`. The days stay known in the
+   catalog and are not downloaded again.
+
+A file of the same name with other content is neither packed nor deleted; the agent's log says so. While the packing
+computer is off the files pile up: with `Keep free on the disk` (`--free-gb`) the job begins no new month when less is
+free, and goes on by itself once files have been taken. The details of the job show how many files wait, and their size.
 
 ### Packing and measuring
 

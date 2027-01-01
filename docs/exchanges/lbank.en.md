@@ -88,7 +88,7 @@ This exchange has more than one version of its feed. The same kind of record is 
 
 ## Collecting notes
 
-- By default every trading symbol is asked. The symbol list is read again every six hours.
+- By default every trading symbol is asked. The symbol list is read from V3 REST again every six hours. On 2027-01-01 it had 1,537 symbols.
 - The address is `wss://openapi.lbank.com/wss/openapi/public` (V3), channel `spot`. A pair is written `btc_usdt`; `BTCUSDT`, as the documents have it, is refused with `symbol not found`.
 - A socket carries 90 symbols, each with `trade`, `depth` (25 levels) and `tick`; a request names 30 pairs at most. In a 50-second test such a socket was never quiet for more than 0.4 seconds (2026-12-30).
 - **The V3 socket brings nearly all trades, but not every one.** For 2 hours 18 minutes two sockets were compared with the exchange's V2 list, trade by trade (2027-01-01). Id, time, price, amount and direction of every trade received were those of the list. None came twice and none was missing from the list. Neither connection was ever cut.
@@ -101,8 +101,14 @@ This exchange has more than one version of its feed. The same kind of record is 
     - **A single symbol can fall silent.** For 22 minutes no trade of SOL came, while the 85 other symbols of that socket came complete. Watching whether the connection is alive does not show it.
     - **Some symbols are refused.** `unifi_usdt`, `ocn2_usdt`, `aimeme_usdt` and `poodl_usdt` were answered with code 1703407 (address not allowed). The REST lists do give them.
     - **Each socket misses other trades.** All 5 missing from the first socket came on the second. Two sockets with the same symbols fill each other's gaps.
-    - **Filling from REST:** the V2 list gives past trades by time and can fill everything, but is to end in January 2027. The V3 list holds the latest 100 only. At the busiest moment 100 trades passed in 17 seconds, so it must be asked more often than that to fill every gap. Its id `execId` lacks the `.0` at the end of the socket's `i`; cut that off before comparing.
-- The V2 socket brought about half of the trades, so they had to be filled up from REST. For V3 the collector does not ask REST, so the gaps above remain.
+    - **The REST lists:** the V2 list gives past trades by time, but is to end in January 2027. The V3 list holds the latest 100 only, and at the busiest moment 100 trades passed in 17 seconds. Its id `execId` lacks the `.0` at the end of the socket's `i`.
+- **The collector checks the socket all the time.** The V3 socket is the main line; beside it the V3 REST list is asked up to 8 times a second, and trades the socket left out are filled in.
+    - **Filled rows** have the shape of the socket's rows, with the channel (`c`) `rest`. What the list does not give is left out, never made up. Each trade is written once.
+    - **A symbol that fell silent.** When the list has trades and the socket does not, they are filled in and that one symbol is subscribed anew.
+    - **How late it is noticed.** A silence shows only after the time 60 trades take at that symbol's usual pace: 15 minutes at most, plus a few seconds of waiting for its turn. The filled trades are written that much later.
+    - **Symbols that come by the list alone.** Those whose subscription is refused, or that stay silent when subscribed anew, are taken from the list: after the time 40 trades take, and at least every 90 seconds.
+    - **What cannot be filled.** The V3 list holds the latest 100 trades and nothing before them. On a symbol that comes by the list alone, a burst of more than 100 trades within 90 seconds loses the earlier ones. The collector writes this to its log and counts it (`holes`); the stored rows carry no mark of it.
+    - **Lists that differ.** Most trades of `nvex_usdt` are in the V2 list only (350 of 354 in 67 minutes). Their ids have no `-`, and they come as pairs, a buy and a sell of the same price and size at almost the same moment. Neither the V3 socket nor the V3 list gives them. Of the 1,326 symbols compared with the V2 list, this was the only one.
 - After subscribing, the last 50 trades of each pair come first.
 - `{"op":"ping","ts":…}` goes out every 20 seconds. The server's own `{"op":"ping"}` is answered with `{"op":"pong"}`.
 - A socket silent for 75 seconds is opened again. Connections open one a second.
@@ -110,8 +116,9 @@ This exchange has more than one version of its feed. The same kind of record is 
 
 ## Known limits
 
-- V3 trades: `side` is always 0 (unknown). Of 4,077 trades of 12 symbols set against the quote just before them, those at or above the ask were `b` 555 times and `s` 509 times, close to half and half (2027-01-01). If it were the side that took the price, one would prevail. `isBuyerMaker` of the V3 REST list always goes with its `side`, but may be the same value written twice, so it is no evidence.
+- V3 trades: `side` is always 0 (unknown). The documents call `d` the side of the aggressor (`b` buy, `s` sell), but the values received do not fit that. Of 4,077 trades of 12 symbols set against the quote just before them, those at or above the ask were `b` 555 times and `s` 509 times, close to half and half (2027-01-01). If it were the side that took the price, one would prevail. `isBuyerMaker` of the V3 REST list always goes with its `side`, but may be the same value written twice, so it is no evidence.
 - V3 `q` of a book may repeat or skip, so it is not given as a sequence.
+- A V3 trade told by both the socket and REST is given once. The `.0` at the end of an id is cut off for the comparison.
 - The points below are about the V2 rows.
 - `side` is filled only for orders with a suffix, such as `buy_market`, `sell_ioc` or `buy_fok`. A plain `buy` or `sell` has no relation to the quote, so it is 0 (unknown).
 - The clock text `TS` is China time (UTC+8) without a zone; `read` turns it into UTC. The REST `date_ms` is used as it is.
