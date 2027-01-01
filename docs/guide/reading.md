@@ -19,6 +19,7 @@ wsvault library use  catalog/                  # 목록을 둘 폴더. 그 뒤�
 wsvault library add  archive/ --name live      # 아카이브가 있는 폴더
 wsvault library sync                           # 새 파일, 바뀐 파일, 없어진 파일만 반영
 wsvault library list                           # 등록한 폴더와 날짜
+wsvault library report                         # 거래소·자료·폴더마다 파일, 행, 용량, 레벨, 기간 (JSON)
 wsvault library find BTC                       # 어느 거래소에 무엇이 언제부터 언제까지 있나
 ```
 

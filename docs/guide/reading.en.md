@@ -19,6 +19,7 @@ wsvault library use  catalog/                  # where the list is kept; no --ho
 wsvault library add  archive/ --name live      # a folder with archives
 wsvault library sync                           # new, changed and vanished files only
 wsvault library list                           # the folders and their days
+wsvault library report                         # files, rows, size, levels and period by exchange, kind and folder (JSON)
 wsvault library find BTC                       # which exchange holds what, from when to when
 ```
 

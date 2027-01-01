@@ -37,6 +37,9 @@ wsvault catalog backfill --venue lbank --market spot --kind trade --all-symbols 
 - 거래소가 닫혀 받던 달을 끝낼 수 없으면 `wsvault catalog store-parts`로 받은 데까지 저장합니다. 파일 이름에 `_until_`과 마지막 체결의 시각이 붙고, 꽉 찬 날까지만 받은 것으로 칩니다.
 - 상장 전의 달들은 종목마다 한 번만 물어 건너뜁니다.
 
+허브를 쓰면 `받기` 화면에서 같은 일을 [작업으로 등록](../integration/hub.md#download)합니다. 노드를 둘 고르면 종목을 둘로 나눠 받고,
+거절을 받은 노드는 사람이 확인할 때까지 멈춥니다.
+
 ## 알아 둘 점
 
 - 거래소가 준 체결 하나를 글자 그대로 한 줄에 담습니다. 거래소가 준 순서이며, 번호 `tid`도 그대로 남깁니다. 답을 감싼 `msg`, `result`, `ts`는 저장하지 않습니다.

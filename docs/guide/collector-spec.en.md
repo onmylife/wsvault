@@ -138,6 +138,8 @@ wsvault sources run                                # ask once what is due, then 
 wsvault sources status                             # exit code 2 when something is late
 wsvault sources backfill fear-greed --from 2018-02-01
 wsvault read --raw BUNDLE.wsvault                  # the answers as received, one question a line
+wsvault sources list --where nature=official --where class=economy
+wsvault sources tidy                               # pack a finished month's answers together; run does this itself
 ```
 
 - Call `run` every hour. What was missed is asked from where the data ended. `--brief` ends with a one-line summary.
@@ -150,7 +152,44 @@ wsvault read --raw BUNDLE.wsvault                  # the answers as received, on
 - Keys are read from environment variables. A stored address holds only the variable's name, and a source without its
   key is off.
 - The market word of these bundles is `rest`. They have no canonical records; read them with `--raw`.
+- Answers are written smaller as they gather. At its end `run` packs a bundle together once more than 24 small pieces
+  have piled up, and the whole month once more when it is over. Rows, members and checksums stay the same, and the old
+  file is replaced only after the new one has been read back in full.
 - `sources views --out DIR` makes the summaries for the Hub's [market data screens](../integration/hub.md#screens).
+
+### Who states a value, and about what {#source-labels}
+
+Every source has a label. Nothing is added to the stored answers: the labels are a table in the program, looked up by
+the source's name, so bundles collected earlier show them too. `sources list` prints one line, `--json` everything with
+the meaning of each word.
+
+| Label | Meaning |
+|---|---|
+| `publisher`, `site` | who states the value, and where it was fetched; the two may differ (a Fed rate fetched from FRED) |
+| `dataset` | what the publisher calls it |
+| `class` | what it is about: coin, stock, fund, bond, currency, commodity, derivative, index, economy, chain, protocol, venue, company, whole market, other |
+| `venue`, `market` | the exchange and market when it is one exchange's data; the Hub shows such data under that exchange |
+| `topics` | fixed words such as funding, open interest, interest rates, notices |
+| `subject` | the field that names the thing (`at`) and the kind of identifier (`scheme`) |
+| `unit`, `currency`, `frequency` | unit, currency, how often a value comes |
+| `time` | three moments: the one the value is of (`value`), of its publication (`published`), of its receipt (`received`, always `r`); one the answer does not carry is left out |
+| `revised` | whether the publisher changes past values later |
+| `nature` | how exact it is, below |
+
+| `nature` | Meaning | An exact value? |
+|---|---|---|
+| `official` | said by the party that sets or settles it: an exchange on its own market, a central bank on its rate | yes |
+| `measured` | read or counted from a chain's record | yes |
+| `index` | exists only by its maker's formula: a fear and greed index | as published |
+| `text` | not a number: notices, news | as written |
+| `derived` | worked out by a third party from others' values: value locked, market cap | no; another method gives another value |
+| `compiled` | a third party's list: hacks, unlock schedules, contract addresses | no; it may miss or err |
+| `estimated` | statistics from samples or approximations | no; revised later |
+| `unknown` | cannot be told | unknown |
+
+Identifiers differ too. An ISIN, a FRED series id or a chain with a contract address names one thing. An exchange's
+symbol is certain only on that exchange, and only until the name is given to another coin. A coin ticker such as `ACT`,
+or a name, can be several coins. `certain` of the `scheme` says so: `yes`, `within` or `no`.
 
 ## Adding an exchange or a channel
 

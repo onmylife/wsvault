@@ -37,6 +37,9 @@ wsvault catalog backfill --venue lbank --market spot --kind trade --all-symbols 
 - If the exchange closes before a month is finished, `wsvault catalog store-parts` stores what was received. The file name then has `_until_` and the time of the last trade, and only whole days count as taken.
 - The months before a listing cost one request a symbol.
 
+With a Hub, [register the same work as a job](../integration/hub.md#download) under `Download`. Two nodes divide the
+symbols between them, and a node that was refused stays stopped until a person has looked.
+
 ## Good to know
 
 - Each trade is kept on a line of its own, letter for letter as the exchange wrote it and in its order, with its id `tid`. The `msg`, `result` and `ts` around an answer are not stored.

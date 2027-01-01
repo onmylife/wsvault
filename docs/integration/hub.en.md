@@ -18,7 +18,7 @@ wsvault agent --roles pull,backfill --node storage --home client --hub "$HUB_URL
 
 Use explicit HTTP URLs with a numeric loopback or tailnet IPv4 address and port. Reserve a distinct file port such as 8051. Use a dedicated empty spool. Pre-create each archive directory and repeat `--volume` for additional roots. Combine roles as needed. `--once` drains current work. The storage PC connects directly to the source and validates the byte count, SHA-256 and L3 archive. The Hub carries metadata only. WebSocket hints supplement polling and catch-up after downtime.
 
-In Fleet choose the collector and venue. Set channels and socket count. In Storage & Sync copy the volume ID into Destination for that collector and venue. Use level 4, month and immediate or an HH:MM UTC minute. The worker separates provenance and license, uses a 4 GiB soft threshold and .part001/.part002 names, verifies the last member, then reports its relative path and receipt. A pending receipt permits retry after a lost ACK. The rule of each venue decides when the collector deletes its files. With deleting (`roll`) on and the disk above the rule's `threshold` (default 85%), files confirmed as stored go, oldest first. A threshold of 0 deletes each file as soon as it is confirmed. Unconfirmed files are never deleted. Writes pause at 95%. Keep a second independent verified copy.
+Under `Settings` choose the collector and exchange and set streams and connections, then switch it on under `Collect`. The destination of its storage rule is chosen under `Settings` too. Use level 4, month and immediate or an HH:MM UTC minute. The worker separates provenance and license, uses a 4 GiB soft threshold and .part001/.part002 names, verifies the last member, then reports its relative path and receipt. A pending receipt permits retry after a lost ACK. The rule of each venue decides when the collector deletes its files. With deleting (`roll`) on and the disk above the rule's `threshold` (default 85%), files confirmed as stored go, oldest first. A threshold of 0 deletes each file as soon as it is confirmed. Unconfirmed files are never deleted. Writes pause at 95%. Keep a second independent verified copy.
 
 The storage PC copies the collector's blocks into the monthly bundle without packing them again. A fresh bundle therefore holds level 2 and 3 blocks and is somewhat larger. With `WSVAULT_UPGRADE=4` it is raised to level 4 when the PC is idle. Parts of these months end at 512 MiB, and closed parts are raised first.
 
@@ -30,30 +30,112 @@ The storage PC copies the collector's blocks into the monthly bundle without pac
 
 How a collector with a full disk sends pieces away itself, and how finished months are moved elsewhere, is in [Spreading storage over places](../guide/storage.md).
 
-Web Backfill Studio queues daily selections for a mounted volume. Run the backfill role on its owner. A local JSON request via `--backfill` takes venue, market, kind, symbol, start and end. Check the displayed destination before scheduling. Downloads use separate official archive and license directories.
+Past data an exchange publishes is [registered as a job](#download) under `Download` and fetched by agents with the `backfill` role. A local JSON request via `--backfill` takes venue, market, kind, symbol, start and end. Downloads use separate official archive and license directories.
 
 ## Screens {#screens}
 
-| Screen | What it shows |
+| Menu | What it shows and does |
 |---|---|
-| Fleet monitor | state of nodes and venues, sockets, disk, pieces waiting; settings and deployment |
-| Market data | notices, listings, warnings, yields, exchanges, markets, market trends, and the list of what is collected |
-| Data management | original size, size now, compression level and period of every dataset; a summary by level; compress a chosen dataset to level 4 or 5 |
-| Data inventory | which data of which period is held at what size (three charts); data and gaps by day |
-| Venues & keys | the live streams each collector receives and over how many connections; credentials |
-| Storage & sync | where each venue is kept, transfer rules, thresholds for direct sending |
-| Benchmarks | sizes and speeds of every [benchmark sample](../reference/samples.md) at levels 1 to 5, the Parquet sizes, the version and day they were measured; a mark on what is due or failed, the state of the measuring job, pausing it and letting it go on, and a request to measure chosen samples or all again |
-| Web backfill | the exchanges' published files of past days: choose → preview (counts, downloads nothing) → queue (starts downloading) |
+| Overview | what needs you and what is late; what is held of each asset class (crypto, bonds, currencies, ...); the exchanges being collected. A click opens Find data narrowed to it |
+| Find data | period, size, place and level of what is held, from asset class to source, dataset and symbol; also market data (notices, listings, yields, trends) and rows to look at |
+| Collect | **Live**: every exchange the collector knows, on or off, for each node, with its switch. **At set times**: every [source](../guide/collector-spec.md#rest-sources) asked over REST, how often, its state and when it last came |
+| Download | the list of past data the exchanges publish, and the jobs that fetch it |
+| Store | where each exchange is kept, thresholds for direct sending, disks; the jobs that move files and pack them |
+| Work and settings | streams, connections, credentials and storage rule of an exchange; version, deployment and hardware binding of each computer; the measuring of the [benchmark samples](../reference/samples.md), which can be paused and let go on |
+
+The screens carry the name QuantBunker. The program, its commands and the file extension are still `wsvault`.
+
+Every screen has an address (`#/data?venue=coinone`) that holds its filter and range, so a bookmark or a link opens the
+same view. Old addresses lead to the new screens. A button that changes something on a server says what will change and
+asks first.
 
 The light theme is the default; the button at the top right switches to the dark one. Tables sort by a click on a column
 header, and rows that open carry a chevron. The left menu shrinks to icons on a narrow window and opens from a button on
 a narrower one.
 
-**The level summary of Data management** lists L1 to L5, then other codecs (zstd), the old format, and data not packed
-yet. **Old format (level not recorded)** is data that is compressed but whose blocks carry no level number (made before
-levels were recorded, or with a codec chosen by hand). Packing it again at level 4 or 5 gives it a number.
+### Switching collection on and off {#switch}
 
-**Compressing from the screen.** `Compress` on the row of an archive dataset shows the dataset, its place, its size and
+The switch on `Collect` says what changes on that node and what to expect in rows a second and bytes a day, judged from
+when the exchange last ran there, and asks for confirmation. The collector takes the changed settings the next time it
+asks the Hub and opens or closes the connections of that exchange only; until then the line says "waiting for the
+collector". A reason given when switching off stays on the line. Streams and connections are chosen under `Settings`.
+Live data of the time an exchange is off cannot be had later.
+
+### One filter {#filter}
+
+The filter at the top of `Find data` applies to every chart and table below it: asset class, source, exchange, market, kind
+of data, place, symbol or series, period and words. A choice with nothing to choose is not shown (among bonds there is no
+exchange).
+
+- **Class and source.** An exchange's data is crypto. Other data stands under a class only where its list carries a `label`
+  that says so; without one it is listed under its own name as "Not classified yet". A class without data is not shown.
+- **Symbol.** Offered where the Hub's catalog names symbols. Datasets that do not say whether they hold it are left out, and
+  their number is given.
+- **Period.** All, 5 years, 1 year, 90 days, 7 days or two dates. Data that reaches into the period is shown; sizes and rows
+  are of each dataset as a whole. A bar of the period chart runs from the first to the last moment and does not say whether
+  anything between is missing. For data asked at set times the days are those of receipt.
+- **The table by day** is there for exchanges only, which never close. A day inside the period of a file of many days is
+  marked `~` and not counted as missing.
+
+Broken and unplaced rows are shown only where there are any.
+
+### Where the figures come from {#counted}
+
+Sizes, rows, periods and places on `Find data` and `Overview` come from the catalog. Every file in each
+[registered folder](../guide/reading.md) is counted once. A file that was moved or joined is counted in its new place after the
+next `library sync`.
+
+- **Files with the same content** count once. How many others there are, and their size, is said in the opened line.
+- **Files whose rows are not counted yet** are named by number. `library report` reads the rows from the file ends, with the
+  levels and original sizes.
+- **Days before trading** are not taken for the first day. Where an exchange gives candles from before it traded (the past
+  prices of the shares behind stock tokens), the first day of trading is shown with the mark "earlier values". The file stays
+  as received.
+- **Old lists.** A list another program made is believed for three days. An older one stands apart as "Old lists (date)" and is
+  in no sum, until that program makes it anew.
+
+Where the catalog is on another computer than the Hub, run this there as a scheduled job. The agent sends the result every ten
+minutes.
+
+```sh
+wsvault library sync --brief
+wsvault library report --out <agent home> --brief   # reads for --minutes (10) at most; the next run goes on
+```
+
+A folder the agent reports itself as a storage location is not counted again from the catalog.
+
+### Downloading past data {#download}
+
+1. Find the exchange, market and kind in the list on `Download`. Each line gives the period available, how it is fetched
+   and the request limit the exchange states.
+2. Press `New job` and set symbols, period, nodes and pace. The command each node will run and an estimate appear there.
+   With several nodes the symbols are divided by name, so that no two fetch the same (`--shard`).
+   An exchange counts requests by public address. Where nodes that go out by one address would together pass the limit, the
+   Hub refuses the job; parts of other registered jobs count too. A node that came to share an address after the job was made
+   waits until the other's part is over. The Hub neither stores nor shows an address and says only which nodes share one.
+   The address of a node connected through a relay cannot be known, and the form says so.
+3. The job is stored in the Hub. An agent with the `backfill` role asks for its part every 20 seconds or so, runs
+   `wsvault catalog backfill` on its computer and reports every five seconds. It goes on after a restart of the Hub or
+   the node.
+
+| Button | What happens |
+|---|---|
+| Pause | the node ends the program at its next report; what was stored stays, and a month in progress goes on later |
+| Resume | the paused parts wait to be taken again; only what is missing is fetched |
+| Cancel | ends the job; files already downloaded are kept |
+| Clear refusal | when an exchange refuses, that part stops and never starts again by itself; someone who has looked at the reason presses this |
+
+A failure such as a lost connection is tried again after ten minutes, five times at most. The data goes to the node's
+`WSVAULT_DOWNLOAD_HOME`, or else to the home `wsvault catalog` uses. Update the Hub before the agents. An older agent
+does not know the question and takes no part: the job stays "queued" and the agent's other work is unchanged.
+
+### Packing and measuring
+
+**The level summary on the packing view of `Store`** lists L1 to L5, then other codecs (zstd), the old format, and data
+not packed yet. **Old format (level not recorded)** is data that is compressed but whose blocks carry no level number
+(made before levels were recorded, or with a codec chosen by hand). Packing it again at level 4 or 5 gives it a number.
+
+**Compressing from the screen.** The pack button on the row of an archive dataset under `Data` shows the dataset, its place, its size and
 levels now and the target level (4 or 5), and asks for confirmation. The `pull` agent of the computer that holds the
 place does the work one file at a time, by the same path as `wsvault upgrade`: the new file is written beside the old
 one, decoded in full and compared with the original, and only then put in its place. A file already at the level, one
@@ -66,7 +148,7 @@ holds the data; the `pull` agent with that home sends them to the Hub every ten 
 Hub before the agent: an older Hub refuses this message. How the data is collected: [Collector
 spec](../guide/collector-spec.md#rest-sources).
 
-**Benchmarks** shows what a scheduled job measured on the PC that holds the benchmark samples (`scripts/bench/auto.py` in the repository, [how](../reference/benchmarks.md#how)). The job leaves its summary in `<agent's home>/views/bench.json`, and the `pull` agent sends it like the summaries of Market data. A request made on the screen waits in the Hub until the agent of the measuring PC fetches it with its report (every ten minutes); the job measures it at its next start. Chosen samples are measured again; asking for all measures every level of every sample again, the oldest measurement first. Levels 1 to 4 of everything come before level 5, which is measured one or two samples a run, so level 5 fills in over days.
+**Measuring** (Work and settings) shows what a scheduled job measured on the PC that holds the benchmark samples (`scripts/bench/auto.py` in the repository, [how](../reference/benchmarks.md#how)). The job leaves its summary in `<agent's home>/views/bench.json`, and the `pull` agent sends it like the summaries of Market data. A request made on the screen waits in the Hub until the agent of the measuring PC fetches it with its report (every ten minutes); the job measures it at its next start. Chosen samples are measured again; asking for all measures every level of every sample again, the oldest measurement first. Levels 1 to 4 of everything come before level 5, which is measured one or two samples a run, so level 5 fills in over days.
 
 **Pause** makes the job end the sample it is measuring and start nothing more. A pause is a request and travels the same way: up to ten minutes to reach the measuring PC, then until the unit ends (tens of minutes at level 5), then up to ten minutes until the screen says "Paused"; meanwhile it says "Asked to pause". The pause is written in the job's work folder on the measuring PC, so it outlasts a restart of the Hub or of that PC, and only **Go on** ends it. After that the next run (hourly) goes on with what is left, oldest first. When a run that said it was measuring has been silent past the time it named itself, the screen shows it as cut off instead of "Measuring".
 
@@ -97,9 +179,9 @@ Every order book of every symbol is a great deal of data, so the interval to kee
 
 ## Hardware identity and recovery
 
-Windows combines MachineGuid and a usable SMBIOS UUID. Linux uses machine-id and available DMI UUID. The optional Tailscale identifier is hashed separately. A stable explicit node name is recommended. To replace hardware take the old node offline, check the new fingerprint printed on the replacement machine and rebind in Fleet after the offline timeout. Rotate the node token separately.
+Windows combines MachineGuid and a usable SMBIOS UUID. Linux uses machine-id and available DMI UUID. The optional Tailscale identifier is hashed separately. A stable explicit node name is recommended. To replace hardware take the old node offline, check the new fingerprint printed on the replacement machine and bind the name to it on the computers view of `Settings` after the offline timeout. Rotate the node token separately.
 
-Windows reads GPT partition GUID and filesystem serial. Linux uses PARTUUID and filesystem UUID. NTFS serials are normalized to the Windows low 32 bits. Preserve the same root relative path and case when moving a disk. Unsupported or missing IDs are rejected. A cloned disk can duplicate both identifiers. Never connect clones concurrently. Wait at least 30 seconds after detaching an offline host. Inventory keeps detached locations. Resolve paths only against currently mounted roots.
+Windows reads GPT partition GUID and filesystem serial. Linux uses PARTUUID and filesystem UUID. NTFS serials are normalized to the Windows low 32 bits. Preserve the same root relative path and case when moving a disk. Unsupported or missing IDs are rejected. A cloned disk can duplicate both identifiers. Never connect clones concurrently. Wait at least 30 seconds after detaching an offline host. Detached locations stay listed as away under `Store`. Resolve paths only against currently mounted roots.
 
 ## Offline compatibility
 
@@ -116,10 +198,10 @@ wsvault catalog scan archives --home vault --node local --provenance official_ar
 ## First scan and console
 
 1. Scan reads sources without changing them. `indexed` means discovered, `verified` means full verification succeeded and `unreadable` indicates a read error. Raw zstd files start with name and size metadata. Unknown symbols, rows or hashes are missing values, never zero by implication.
-2. Fleet monitor shows inventory totals, memory and nodes. `Simulate edge metrics` uses synthetic telemetry only.
-3. Data inventory covers 14 UTC days. A blank means no matching entry. Missing symbol metadata or an unsupported stream can also leave gaps. Click a gap to prefill a supported archive request. Confirm the market and native symbol before submitting it.
-4. Venues & keys stores node-specific sockets and channels. Supply `WSVAULT_MASTER_KEY` before startup as 64 hex digits representing 32 random bytes from a secret manager. Without it, writes are locked. AES-256-GCM uses a fresh nonce per write and binds the venue and access tier. Keep the master key separate from SQLite. Losing it makes previous ciphertext unrecoverable. Enter a JSON string for compound credentials. Values are never returned to the UI.
-5. Storage & sync controls transfer and retention.
+2. `Overview` shows the exchanges being collected, the size held, what needs you, and the nodes.
+3. The table by day at the bottom of `Data` covers 14 UTC days. A blank means no matching entry. Missing symbol metadata or an unsupported stream can also leave gaps. Click a gap to fill in a download job for that day. Confirm the market and native symbol before submitting it.
+4. `Settings` stores connections and streams for each node. Supply `WSVAULT_MASTER_KEY` before startup as 64 hex digits representing 32 random bytes from a secret manager. Without it, writes are locked. AES-256-GCM uses a fresh nonce per write and binds the venue and access tier. Keep the master key separate from SQLite. Losing it makes previous ciphertext unrecoverable. Enter a JSON string for compound credentials. Values are never returned to the UI.
+5. Storage rules are under `Settings`, the place of each exchange under `Store`.
 
 ## L4
 
@@ -130,7 +212,7 @@ wsvault catalog verify vault/archives/ws_live/exchange-tos/mexc/spot/ticker/all/
 
 Scan first. WSA2 member checksums are validated during extraction to scratch space. Pass explicit files with known member names and dates. Start with a small sample. Separate multi-period inputs before migration. Monthly output separates provenance, license, venue, market and type. Each append verifies the last member and closing a job verifies every affected part. The 4 GiB threshold applies at member boundaries. Continue appending under the logical name after `.part001.wsvault` appears. Check failed job logs and rerun the same input. This workflow does not write new WSV1 wrappers.
 
-## Web Backfill Studio
+## Past data by command
 
 ```sh
 wsvault catalog backfill --home vault --venue bybit --market perp --kind trade --symbol DOTUSDT --start 2023-01-18 --end 2023-01-19
@@ -139,23 +221,23 @@ wsvault catalog backfill --home vault --venue binance --market spot --kind trade
 wsvault catalog backfill --home vault --venue gate --market spot --kind candle --symbol BTC_USDT --start 2023-01-01 --end 2023-01-01
 ```
 
-Both UTC endpoints are inclusive, with 1–367 days per request. Check holdings lists missing days. Estimated bytes use the mean of past downloads and are unknown without samples. The runner checks path, length and modification time. Indexed official bundles are checked by member before skipping. `holdings` records source URLs and compressed download hashes. Order books stream from their containers. CSV products use scratch `.csv.data` files with unchanged rows. Gate downloads a compressed month and selects the requested UTC day. Allow scratch space for the archive and the daily CSV. Scratch folders are released on success and ordinary errors. Check scratch files after forced termination. CSV preservation is raw only. Use Canonical for supported order books.
+Both UTC endpoints are inclusive, with 1–367 days per request. `--missing-only` fetches only what is not held. Estimated bytes use the mean of past downloads and are unknown without samples. The runner checks path, length and modification time. Indexed official bundles are checked by member before skipping. `holdings` records source URLs and compressed download hashes. Order books stream from their containers. CSV products use scratch `.csv.data` files with unchanged rows. Gate downloads a compressed month and selects the requested UTC day. Allow scratch space for the archive and the daily CSV. Scratch folders are released on success and ordinary errors. Check scratch files after forced termination. CSV preservation is raw only. Use Canonical for supported order books.
 
 ## Running an Edge
 
 1. Generate at least 32 random bytes per node. Provision the same secret via the Hub environment variable `WSVAULT_TOKEN_station` and the Edge variable `WSVAULT_EDGE_TOKEN`. Replace station with the node ID. Keep secrets out of arguments and logs.
 2. Use separate, dedicated homes. For remote operation, set `WSVAULT_TAILSCALE_IP` on the Hub to its own tailnet IPv4 address. Supply its HTTP URL and port to the Edge via `--hub`. Only the node API binds there. Restrict access with tailnet ACLs. The console stays on loopback. The Edge initiates outbound requests about every two seconds.
-3. Select a node and venue in Venues & keys. Save Enabled, Sockets and the channel list. An empty list selects the whole profile. Only changed venues restart. Binance separates spot and perpetual markets and caps shards by subscription count. Bitkub uses separate trade, ticker and book sockets. Select depthchanged for books alone. The default profiles focus on BTC. For every symbol turn on [`all_markets`](#thinning), or name the venues in `WSVAULT_DISCOVER`, separated by commas.
+3. Select a node and exchange under `Settings`, save connections and streams, and switch it on under `Collect`. An empty list selects the whole profile. Only changed venues connect again. Binance separates spot and perpetual markets and caps shards by subscription count. Bitkub uses separate trade, ticker and book sockets. Select depthchanged for books alone. The default profiles focus on BTC. For every symbol turn on [`all_markets`](#thinning), or name the venues in `WSVAULT_DISCOVER`, separated by commas.
 4. Credentials are bound to the node, venue and tier. For Polymarket supply an `asset_ids` array in the JSON field. For Chainlink use `feed_ids`, `CHAINLINK_API_KEY` and `CHAINLINK_API_SECRET`. For PolyBolt set provider to polybolt and provide `POLYMARKET_API_KEY`, `POLYMARKET_API_SECRET`, `POLYMARKET_PASSPHRASE` and `CHAINLINK_API_KEY`. These raw capture profiles are disabled by default. Supply the public Indodax connection token through the Edge variable `INDODAX_PUBLIC_TOKEN`.
 5. The Edge encrypts its last configuration in `desired_state.toml` using a key derived from its token. Collection continues during Hub outages. Archive the cache and reconnect to the Hub when changing the token. Authentication failure prevents startup.
 
 ## Collection and recovery
 
 - Files rotate at UTC hour boundaries or around 48 MiB of raw data. Use `--rotate-seconds 90` for tests. See `quality.ndjson` for L3 verification and quality. Rows include control traffic. Check unsupported and record counts alongside unknown and bad.
-- Select monthly level 4 in Storage & sync. Set the schedule to `immediate` or a UTC minute such as `02:00 UTC`. A scheduled transfer needs a poll during that minute. Configure absolute paths with `WSVAULT_HOT_ROOT` and `WSVAULT_COLD_ROOT` on the Hub. Defaults are hot and archives under the Hub home.
+- Select monthly level 4 in the storage rule. Set the schedule to `immediate` or a UTC minute such as `02:00 UTC`. A scheduled transfer needs a poll during that minute. Configure absolute paths with `WSVAULT_HOT_ROOT` and `WSVAULT_COLD_ROOT` on the Hub. Defaults are hot and archives under the Hub home.
 - The Hub verifies each L3 file and appends to a 4 GiB monthly set per provenance and license. Acknowledgment requires last-member and full verification and matching original hashes. Rolling removes acknowledged files oldest first. Uncollected files stay on disk. Disk warnings start at 85%. New capture writes pause at 95% and resume when space is available. Volume alarms compare the last complete UTC hour to the same hour yesterday and trigger below half.
 - Destination `r2` also uploads verified L3 objects. Set `WSVAULT_R2_BUCKET_URL` to the HTTPS endpoint including the bucket and provision `WSVAULT_R2_ACCESS_KEY_ID` and `WSVAULT_R2_SECRET_ACCESS_KEY`. Setting `WSVAULT_R2_DRY_RUN=1` prepares the signed request and withholds deletion approval.
-- Optional supervised updates use binaries named linux-aarch64, linux-x86_64, windows-x86_64 or windows-aarch64 under the Hub builds directory. Put independently verified SHA-256 digests on the Edge's allow list. Written one a line into the file named by `WSVAULT_APPROVED_FILE`, a new build can be approved without stopping collection; the comma-separated `WSVAULT_APPROVED_SHA256` is read only when the supervisor starts. Choose Deploy approved build in Fleet. Updates wait for disk utilization below 85%.
+- Optional supervised updates use binaries named linux-aarch64, linux-x86_64, windows-x86_64 or windows-aarch64 under the Hub builds directory. Put independently verified SHA-256 digests on the Edge's allow list. Written one a line into the file named by `WSVAULT_APPROVED_FILE`, a new build can be approved without stopping collection; the comma-separated `WSVAULT_APPROVED_SHA256` is read only when the supervisor starts. Press `Deploy` on the computers view of `Settings`. Updates wait for disk utilization below 85%.
 
 ## Replacing a collector without a gap {#handover}
 
@@ -189,4 +271,4 @@ This applies to `catalog migrate` only. Keep originals separately. Import legacy
 
 - Switch at the overlap midpoint, using the new side from that instant. For each book switch at receipt of the first two-sided new snapshot inside the overlap. Timestamp fallback for delta feeds is flagged and cannot certify state continuity.
 - Prefer exchange time for trades. Rescue unmatched trades within two seconds either side using ID or time, price, quantity and side. Tickers, derivatives and candles use instrument, kind, time and subtype keys. Selected lines stay byte identical.
-- Check recent results in Storage & Sync or Data Inventory. `splice_audit` retains both input hashes, output SHA-256, cuts in microseconds, excluded rows, duplicate trades and per-symbol snapshot alignment. Compare originals and fully verify before retiring a collector. Events missed by both sockets are undetectable here.
+- Check recent results on the moving view of `Store`. `splice_audit` retains both input hashes, output SHA-256, cuts in microseconds, excluded rows, duplicate trades and per-symbol snapshot alignment. Compare originals and fully verify before retiring a collector. Events missed by both sockets are undetectable here.

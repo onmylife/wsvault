@@ -56,7 +56,7 @@ counts such parts). With `"wait_packed": true` in the rules only fully packed pa
 Thanks to the note the part numbers go on, and a file sent again is recognised. **A program older than 0.8.0 stops at
 such a month with `missing part`.** Update the program that appends first.
 
-With a Hub, the place of each exchange can be set on its Storage & sync screen and followed with `--hub URL`. When the
+With a Hub, the place of each exchange can be set on its `Store` screen and followed with `--hub URL`. When the
 Hub does not answer, the rules file is used as it is.
 
 ### Sending to Google Drive directly: `google_api` {#google-api}
@@ -182,7 +182,7 @@ run, and a file of several years takes the next year while that fits.
 ## 3. A collector that sends by itself
 
 Normally [the storage PC fetches from the collector](../integration/hub.md). When that PC is off or behind and the
-collector's disk fills up, the collector sends pieces away itself. The values are on the Hub's Storage & sync screen.
+collector's disk fills up, the collector sends pieces away itself. The values are on the Hub's `Store` screen.
 
 | Value | Default | Meaning |
 |---|---|---|

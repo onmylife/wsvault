@@ -50,5 +50,5 @@ wsvault library periods upbit --refresh
 - A symbol that is not in the table is asked for the whole period you want.
 - Candles that are requested page by page are asked from 31 days before the first day. If an older candle comes, the table is corrected and you are told.
 - Days after the last check are asked even for a symbol that ended, because it may be listed again.
-- What is learned is kept in the library's catalog. The hub console shows the table under "Market data → Listing periods", by exchange and symbol.
+- What is learned is kept in the library's catalog. The hub console shows the table under "Find data → Market data → Listing periods", by exchange and symbol.
 - `--refresh --again` asks for every symbol again. That takes more than an hour for exchanges with many symbols.
