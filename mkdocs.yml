@@ -171,6 +171,7 @@ nav:
           - One Trading: exchanges/onetrading.md
           - Tokocrypto: exchanges/tokocrypto.md
           - WazirX: exchanges/wazirx.md
+          - Zaif: exchanges/zaif.md
       - 온체인 (탈중앙):
           - Aevo: exchanges/aevo.md
           - ApeX Omni: exchanges/apex.md
@@ -202,6 +203,7 @@ nav:
           - Gate: history/gate.md
           - HTX: history/htx.md
           - KuCoin: history/kucoin.md
+          - LBank: history/lbank.md
           - MEXC: history/mexc.md
           - OKX: history/okx.md
       - 미국:

@@ -66,14 +66,15 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 - The long `id` and `tick.id` of a trade row and `symbol` of a best quote are not kept in the records.
 - The 24-hour summary (`market.<market>.detail`) and the candle topics are not collected.
 
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-A sample taken on 2026-12-31 (56,540 rows, 52.2 MB, 48 minutes) on one core. Percentages are the size against the original JSONL. Levels 3 and 4 were measured; at both the SHA-256 of the restored rows equalled the original's.
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Level | Size (MB) | Of original | Compress (s) | Compress memory (MB) | Full read (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|---:|
-| 3 | 1.23 | 2.4% | 4.8 | 306 | 1.0 | 233 |
-| 4 | 0.99 | 1.9% | 13.9 | 462 | 1.1 | 238 |
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| spot · 2026-12-31 | 52.2 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+<!-- /bench-auto -->
 
 ## Example
 

@@ -120,30 +120,15 @@ Traps in the data:
 - WSVault has no download of past candles or trades for this exchange.
 - `/v4/perpetualMarkets` gives oracle price, open interest, volume and next funding of the moment only. Past values cannot be had from it.
 
-<!-- size-table: written by scripts/bench/venue_pages.py -->
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all channels** | 62.0 MB | 12% | 6.2% | 100% | 6.3% | 1.9% | 1.5% | 1.5% | 8.0× smaller |
-| order book | 61.7 MB | 12% | 6.2% | 100% | 6.3% | 1.7% | 1.4% | 1.3% | 8.7× smaller |
-
-Time and memory for the 62.0 MB of all perpetual channels on one core:
-
-| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 7.47 | 0.09 | 122 | 0.04 | 318 |
-| Parquet zstd | 3.84 | 0.16 | 122 | 0.05 | 314 |
-| WSVault level 1 | 62.0 | 0.72 | 207 | 0.39 | 134 |
-| WSVault level 2 | 3.93 | 0.98 | 129 | 0.50 | 178 |
-| WSVault level 3 | 1.16 | 2.3 | 223 | 0.34 | 143 |
-| WSVault level 4 | 0.94 | 8.5 | 266 | 0.48 | 137 |
-| WSVault level 5 | 0.92 | 25.4 | 255 | 0.39 | 137 |
-
-Sizes and times were measured on the first 64 MiB of the [benchmark sample](../reference/samples.md) and restated in proportion for the file as it is now. Shares and memory are as measured.
-<!-- /size-table -->
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| perpetual · 2026-12-30 | 62.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+<!-- /bench-auto -->
 
 ## Examples
 

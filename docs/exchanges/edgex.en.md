@@ -60,19 +60,17 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 - A row of another contract on a one-contract channel (`ticker.{contractId}` and the like) is left as an unknown row.
 - Candles (`kline.*`) and the 15-level book (`depth.{contractId}.15`) are not collected by default and have no parser.
 
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-10 minutes 47 seconds received on 2026-12-31 (13,928 rows, 99.9 MB: trades, ticker and funding of 131 contracts and the book of three), on one core. Percentages are the size against the original JSONL. At all five levels the SHA-256 of the restored rows equalled the original's. Another measurement was running beside this one, so the times are approximate.
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Level | Size (MB) | Of the original | Pack (s) | Pack memory (MB) | Full read (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|---:|
-| 1 | 99.9 | 100% | 4.0 | 283 | 1.7 | 168 |
-| 2 | 4.94 | 4.9% | 5.3 | 164 | 1.7 | 249 |
-| 3 | 3.28 | 3.3% | 13.5 | 328 | 2.4 | 148 |
-| 4 | 3.02 | 3.0% | 104 | 477 | 2.2 | 229 |
-| 5 | 2.77 | 2.8% | 213 | 438 | 2.3 | 227 |
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| perpetual · 2026-12-31 | 99.9 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+<!-- /bench-auto -->
 
-84% of the bytes of this data are ticker rows. The ticker rows alone come to 0.93% at level 4, the other rows alone to 5.0%.
+Most bytes of this data are ticker rows, which pack far smaller than the other rows.
 
 ## Example
 

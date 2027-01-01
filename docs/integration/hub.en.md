@@ -42,6 +42,7 @@ Web Backfill Studio queues daily selections for a mounted volume. Run the backfi
 | Data inventory | which data of which period is held at what size (three charts); data and gaps by day |
 | Venues & keys | the live streams each collector receives and over how many connections; credentials |
 | Storage & sync | where each venue is kept, transfer rules, thresholds for direct sending |
+| Benchmarks | sizes and speeds of every [benchmark sample](../reference/samples.md) at levels 1 to 5, the Parquet sizes, the version and day they were measured; a mark on what is due or failed, the state of the measuring job, pausing it and letting it go on, and a request to measure chosen samples or all again |
 | Web backfill | the exchanges' published files of past days: choose → preview (counts, downloads nothing) → queue (starts downloading) |
 
 The light theme is the default; the button at the top right switches to the dark one. Tables sort by a click on a column
@@ -64,6 +65,10 @@ holds the data; the `pull` agent with that home sends them to the Hub every ten 
 7 MB in all. Each summary says when every source was last received, so missing data is shown with its reason. Update the
 Hub before the agent: an older Hub refuses this message. How the data is collected: [Collector
 spec](../guide/collector-spec.md#rest-sources).
+
+**Benchmarks** shows what a scheduled job measured on the PC that holds the benchmark samples (`scripts/bench/auto.py` in the repository, [how](../reference/benchmarks.md#how)). The job leaves its summary in `<agent's home>/views/bench.json`, and the `pull` agent sends it like the summaries of Market data. A request made on the screen waits in the Hub until the agent of the measuring PC fetches it with its report (every ten minutes); the job measures it at its next start. Chosen samples are measured again; asking for all measures every level of every sample again, the oldest measurement first. Levels 1 to 4 of everything come before level 5, which is measured one or two samples a run, so level 5 fills in over days.
+
+**Pause** makes the job end the sample it is measuring and start nothing more. A pause is a request and travels the same way: up to ten minutes to reach the measuring PC, then until the unit ends (tens of minutes at level 5), then up to ten minutes until the screen says "Paused"; meanwhile it says "Asked to pause". The pause is written in the job's work folder on the measuring PC, so it outlasts a restart of the Hub or of that PC, and only **Go on** ends it. After that the next run (hourly) goes on with what is left, oldest first. When a run that said it was measuring has been silent past the time it named itself, the screen shows it as cut off instead of "Measuring".
 
 ## Whole lists and thinning {#thinning}
 

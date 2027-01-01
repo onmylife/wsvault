@@ -9,9 +9,9 @@
     각 거래소 페이지의 '정규화 미변환'은 `read`가 그 행으로 표준 레코드를 만들지 않는다는 뜻일 뿐입니다. `pack`은
     모든 원본 메시지를 100% 무손실로 저장하고, `unpack`과 `read --raw`가 바이트 단위로 그대로 복원합니다.
 
-## 정규화 (73)
+## 정규화 (74)
 
-같은 73곳을 세 가지로 나눠 싣습니다: [종류별](#by-kind) · [국가·지역별](#by-country) · [알파벳순](#a-z). 왼쪽 목록은 종류별 묶음을 따릅니다.
+같은 74곳을 세 가지로 나눠 싣습니다: [종류별](#by-kind) · [국가·지역별](#by-country) · [알파벳순](#a-z). 왼쪽 목록은 종류별 묶음을 따릅니다.
 
 ### 종류별 { #by-kind }
 
@@ -72,7 +72,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | [Deribit](deribit.md) | perp, option¹ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [WEEX](weex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
 
-#### 국가·지역 거래소 (26)
+#### 국가·지역 거래소 (27)
 
 | 거래소 | 시장 | T | B | K | O | D | C |
 |---|---|---|---|---|---|---|---|
@@ -102,6 +102,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | [One Trading](onetrading.md) | spot, futures | ✓ | ✓ |  | ✓ |  |  |
 | [Tokocrypto](tokocrypto.md) | spot | ✓ | | ✓ | ✓ | | |
 | [WazirX](wazirx.md) | spot | ✓ | ✓ |  |  |  |  |
+| [Zaif](zaif.md) | spot | ✓ | ✓ |  |  |  |  |
 
 #### 온체인 (탈중앙) (11)
 
@@ -135,7 +136,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | 국가·지역 | 거래소 |
 |---|---|
 | 한국 | [업비트 Upbit](upbit.md) · [빗썸 Bithumb](bithumb.md) · [코인원 Coinone](coinone.md) · [코빗 Korbit](korbit.md) |
-| 일본 | [bitbank](bitbank.md) · [bitFlyer](bitflyer.md) · [BitTrade](bittrade.md) · [Coincheck](coincheck.md) · [GMO Coin](gmocoin.md) |
+| 일본 | [bitbank](bitbank.md) · [bitFlyer](bitflyer.md) · [BitTrade](bittrade.md) · [Coincheck](coincheck.md) · [GMO Coin](gmocoin.md) · [Zaif](zaif.md) |
 | 대만 | [BitoPro](bitopro.md) · [MAX](max.md) |
 | 인도네시아 | [Indodax](indodax.md) · [Tokocrypto](tokocrypto.md) |
 | 태국 | [Bitkub](bitkub.md) |
@@ -175,6 +176,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ �
 | **T** | [Tokocrypto](tokocrypto.md) · [Toobit](toobit.md) |
 | **U** | [업비트 Upbit](upbit.md) |
 | **W** | [WazirX](wazirx.md) · [WEEX](weex.md) · [WhiteBIT](whitebit.md) |
+| **Z** | [Zaif](zaif.md) |
 
 ## 보관 전용 (0)
 

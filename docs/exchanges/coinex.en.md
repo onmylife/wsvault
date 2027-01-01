@@ -3,7 +3,7 @@
 Exchange name in archives and options: `coinex` · Market: spot, perp · Symbols: `BTCUSDT` → `BTC-USDT`
 
 !!! warning "This exchange has closed"
-    CoinEx closed in 2026; the exact day is not confirmed. A connection on 2026-12-27 brought 17 rows in 90 seconds and no market data. Use this page to read files you already have.
+    CoinEx closed on 2026-12-22, as its own notice says. A connection on 2026-12-27 brought 17 rows in 90 seconds and no market data. Use this page to read files you already have.
 
 ## Support matrix
 

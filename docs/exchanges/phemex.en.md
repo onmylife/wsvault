@@ -197,49 +197,16 @@ Traps in the data:
 - Times of trades and books are in nanoseconds.
 - On coin-margined contracts `volume` is an amount in USD and `turnover` a quantity of coins, which is easily taken the other way round.
 
-<!-- size-table: written by scripts/bench/venue_pages.py -->
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **spot, all channels** | 100.0 MB | 22% | 14% | 100% | 14% | 8.9% | 6.1% | 6.0% | 3.6× smaller |
-| spot, order book | 85.0 MB | 22% | 14% | 100% | 14% | 9.1% | 6.3% | 6.3% | 3.6× smaller |
-| spot, trades | 2.68 MB | 28% | 18% | 100% | 16% | 8.9% | 6.6% | 6.6% | 4.3× smaller |
-| spot, candles | 4.40 MB | 24% | 15% | 100% | 12% | 7.5% | 6.2% | 6.2% | 3.9× smaller |
-| spot, messages without records | 7.89 MB | 13% | 7.2% | 100% | 7.3% | 7.3% | 2.4% | 2.4% | 5.6× smaller |
-| **perpetual, all channels** | 100.0 MB | 33% | 16% | 100% | 16% | 10.0% | 7.5% | 7.3% | 4.4× smaller |
-| perpetual, order book | 52.2 MB | 27% | 17% | 100% | 17% | 7.1% | 6.4% | 6.4% | 4.2× smaller |
-| perpetual, ticker | 29.8 MB | 32% | 12% | 100% | 12% | 12% | 6.6% | 6.6% | 4.9× smaller |
-| perpetual, messages without records | 16.9 MB | 26% | 17% | 100% | 16% | 9.8% | 7.1% | 7.1% | 3.6× smaller |
-
-Time and memory for the 100.0 MB of all spot channels on one core:
-
-| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 21.8 | 0.18 | 184 | 0.08 | 333 |
-| Parquet zstd | 13.6 | 0.34 | 174 | 0.10 | 280 |
-| WSVault level 1 | 100 | 3.3 | 230 | 0.42 | 204 |
-| WSVault level 2 | 13.8 | 4.2 | 152 | 0.51 | 228 |
-| WSVault level 3 | 8.86 | 16.6 | 436 | 0.83 | 391 |
-| WSVault level 4 | 6.09 | 32.1 | 415 | 0.92 | 248 |
-| WSVault level 5 | 5.97 | 68.3 | 449 | 0.82 | 248 |
-
-Time and memory for the 100.0 MB of all perpetual channels on one core:
-
-| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 32.9 | 0.29 | 124 | 0.10 | 363 |
-| Parquet zstd | 16.2 | 0.41 | 125 | 0.14 | 331 |
-| WSVault level 1 | 100.0 | 1.8 | 195 | 0.66 | 172 |
-| WSVault level 2 | 16.2 | 3.0 | 157 | 0.79 | 255 |
-| WSVault level 3 | 9.98 | 9.0 | 328 | 0.92 | 319 |
-| WSVault level 4 | 7.52 | 72.6 | 507 | 1.2 | 393 |
-| WSVault level 5 | 7.29 | 171.9 | 544 | 1.3 | 395 |
-
-Sizes and times were measured on the first 64 MiB of the [benchmark sample](../reference/samples.md) and restated in proportion for the file as it is now. Shares and memory are as measured.
-<!-- /size-table -->
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| spot · 2026-12-27 | 100.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+| perpetual · 2026-12-27 | 100.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+<!-- /bench-auto -->
 
 ## Examples
 

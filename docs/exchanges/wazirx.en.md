@@ -55,14 +55,17 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 - The order ids of a trade row (`a`, `b`) are not kept in the records.
 - Futures have another address and are not collected.
 
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-A sample taken on 2026-12-31 (137,814 rows, 98.1 MB, 6 hours 45 minutes over two runs) on one core. Percentages are the size against the original JSONL. Levels 3 and 4 were measured; at both the SHA-256 of the restored rows equalled the original's. The sample is the rows of two runs joined in the order received, so 19 minutes (17:38:36 to 17:57:40 UTC) are empty and the market-list row appears twice. Nearly all of it is whole books, so it packs very small.
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Level | Size (MB) | Of original | Compress (s) | Compress memory (MB) | Full read (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|---:|
-| 3 | 1.34 | 1.4% | 11.6 | 418 | 1.5 | 348 |
-| 4 | 0.90 | 0.9% | 32.8 | 875 | 1.8 | 523 |
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| spot · 2026-12-31 | 98.1 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+<!-- /bench-auto -->
+
+The sample joins the rows of two collections in the order they were received, so nineteen minutes between them (17:38:36 to 17:57:40 UTC) are missing and the rows that list the instruments are there twice. Nearly all of it is full order books, which pack very small.
 
 ## Example
 

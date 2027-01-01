@@ -24,6 +24,7 @@ wsvault catalog backfill --venue hyperliquid --market perp --kind candle_1h --sy
 - Only recent 1-minute candles are kept: asked on 2027-01-01 from 2026-12-26 on, they began at 2026-12-28 12:20 (about 5,200 up to then). About the newest 5,000 of each interval is the limit: 1-hour candles asked for from 2023 on began at 2026-06-06.
 - Perp candles: `candleSnapshot` of `POST /info`, in 1m, 3m, 5m, 15m, 30m, 1h, 4h, 1d, 1w and 1M. WSVault asks from 2023-06-01 on.
 - Hourly funding: `fundingHistory`, up to 500 rows an answer. A request weighs 20 plus 1 for every 20 rows; the limit is 1,200 a minute per address.
+- A candle request weighs 20, and one more for every 60 candles. wsvault waits by the number of candles received, to stay below the limit of 1,200 a minute.
 - Past open interest is not served. `metaAndAssetCtxs` gives only the value of the moment.
 
 ## Stored size

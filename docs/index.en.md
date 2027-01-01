@@ -6,8 +6,8 @@ A market-data collector writes one JSON row per WebSocket message, with its rece
 hourly files. WSVault keeps those files for years at a few percent of their size and gives them
 back byte for byte:
 
-- **`pack`** turns files into `.wsvault` archives: column blocks per exchange and stream, about
-  1–5% of the JSONL at the default level for busy streams (see the table below).
+- **`pack`** turns files into `.wsvault` archives: column blocks per exchange and stream; how much smaller
+  they get is in the table below.
 - **`unpack`** restores the original bytes. Every block, member and file is checked by SHA-256.
 - **`read`** streams [Canonical Schema](spec/canonical.md) records — trades, best quotes,
   tickers, order books, derivatives and candles — for [59 exchanges](exchanges/index.md), with
@@ -26,13 +26,20 @@ archive can be checked by an independent implementation.
 
 ## How small
 
-| Stream (one hour, 2026-12) | JSONL | Level 3 (collector) | Level 4 (default) | Level 5 |
-|---|---|---|---|---|
-| Upbit best quotes | 235.9 MB | 12.18 MB (5.2%) | 10.76 MB (4.6%) | 10.63 MB (4.5%) |
-| Bithumb order book | 233.1 MB | 3.33 MB (1.4%) | 2.80 MB (1.2%) | 2.74 MB (1.2%) |
-| MEXC trades | 162.9 MB | 6.52 MB (4.0%) | 4.71 MB (2.9%) | 4.66 MB (2.9%) |
-| OKX mixed derivatives | 59.8 MB | 5.16 MB (8.6%) | 2.84 MB (4.7%) | 2.84 MB (4.7%) |
-| Binance tickers | 4.4 MB | 0.71 MB (16.1%) | 0.45 MB (10.2%) | 0.45 MB (10.2%) |
+<!-- bench-auto: written by scripts/bench/auto.py -->
+Medians over what has been measured so far of the 94 [benchmark samples](reference/samples.md). Where rows count different numbers of samples, compare them with that in mind. Speed is MB of original rows a processor second. A scheduled job keeps this table current; the values of each exchange are in [Benchmarks](reference/benchmarks.md#auto).
+
+| Format | Samples measured | Size against the original | Write speed | Speed of reading all | Write memory (MB) | Read memory (MB) |
+|---|---:|---:|---:|---:|---:|---:|
+| Parquet default (snappy) | 1 | 34.5% | – | – | – | – |
+| Parquet zstd | 1 | 11.0% | – | – | – | – |
+| zstd -19 | 1 | 5.3% | – | – | – | – |
+| WSVault level 1 | 3 | 100.0% | 76 | 150 | 266 | 137 |
+| WSVault level 2 | 3 | 13.6% | 29 | 110 | 191 | 251 |
+| WSVault level 3 | 3 | 5.1% | 6.5 | 82 | 538 | 302 |
+| WSVault level 4 | 3 | 3.7% | 1.7 | 77 | 530 | 406 |
+| WSVault level 5 | 1 | 1.7% | 2.1 | 89 | 625 | 574 |
+<!-- /bench-auto -->
 
 More in [Benchmarks](reference/benchmarks.md).
 

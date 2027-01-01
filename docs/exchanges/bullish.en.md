@@ -109,27 +109,18 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 - The tick's `ammData` (prices by fee tier), `vwap`, `average` and `currentPrice` are not carried into records.
 - The index price (`indexPrice`) and the auction channels are not collected and have no parser.
 
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-4 minutes 26 seconds of spot markets received on 2026-12-31 (32,516 rows, 100.0 MB: book 76%, trades 15%, ticks 6%), on one core. Percentages are the size against the original JSONL. At all five levels the SHA-256 of the restored rows equalled the original's. Another measurement was running beside this one, so the times are approximate.
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Level | Size (MB) | Of the original | Pack (s) | Pack memory (MB) | Full read (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|---:|
-| 1 | 100.0 | 100% | 4.9 | 197 | 1.3 | 168 |
-| 2 | 7.18 | 7.2% | 6.3 | 195 | 1.4 | 249 |
-| 3 | 6.42 | 6.4% | 14.1 | 395 | 1.6 | 236 |
-| 4 | 3.66 | 3.7% | 124 | 502 | 1.9 | 254 |
-| 5 | 3.34 | 3.3% | 332 | 595 | 2.0 | 254 |
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| spot · 2026-12-31 | 100.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+| perpetual · 2026-12-31 | 100.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+<!-- /bench-auto -->
 
-15 minutes 49 seconds of perpetual markets (10,978 rows, 100.0 MB, mostly the books of two markets), measured the same way. A perpetual book changes 17 to 18% of its levels from one row to the next and a spot book 31 to 46%, so spot shrinks less.
-
-| Level | Size (MB) | Of the original | Pack (s) | Pack memory (MB) | Full read (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|---:|
-| 1 | 100.0 | 100% | 5.5 | 197 | 1.4 | 168 |
-| 2 | 3.64 | 3.6% | 7.5 | 170 | 1.6 | 248 |
-| 3 | 2.00 | 2.0% | 14.9 | 391 | 2.6 | 174 |
-| 4 | 1.54 | 1.5% | 60.7 | 525 | 3.1 | 143 |
-| 5 | 1.51 | 1.5% | 243 | 535 | 2.3 | 166 |
+A perpetual book changes fewer of its levels at a time than a spot book, so spot packs less well.
 
 ## Example
 

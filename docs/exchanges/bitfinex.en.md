@@ -288,43 +288,18 @@ Traps in the data:
 
 Candles and past files that can be downloaded have a page of their own: [Bitfinex charts and history](../history/bitfinex.md).
 
-<!-- size-table: written by scripts/bench/venue_pages.py -->
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **spot, all channels** | 45.3 MB | 17% | 9.1% | 100% | 9.6% | 4.8% | 3.4% | 3.2% | 5.0× smaller |
-| spot, order book | 43.0 MB | 16% | 8.3% | 100% | 9.1% | 4.2% | 3.1% | 3.1% | 5.0× smaller |
-| spot, trades | 1.19 MB | 37% | 24% | 100% | 21% | 13% | 8.4% | 8.4% | 4.3× smaller |
-| **perpetual, all channels** | 11.8 MB | 16% | 9.6% | 100% | 9.8% | 4.9% | 3.7% | 3.7% | 4.3× smaller |
-| perpetual, order book | 10.4 MB | 12% | 7.6% | 100% | 8.7% | 3.9% | 3.1% | 3.1% | 4.0× smaller |
-
-Time and memory for the 45.3 MB of all spot channels on one core:
-
-| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 7.66 | 0.07 | 103 | 0.02 | 229 |
-| Parquet zstd | 4.11 | 0.09 | 105 | 0.04 | 191 |
-| WSVault level 1 | 45.3 | 0.42 | 173 | 0.22 | 130 |
-| WSVault level 2 | 4.37 | 0.80 | 125 | 0.19 | 137 |
-| WSVault level 3 | 2.16 | 2.8 | 291 | 0.41 | 221 |
-| WSVault level 4 | 1.52 | 5.2 | 372 | 0.33 | 191 |
-| WSVault level 5 | 1.47 | 15.6 | 356 | 0.30 | 175 |
-
-Time and memory for the 11.8 MB of all perpetual channels on one core:
-
-| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 1.85 | 0.02 | 74 | 0.01 | 138 |
-| Parquet zstd | 1.13 | 0.03 | 79 | 0.01 | 141 |
-| WSVault level 1 | 11.8 | 0.25 | 66 | 0.05 | 57 |
-| WSVault level 2 | 1.16 | 0.31 | 54 | 0.08 | 48 |
-| WSVault level 3 | 0.57 | 1.1 | 149 | 0.16 | 89 |
-| WSVault level 4 | 0.43 | 9.3 | 155 | 0.14 | 70 |
-| WSVault level 5 | 0.43 | 9.1 | 148 | 0.16 | 70 |
-<!-- /size-table -->
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| spot · 2026-12-29 | 100.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+| spot · named · 2026-12-30 | 45.3 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+| perpetual · 2026-12-29 | 100.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+| perpetual · named · 2026-12-30 | 11.8 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+<!-- /bench-auto -->
 
 ## Examples
 

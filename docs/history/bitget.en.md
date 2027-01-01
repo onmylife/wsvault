@@ -27,6 +27,7 @@ wsvault catalog backfill --venue bitget --market perp --kind candle_1h --symbol 
 - Candles that can be downloaded: 1, 5, 15 and 30 minutes, 1 and 4 hours, day, week, month (spot and perps). One answer gives 200.
 - Requests 0.35 s apart get the connection cut without any refusal message. wsvault sends them 0.5 s apart.
 - Daily spot candles begin at 16:00 UTC; daily perp candles are taken with days from 00:00 UTC. Do not compare the two by date.
+- Stock tokens, whose names begin with R (`RAAPLUSDT` for example), are listed as opened on 2026-06-01, yet their daily candles go back as far as 2007. Those before the opening appear to be the share's, not trades of the token (seen 2027-01-01).
 - The exchange has a page for downloading past trades. Whether it can be used automatically is not confirmed.
 
 ## Stored size

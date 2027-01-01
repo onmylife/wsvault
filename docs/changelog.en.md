@@ -5,6 +5,8 @@
 **First of all:** programs up to 0.7.1 may not read archives written by 0.8.0. Update the readers first, then the
 writers. Archives of all earlier versions are read as before.
 
+- **The guide's tables of size and speed keep themselves current.** A scheduled job measures the [benchmark samples](reference/samples.md) as Parquet and at levels 1 to 5 and rewrites the tables of the exchange pages and of [Benchmarks](reference/benchmarks.md). The tables that were measured once by hand are gone; a cell not measured yet shows `–`.
+- **Level 5 computes what the rows already say.** Some fields follow from the rest of the rows: Hyperliquid's trade hash, the totals of an Upbit or Bithumb order book, the checksum of a Kraken order book. Level 5 now leaves them out and computes them again on reading, when that gives the same bytes and a smaller file. Five whole samples were 26.7% smaller together: Hyperliquid perpetual 42.2%, Kraken spot 22.0%, Kraken futures 18.6%, Upbit spot 16.3%, Bithumb spot 10.7%. Files of other exchanges stay the same size. Writing such a file takes up to twice as long. Programs older than this version cannot read such a file.
 - **Level 5 is about a fifth smaller.** The rows are coded a second way (codec 9) and the smaller result is kept. On 20 samples it was 21.8% smaller on average and none grew. Writing takes about 9 times as long and reading runs at 0.1 to 0.5 MB a second. Programs older than this version cannot read such a file. Other levels and level 5 files written before are unchanged.
 - **16 more exchanges, 59 in all, are read as records:** Aster, BitMart, Bitrue, Bitunix, CoinEx, Coins.ph, DigiFinex,
   HashKey, LBank, NDAX, Orderly, Pionex, Poloniex, Polymarket, Toobit and WEEX. What was not confirmed is left empty

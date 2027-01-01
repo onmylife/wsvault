@@ -81,17 +81,15 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 - `is_rpi`, `venue`, and a trade row's `mark_price` and `index_price` are not in the records.
 - Candles, the mini ticker and the snapshot streams (`v1.book.s`, `v1.ticker.s`) are not collected and have no parser.
 
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-A sample taken on 2026-12-31 (215,742 rows, 100.0 MB, 7 minutes 33 seconds) on one core. Percentages are the size against the original JSONL. At all five levels the SHA-256 of the restored rows equalled the original's.
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Level | Size (MB) | Of the original | Pack (s) | Pack memory (MB) | Full read (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|---:|
-| 1 | 100.0 | 100% | 3.6 | 257 | 1.6 | 168 |
-| 2 | 12.56 | 12.6% | 5.1 | 142 | 1.8 | 251 |
-| 3 | 6.66 | 6.7% | 12.0 | 358 | 1.8 | 148 |
-| 4 | 4.15 | 4.1% | 42.4 | 364 | 2.1 | 181 |
-| 5 | 4.06 | 4.1% | 91.6 | 403 | 1.9 | 161 |
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| perpetual · 2026-12-31 | 100.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+<!-- /bench-auto -->
 
 ## Example
 

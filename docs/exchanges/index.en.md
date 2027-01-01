@@ -11,9 +11,9 @@ rows and the catalog their rows, times and coverage (`parser_version: 0`).
     those rows. `pack` stores every original message 100% losslessly, and `unpack` and `read --raw`
     restore it byte for byte.
 
-## Normalized (73)
+## Normalized (74)
 
-The same 73 exchanges are listed three ways: [by kind](#by-kind) · [by country or region](#by-country) · [A to Z](#a-z). The list on the left follows the groups by kind.
+The same 74 exchanges are listed three ways: [by kind](#by-kind) · [by country or region](#by-country) · [A to Z](#a-z). The list on the left follows the groups by kind.
 
 ### By kind { #by-kind }
 
@@ -74,7 +74,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ op
 | [Deribit](deribit.md) | perp, option¹ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [WEEX](weex.md) | perp | ✓ |  | ✓ | ✓ | ✓ |  |
 
-#### National and regional (26)
+#### National and regional (27)
 
 | Exchange | Markets | T | B | K | O | D | C |
 |---|---|---|---|---|---|---|---|
@@ -104,6 +104,7 @@ T trade · B bbo · K ticker · O orderbook · D derivative · C candle · ¹ op
 | [One Trading](onetrading.md) | spot, futures | ✓ | ✓ |  | ✓ |  |  |
 | [Tokocrypto](tokocrypto.md) | spot | ✓ | | ✓ | ✓ | | |
 | [WazirX](wazirx.md) | spot | ✓ | ✓ |  |  |  |  |
+| [Zaif](zaif.md) | spot | ✓ | ✓ |  |  |  |  |
 
 #### On-chain (11)
 
@@ -137,7 +138,7 @@ An exchange that trades mainly in a country's own currency is listed under that 
 | Country or region | Exchanges |
 |---|---|
 | Korea | [Upbit](upbit.md) · [Bithumb](bithumb.md) · [Coinone](coinone.md) · [Korbit](korbit.md) |
-| Japan | [bitbank](bitbank.md) · [bitFlyer](bitflyer.md) · [BitTrade](bittrade.md) · [Coincheck](coincheck.md) · [GMO Coin](gmocoin.md) |
+| Japan | [bitbank](bitbank.md) · [bitFlyer](bitflyer.md) · [BitTrade](bittrade.md) · [Coincheck](coincheck.md) · [GMO Coin](gmocoin.md) · [Zaif](zaif.md) |
 | Taiwan | [BitoPro](bitopro.md) · [MAX](max.md) |
 | Indonesia | [Indodax](indodax.md) · [Tokocrypto](tokocrypto.md) |
 | Thailand | [Bitkub](bitkub.md) |
@@ -175,6 +176,7 @@ An exchange that trades mainly in a country's own currency is listed under that 
 | **T** | [Tokocrypto](tokocrypto.md) · [Toobit](toobit.md) |
 | **U** | [Upbit](upbit.md) |
 | **W** | [WazirX](wazirx.md) · [WEEX](weex.md) · [WhiteBIT](whitebit.md) |
+| **Z** | [Zaif](zaif.md) |
 
 ## Archive-only (0)
 

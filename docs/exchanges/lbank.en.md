@@ -91,7 +91,18 @@ This exchange has more than one version of its feed. The same kind of record is 
 - By default every trading symbol is asked. The symbol list is read again every six hours.
 - The address is `wss://openapi.lbank.com/wss/openapi/public` (V3), channel `spot`. A pair is written `btc_usdt`; `BTCUSDT`, as the documents have it, is refused with `symbol not found`.
 - A socket carries 90 symbols, each with `trade`, `depth` (25 levels) and `tick`; a request names 30 pairs at most. In a 50-second test such a socket was never quiet for more than 0.4 seconds (2026-12-30).
-- Over 50 seconds the V3 socket brought all 114 BTC and ETH trades of the REST list (2026-12-30). The V2 socket brought about half, so its trades had to be filled up from REST; for V3 the collector does not ask REST. The REST list knows no more: its `tid` and `type` were the `i` and `d` of the socket in all 116 trades compared (2026-12-30).
+- **The V3 socket brings nearly all trades, but not every one.** For 2 hours 18 minutes two sockets were compared with the exchange's V2 list, trade by trade (2027-01-01). Id, time, price, amount and direction of every trade received were those of the list. None came twice and none was missing from the list. Neither connection was ever cut.
+
+    | Socket | Symbols | Trades in the list | Sent by the socket | Missing |
+    |---|---:|---:|---:|---|
+    | trades only | 10 | 44,076 | 44,071 | 5, one or two in each of four symbols |
+    | trades, book, ticker | 90 | 469,777 | 467,886 | 610 of SOL, 1,281 of four symbols whose subscription was refused |
+
+    - **A single symbol can fall silent.** For 22 minutes no trade of SOL came, while the 85 other symbols of that socket came complete. Watching whether the connection is alive does not show it.
+    - **Some symbols are refused.** `unifi_usdt`, `ocn2_usdt`, `aimeme_usdt` and `poodl_usdt` were answered with code 1703407 (address not allowed). The REST lists do give them.
+    - **Each socket misses other trades.** All 5 missing from the first socket came on the second. Two sockets with the same symbols fill each other's gaps.
+    - **Filling from REST:** the V2 list gives past trades by time and can fill everything, but is to end in January 2027. The V3 list holds the latest 100 only. At the busiest moment 100 trades passed in 17 seconds, so it must be asked more often than that to fill every gap. Its id `execId` lacks the `.0` at the end of the socket's `i`; cut that off before comparing.
+- The V2 socket brought about half of the trades, so they had to be filled up from REST. For V3 the collector does not ask REST, so the gaps above remain.
 - After subscribing, the last 50 trades of each pair come first.
 - `{"op":"ping","ts":…}` goes out every 20 seconds. The server's own `{"op":"ping"}` is answered with `{"op":"pong"}`.
 - A socket silent for 75 seconds is opened again. Connections open one a second.
@@ -99,7 +110,7 @@ This exchange has more than one version of its feed. The same kind of record is 
 
 ## Known limits
 
-- V3 trades: `side` is always 0 (unknown). `d` (`b` / `s`) had no relation to the quote over 266 trades (2026-12-30), and the documents do not say whose side it is.
+- V3 trades: `side` is always 0 (unknown). Of 4,077 trades of 12 symbols set against the quote just before them, those at or above the ask were `b` 555 times and `s` 509 times, close to half and half (2027-01-01). If it were the side that took the price, one would prevail. `isBuyerMaker` of the V3 REST list always goes with its `side`, but may be the same value written twice, so it is no evidence.
 - V3 `q` of a book may repeat or skip, so it is not given as a sequence.
 - The points below are about the V2 rows.
 - `side` is filled only for orders with a suffix, such as `buy_market`, `sell_ioc` or `buy_fok`. A plain `buy` or `sell` has no relation to the quote, so it is 0 (unknown).
@@ -111,51 +122,18 @@ This exchange has more than one version of its feed. The same kind of record is 
 
 ## History
 
-- The REST trade list holds the last 600 trades only, some 12 minutes of BTC. It moves on faster when the price jumps, so a gap cannot be filled later.
+- Given a time, the V2 REST trade list answers with the next 600 trades, back to March 2018. How to download them with wsvault is on [LBank history](../history/lbank.md). V2 is to end in January 2027.
+- The V3 REST list gives the latest 100 trades only (about two minutes of BTC), and no older ones when given a time (seen 2027-01-01).
 
-<!-- size-table: written by scripts/bench/venue_pages.py -->
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **spot (V3 feed), all channels** | 65.6 MB | 39% | 24% | 100% | 24% | 11% | 8.8% | 8.8% | 4.4× smaller |
-| spot (V3 feed), order book | 8.28 MB | 47% | 31% | 100% | 26% | 9.8% | 8.5% | 8.5% | 5.5× smaller |
-| spot (V3 feed), trades | 47.0 MB | 38% | 23% | 100% | 23% | 12% | 10% | 10% | 3.7× smaller |
-| spot (V3 feed), ticker | 10.1 MB | 32% | 16% | 100% | 14% | 4.1% | 3.4% | 3.4% | 9.5× smaller |
-| **spot, all channels** | 100.0 MB | 28% | 16% | 100% | 16% | 4.8% | 3.8% | 3.7% | 7.5× smaller |
-| spot, order book | 17.2 MB | 34% | 19% | 100% | 18% | 7.1% | 6.0% | 6.0% | 5.8× smaller |
-| spot, trades | 65.3 MB | 24% | 15% | 100% | 15% | 4.4% | 3.2% | 3.2% | 7.6× smaller |
-| spot, ticker | 14.4 MB | 30% | 14% | 100% | 13% | 4.0% | 3.4% | 3.4% | 8.8× smaller |
-| spot, messages without records | 3.06 MB | 25% | 15% | 100% | 15% | 5.3% | 4.3% | 4.3% | 5.7× smaller |
-
-Time and memory for the 65.6 MB of all spot (V3 feed) channels on one core:
-
-| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 25.4 | 0.14 | 142 | 0.05 | 326 |
-| Parquet zstd | 15.8 | 0.30 | 124 | 0.07 | 266 |
-| WSVault level 1 | 65.6 | 0.64 | 190 | 0.36 | 137 |
-| WSVault level 2 | 15.6 | 1.2 | 155 | 0.36 | 189 |
-| WSVault level 3 | 7.08 | 5.7 | 361 | 0.53 | 263 |
-| WSVault level 4 | 5.79 | 49.5 | 560 | 0.56 | 261 |
-| WSVault level 5 | 5.79 | 47.1 | 541 | 0.67 | 261 |
-
-Time and memory for the 100.0 MB of all spot channels on one core:
-
-| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 28.1 | 0.18 | 144 | 0.06 | 369 |
-| Parquet zstd | 16.4 | 0.29 | 125 | 0.10 | 335 |
-| WSVault level 1 | 100 | 0.83 | 225 | 0.42 | 203 |
-| WSVault level 2 | 16.4 | 1.5 | 176 | 0.54 | 218 |
-| WSVault level 3 | 4.78 | 8.0 | 506 | 0.79 | 395 |
-| WSVault level 4 | 3.76 | 6.5 | 320 | 0.70 | 253 |
-| WSVault level 5 | 3.72 | 26.2 | 317 | 0.58 | 241 |
-
-Sizes and times were measured on the first 64 MiB of the [benchmark sample](../reference/samples.md) and restated in proportion for the file as it is now. Shares and memory are as measured.
-<!-- /size-table -->
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| spot · v3 · 2026-12-30 | 65.6 MB | – | – | 100% | 24% | 11% | 8.9% | – | – | 0.65 | 62 | 0.8.0 (2026-12-31) | 2027-01-01 |
+<!-- /bench-auto -->
 
 ## Example
 

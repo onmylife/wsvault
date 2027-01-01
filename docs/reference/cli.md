@@ -120,6 +120,15 @@ Options:
       --block-mib <BLOCK_MIB>
           Expert: block size in MiB instead of the stream's default
 
+      --keep-replies
+          Collected websocket files: store the messages about the connection too (signs of life, answers to a subscription, refusals, greetings, status). Without this they are left out and the archive says how many; files that are not the collector's are never touched
+
+      --keep-old-form
+          Bitfinex files from before 2026-12-30 (rows carry a channel number): leave such a member in its old form, with its subscription answers. Without this its rows are written as the collector writes them now, the channel named in each row
+
+      --keep-lists
+          Leave the market lists the collector kept among the rows (answers of the exchange's REST address that names its markets) where they are. Without this `upgrade` moves them into an archive of their own beside the archive (`..._meta...`); `pack` writes one archive only and leaves them for `upgrade`
+
       --kinds
           Try other codings for each kind of mixed rows also below level 4 (levels 4 and 5 do): smaller files for about a third more time
 
@@ -236,6 +245,7 @@ Commands:
   query
   migrate
   backfill
+  store-parts     Store the months whose download can no longer be finished, marked with the time they reach
   import-raw
   import-derived  Values taken out of another program's database, shaped like the exchange's pages (`{venue}_{market}_{YYYYMMDD}T000000Z_{kind}_{SYMBOL}.jsonl`): kept apart from downloads under `archives/derived_db/<source>/`, and read by `get` like them
   verify

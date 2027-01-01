@@ -228,49 +228,16 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 Candles and past files that can be downloaded have a page of their own: [OKX charts and history](../history/okx.md).
 
-<!-- size-table: written by scripts/bench/venue_pages.py -->
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **spot, all channels** | 100.0 MB | 32% | 18% | 100% | 18% | 6.9% | 6.0% | 6.0% | 5.3× smaller |
-| spot, order book | 66.2 MB | 36% | 21% | 100% | 21% | 10% | 7.7% | 7.7% | 4.7× smaller |
-| spot, trades | 29.0 MB | 19% | 10% | 100% | 9.9% | 3.0% | 2.4% | 2.4% | 8.0× smaller |
-| spot, ticker | 4.43 MB | 14% | 7.4% | 100% | 7.1% | 2.9% | 2.5% | 2.5% | 5.7× smaller |
-| **perpetual, all channels** | 100.0 MB | 27% | 15% | 100% | 14% | 4.7% | 4.0% | 3.9% | 6.7× smaller |
-| perpetual, order book | 36.6 MB | 34% | 20% | 100% | 19% | 8.3% | 7.2% | 7.2% | 4.7× smaller |
-| perpetual, trades | 41.0 MB | 19% | 9.4% | 100% | 9.1% | 2.3% | 1.8% | 1.8% | 10× smaller |
-| perpetual, ticker | 2.32 MB | 13% | 6.8% | 100% | 6.2% | 2.1% | 1.7% | 1.7% | 7.7× smaller |
-| perpetual, funding, open interest | 19.8 MB | 22% | 10% | 100% | 10% | 2.8% | 2.2% | 2.2% | 9.8× smaller |
-
-Time and memory for the 100.0 MB of all spot channels on one core:
-
-| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 31.7 | 0.26 | 130 | 0.08 | 340 |
-| Parquet zstd | 18.2 | 0.43 | 129 | 0.12 | 329 |
-| WSVault level 1 | 100 | 1.2 | 250 | 0.57 | 204 |
-| WSVault level 2 | 18.0 | 2.2 | 198 | 0.74 | 221 |
-| WSVault level 3 | 6.94 | 7.4 | 615 | 0.79 | 496 |
-| WSVault level 4 | 6.00 | 15.9 | 475 | 0.95 | 361 |
-| WSVault level 5 | 5.95 | 42.4 | 472 | 0.91 | 359 |
-
-Time and memory for the 100.0 MB of all perpetual channels on one core:
-
-| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 26.6 | 0.19 | 141 | 0.07 | 317 |
-| Parquet zstd | 14.8 | 0.31 | 139 | 0.12 | 305 |
-| WSVault level 1 | 100 | 1.00 | 256 | 0.63 | 204 |
-| WSVault level 2 | 14.2 | 1.8 | 201 | 0.79 | 220 |
-| WSVault level 3 | 4.72 | 8.7 | 501 | 0.98 | 429 |
-| WSVault level 4 | 3.98 | 10.4 | 348 | 1.1 | 302 |
-| WSVault level 5 | 3.94 | 35.3 | 347 | 1.1 | 303 |
-
-Sizes and times were measured on the first 64 MiB of the [benchmark sample](../reference/samples.md) and restated in proportion for the file as it is now. Shares and memory are as measured.
-<!-- /size-table -->
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| spot · 2026-12-29 | 100.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+| perpetual · 2026-12-29 | 100.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+<!-- /bench-auto -->
 
 ## Examples
 

@@ -80,17 +80,15 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 - A trade with `tT` `DELEVERAGE` is in the documents only, none was received (`LIQUIDATION`: 5 in 30 minutes). It is treated like a plain trade (`is_liquidation: false`).
 - The candle streams and the best-quote stream (`depth=1`) are not collected and have no parser.
 
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-A sample taken on 2026-12-31 (353,643 rows, 100.0 MB, 7 minutes 12 seconds) on one core. Percentages are the size against the original JSONL. At all five levels the SHA-256 of the restored rows equalled the original's.
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Level | Size (MB) | Of the original | Pack (s) | Pack memory (MB) | Full read (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|---:|
-| 1 | 100.0 | 100% | 4.6 | 258 | 1.7 | 136 |
-| 2 | 13.59 | 13.6% | 6.7 | 132 | 1.9 | 171 |
-| 3 | 4.32 | 4.3% | 22.3 | 447 | 3.0 | 284 |
-| 4 | 3.37 | 3.4% | 28.3 | 361 | 2.5 | 215 |
-| 5 | 3.33 | 3.3% | 106 | 357 | 2.5 | 213 |
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| perpetual · 2026-12-31 | 100.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+<!-- /bench-auto -->
 
 ## Example
 

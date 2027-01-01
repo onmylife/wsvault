@@ -234,49 +234,16 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 Candles and past files that can be downloaded have a page of their own: [Binance charts and history](../history/binance.md).
 
-<!-- size-table: written by scripts/bench/venue_pages.py -->
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **spot, all channels** | 100.0 MB | 31% | 14% | 100% | 14% | 5.2% | 3.9% | 3.9% | 7.9× smaller |
-| spot, order book | 42.2 MB | 37% | 16% | 100% | 15% | 5.9% | 5.0% | 5.0% | 7.3× smaller |
-| spot, trades | 31.0 MB | 22% | 11% | 100% | 11% | 3.1% | 2.5% | 2.5% | 8.7× smaller |
-| spot, candles | 26.0 MB | 23% | 11% | 100% | 9.1% | 3.7% | 3.0% | 3.0% | 7.7× smaller |
-| **perpetual, all channels** | 99.9 MB | 26% | 13% | 100% | 12% | 3.2% | 2.7% | 2.7% | 9.8× smaller |
-| perpetual, order book | 7.21 MB | 40% | 18% | 100% | 18% | 7.5% | 6.5% | 6.5% | 6.2× smaller |
-| perpetual, trades | 58.0 MB | 20% | 10% | 100% | 10% | 2.4% | 1.8% | 1.8% | 11× smaller |
-| perpetual, funding, open interest | 20.4 MB | 28% | 7.0% | 100% | 7.0% | 3.6% | 3.0% | 3.0% | 9.6× smaller |
-| perpetual, candles | 13.9 MB | 32% | 14% | 100% | 12% | 4.7% | 4.0% | 4.0% | 8.0× smaller |
-
-Time and memory for the 100.0 MB of all spot channels on one core:
-
-| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 30.6 | 0.29 | 129 | 0.09 | 333 |
-| Parquet zstd | 14.3 | 0.38 | 130 | 0.16 | 318 |
-| WSVault level 1 | 100 | 1.3 | 242 | 0.61 | 137 |
-| WSVault level 2 | 13.6 | 4.0 | 118 | 0.86 | 219 |
-| WSVault level 3 | 5.17 | 12.7 | 308 | 0.88 | 340 |
-| WSVault level 4 | 3.86 | 35.6 | 393 | 0.72 | 282 |
-| WSVault level 5 | 3.86 | 43.0 | 387 | 0.82 | 282 |
-
-Time and memory for the 99.9 MB of all perpetual channels on one core:
-
-| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 26.4 | 0.23 | 148 | 0.08 | 268 |
-| Parquet zstd | 13.5 | 0.31 | 149 | 0.10 | 279 |
-| WSVault level 1 | 99.9 | 0.83 | 253 | 0.63 | 204 |
-| WSVault level 2 | 11.7 | 2.5 | 153 | 0.63 | 225 |
-| WSVault level 3 | 3.18 | 3.9 | 398 | 0.70 | 311 |
-| WSVault level 4 | 2.70 | 20.5 | 360 | 0.92 | 270 |
-| WSVault level 5 | 2.67 | 61.4 | 414 | 0.95 | 270 |
-
-Sizes and times were measured on the first 64 MiB of the [benchmark sample](../reference/samples.md) and restated in proportion for the file as it is now. Shares and memory are as measured.
-<!-- /size-table -->
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| spot · 2026-12-29 | 100.0 MB | – | – | 100% | 14% | 5.1% | 3.7% | – | – | 1.7 | 94 | 0.8.0 (2026-12-31) | 2027-01-01 |
+| perpetual · 2026-12-29 | 99.9 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+<!-- /bench-auto -->
 
 ## Examples
 

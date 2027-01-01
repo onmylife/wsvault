@@ -6,9 +6,10 @@
 - 시장 자료만 담았습니다. 접속에 관한 메시지(살아 있다는 신호, 구독 응답, 인사)는 뺐습니다.
 - 새로 받은 자료와 새 버전은 새 이름으로 더합니다. 2026-12-31에 처음의 64 MiB 파일들을 이 세트로 바꿨고, `samples.json`에 파일마다 바꾸기 전 파일이 적혀 있습니다.
 - [`samples.json`](https://github.com/onmylife/wsvault/releases/download/bench-samples/samples.json)에 파일마다 기간, 크기, SHA-256이 있습니다.
+- 파일마다 레벨별 크기와 속도는 예약 작업이 재서 최신으로 유지합니다: [방법](benchmarks.md#how), 값은 각 거래소 페이지의 표.
 - 로그인 없이 받은 공개 시세입니다. 자료에는 각 거래소의 약관이 적용됩니다.
 
-아직 없는 것: CoinEx, Coinbase Advanced Trade.
+아직 없는 것: Coinbase Advanced Trade. CoinEx는 2026-12-22에 문을 닫아 받을 수 없습니다.
 
 ## 파일 (95개) {#files}
 
@@ -84,7 +85,6 @@
 | [kraken](../exchanges/kraken.md) | 현물 |  | 2026-12-29 13:47 | 366,762 | 100 MB | [7.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/kraken_spot_20261229.100mb.jsonl.zst) |
 | [kucoin](../exchanges/kucoin.md) | 무기한 |  | 2026-12-29 11:36 | 153,290 | 100 MB | [5.1 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/kucoin_perp_20261229.100mb.jsonl.zst) |
 | [kucoin](../exchanges/kucoin.md) | 현물 |  | 2026-12-29 07:30 | 67,074 | 100 MB | [3.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/kucoin_spot_20261229.100mb.jsonl.zst) |
-| [lbank](../exchanges/lbank.md) | 현물 | v2 | 2026-12-28 03:20 | 256,249 | 100 MB | [13.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/lbank_spot_v2_20261228.100mb.jsonl.zst) |
 | [lbank](../exchanges/lbank.md) | 현물 | v3 | 2026-12-30 06:26 | 166,972 | 66 MB | [13.2 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/lbank_spot_v3_20261230.short.jsonl.zst) |
 | [lighter](../exchanges/lighter.md) | 무기한 |  | 2026-12-29 07:34 | 39,396 | 100 MB | [10.8 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/lighter_perp_20261229.100mb.jsonl.zst) |
 | [max](../exchanges/max.md) | 현물 |  | 2026-12-29 00:59 | 436,159 | 100 MB | [11.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/max_spot_20261229.100mb.jsonl.zst) |
@@ -109,3 +109,4 @@
 | [weex](../exchanges/weex.md) | 무기한 |  | 2026-12-28 03:20 | 349,007 | 100 MB | [9.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/weex_perp_20261228.100mb.jsonl.zst) |
 | [whitebit](../exchanges/whitebit.md) | 무기한 |  | 2026-12-28 01:36 | 327,451 | 100 MB | [10.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/whitebit_perp_20261228.100mb.jsonl.zst) |
 | [whitebit](../exchanges/whitebit.md) | 현물 |  | 2026-12-28 03:15 | 266,784 | 100 MB | [13.3 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/whitebit_spot_20261228.100mb.jsonl.zst) |
+| [zaif](../exchanges/zaif.md) | 현물 |  | 2027-01-01 03:41 | 22,100 | 97 MB | [0.6 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/zaif_spot_20270101.jsonl.zst) |

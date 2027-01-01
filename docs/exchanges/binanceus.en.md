@@ -53,14 +53,17 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 - `E` (the time of sending) and `M` of a trade are not kept in the records.
 - The best-quote (`@bookTicker`), ticker and candle streams are not collected and have no parser under this exchange name.
 
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-A sample taken on 2026-12-31 (162,237 rows, 100.0 MB, 154 minutes over two runs taken one after the other) on one core. Percentages are the size against the original JSONL. Levels 3 and 4 were measured; at both the SHA-256 of the restored rows equalled the original's. The sample is the rows of two runs joined in the order received, so seven minutes (16:30:54 to 16:38:06 UTC) are empty and the market-list row appears twice. This data is unusually large at level 3; with trades and books packed apart, level 3 fell to 5.2%.
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Level | Size (MB) | Of original | Compress (s) | Compress memory (MB) | Full read (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|---:|
-| 3 | 11.31 | 11.3% | 12.3 | 421 | 1.2 | 171 |
-| 4 | 4.19 | 4.2% | 35.0 | 421 | 2.9 | 208 |
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| spot · 2026-12-31 | 100.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+<!-- /bench-auto -->
+
+The sample joins the rows of two collections in the order they were received, so seven minutes between them (16:30:54 to 16:38:06 UTC) are missing and the rows that list the instruments are there twice. This data is unusually large at level 3; with trades and book rows packed apart, level 3 gets much smaller too.
 
 ## Example
 

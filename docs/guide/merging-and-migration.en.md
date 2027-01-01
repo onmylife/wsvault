@@ -107,11 +107,196 @@ wsvault upgrade archive/ -l 5 --seconds 3600  # start no archive after an hour
 When a new version brings a new method, older archives become candidates again. They can be read just as well if left
 as they are.
 
+## Collected files are stored without connection messages {#connection-messages}
+
+Since 0.8.0 `pack` and `upgrade` **leave the messages about the connection out of files the collector wrote from a
+websocket, without being asked.** The original of collected data is the market's rows; connection messages are no part of
+it.
+
+- **What is left out:** pings, pongs, heartbeats, answers to a subscription, refusals and error answers, greetings,
+  status notices. They are told apart by the same rule that keeps the collector from storing them. A row the rule does
+  not know stays, and every row that stays keeps its bytes and its place.
+- **It is said.** `pack` states on standard error and in its JSON (`cleaned`) how many rows it left out.
+- **It is recorded in the archive.** The catalog keeps a `content` record for each member. A block's stamp says how rows
+  were encoded; this record says which rows are there. Its `replies` entry holds the revision of the rule (`rev`, and
+  `venue_rev` for the rules of that exchange alone), how many rows went and of what kind (`removed`, `kinds`), the rows as
+  given (`given`: SHA-256, bytes, rows) and as stored (`stored`). A member with nothing to leave out gets the record too,
+  with `removed: 0`: it was read and is as it was given, and that is what spares `upgrade` another reading.
+  **What is due is decided by `content.id` alone.** Like a block's recipe stamp it is one short value (16 hex digits)
+  for the steps that were done and the revision of each, options that kept something included; what a value means is
+  written in one table of the program. A value the program does not know makes every step due. The rest (`removed`,
+  `given`, `stored`, ...) is the member's history and is not read to decide. The archive's
+  `orig_sha256` and `verify` are about the stored rows. `source_sha256` is the hash of the input file itself, as before.
+- **With no such row** nothing is said, and every block is byte for byte the block `--keep-replies` makes. Only this
+  record in the catalog differs.
+- **To keep everything** give `--keep-replies`: every row is stored as given, and the record says it was kept so
+  (`kept: true`). A member stored this way is left alone by a later `pack` or `upgrade` as well; `clean-replies` takes its
+  connection messages out when asked.
+- **Archives made earlier stay as they are** until they are packed or upgraded again, or `clean-replies` is run on them.
+
+```sh
+wsvault pack bybit_spot_20261230T010000Z_live.jsonl.zst -l 4      # stored without connection messages
+wsvault pack bybit_spot_20261230T010000Z_live.jsonl.zst -l 4 --keep-replies
+wsvault upgrade archive/ --dry-run                                  # only show what would be done
+```
+
+**Only collected files are touched.** Downloaded candles, archives an exchange publishes, tables and files of unknown
+origin lose no row, and nothing is said about them. Whether a file is collected is decided as follows; when anything
+fails, it is left alone.
+
+1. An archive whose label carries a `provenance` other than `ws_live` is not collected data (the same goes for a value
+   given with `pack --meta provenance=...`).
+2. The first row of the file, and of each member, must read whole as one of the collector's two envelopes
+   (`{"r":..,"us":..,"v":..,"c":..,"m":..}` or `{"p":..,"s":..,"t":..,"v":..}`), and its `v` must be an exchange the
+   collector or a parser knows. A file name or `--exchange` alone does not make a file a collected one.
+3. Inside such a file, a row in neither envelope and a row whose envelope does not read whole stay.
+
+**Where it is not done.** Level 1 (`pack -l 1`) stores what it is given. Work that moves blocks as they are (merging or
+appending archives without a level, `--fast`, `--in-place`) and WSA1 / WSA2 inputs do not read rows, so nothing is left
+out there. `upgrade` takes care of such archives later.
+
+**In `upgrade`** the ends of a file say all that is due: the blocks' stamps tell the level and the method, the
+catalog's `content.id` tells what was done to the rows.
+
+- **No archive is read or written again only to tidy its rows.** What is due for the rows (leaving connection messages
+  out, writing old Bitfinex rows anew, moving market lists) is done in an archive that is packed again anyway, in that
+  one pass. The new file is written beside the old one, each member's remaining rows are compared by count and hash,
+  it is decoded in full, and only then does it take the archive's place. No file is replaced twice.
+- **The order.** Archives in the old containers (WSA1, WSA2, WSA3) first of all, then the lowest level (1, 2, 3, ...), then
+  archives packed by an older method; in each group the
+  largest file first. Before it starts, `upgrade` states each group by count and bytes, the old containers by WSA1, WSA2
+  and WSA3 apart (`--dry-run` stops there;
+  `--why` gives the reasons by file). `--limit` and `--seconds` take from the front of that order.
+- **No archive stays in an old container.** Every WSA1, WSA2 and WSA3 archive is written as the present container
+  (WSA4, with labels and a catalog). The new file is decoded in full and compared with the old one, what is due for
+  the rows (connection messages, old Bitfinex rows, market lists) is done before anything is put in place, and one
+  file takes the old one's place once.
+    - **WSA3:** blocks that are at the level with nothing more to try **are not encoded again; they go over as they
+      are** (the same header and bytes). Only blocks below the level are encoded again, as in any raise. Blocks
+      chosen by hand go over as they are too. A WSA3 archive packed by an older method (its stamps are old, or it
+      has none) is written whole at the level asked for, as any such archive is, and its blocks go over as they are
+      only where that is no smaller. Where those blocks do not say their level, rows cannot be left out of them: the
+      rows stay and the result says so in `rows_not_seen_to`. Either way the container becomes WSA4.
+    - **WSA1, WSA2:** the members keep their names and order, are packed at the level asked for and compared by hash.
+      The new file takes the old one's place when it is smaller, or larger by no more than what the present
+      container adds (labels, catalog, its two ends): that is, when its blocks alone are no larger than the old file.
+      An archive of hundreds of very small members can grow as a file while its blocks shrink: the list that names
+      every member with its hash is larger than the packed rows (512 members with 1.5 MB of rows: 92 KB of blocks,
+      147 KB of list and catalog).
+    - Only a WSA1 / WSA2 archive whose rows themselves came out larger stays. It is noted once among the
+      [rows to look at](#unknown-rows) as `old_container_grew` (path, old and new size, and for every block written
+      its adapter, codec and size), and is not tried again until what this program tries when it packs has changed.
+    - A WSA1 / WSA2 archive whose several members cannot keep their names (nameless, or two of one name) is left and
+      reported too.
+- An archive at the level, packed by the present method, that carries no `content.id` is **left as it is.** Only their
+  number and bytes are reported (counted from the files' ends).
+- To tidy those now as well, give `upgrade --content <paths>`. Each is read through once: if it holds such rows, those
+  members are written again at their own level; if not, its blocks are copied as they are into a file whose catalog
+  carries the record (every block is compared with the original, header and bytes), and that file takes its place. An
+  archive that carries the record is not read again. For named files there is also `clean-replies`.
+
+Archives that are not collected data, members stored with `--keep-replies` and blocks whose method was chosen by hand
+are left alone. Archives with level 5 (codec 9) blocks take long to read: at the level they are not read for this alone,
+their number is reported, and `clean-replies` does them when asked. An old archive without a catalog has nowhere to keep
+the record and is left out of this work. WSA1 and WSA2 files become the present format when raised and are read at the
+next run.
+
+When the rule changes (a new revision), the `content.id` of recorded archives is an old one. The same holds then: the
+rows are seen to when the archive is packed again, or when `--content` asks. A revision that changes the rules of one
+exchange concerns only that exchange's archives.
+
+The hub's raising (its idle `upgrade` and the data screen's compress) works the same way and in the same order (a
+closed part first, then the lowest level, then an older method, the largest file first). The hub never tidies rows on
+its own.
+
+**Old Bitfinex.** Bitfinex files from before 2026-12-30 carry only a channel number in their rows; what a number means
+is said only in the answers to the subscriptions. Such a member is written as the collector writes it now
+(`channel:symbol` in the envelope's `c`) and its answers and `hb` rows go.
+
+When one connection runs over several hourly files, the answers are in the first hour only. **A later hour of the same
+connection** takes over the names the member before it ended with and is written anew with it. "The same connection"
+is told as the reader tells it: the names differ only in the hour (equal up to and including `..._run-…`), the hour is
+later, and the file is the next member of the same archive or the next input of the same `pack`. Where a connection
+opens anew inside a member (its greeting), its numbers mean only what answers after that name; nothing is guessed
+across a reconnect. The record of a member written anew (`bitfinex_form.channels`) keeps the names it ended with.
+
+A later hour that comes alone, without its first hour, has numbers nobody in sight names: it stays **whole in its old
+form** and is noted among the [rows to look at](#unknown-rows) as `bitfinex_channel_unknown`; given again together with
+its first hour it is written anew. Apart from that, if a numbered row has no answer, or a single
+row is not one the old collector wrote, the member stays **whole in its old form** and the reason is said; no member is
+converted by half. `--keep-old-form` leaves such members in the old form, answers and all, and the record (`bitfinex_form`) says they were
+kept so, so they are not asked again.
+
+### Market lists are kept apart {#market-lists}
+
+The collector wrote the market list it read from the exchange's REST address into the same file as the market's rows
+(rows with `"c":"rest_meta"`: usually the first row of a file and one every six hours; one row can be several MB). They
+did not come over the websocket, so they do not stay in the archive of market rows: they **move into an archive of
+market lists beside it.**
+
+```text
+bybit_spot_202612_live.wsvault          market rows
+bybit_spot_202612_meta.wsvault    market lists (stream label meta; the same exchange and market labels)
+```
+
+- `upgrade` (in an archive it packs again, or with `--content`) and `clean-replies` move them. The rows go as they are, byte for byte and in their order, member by member
+  (a member's name changes only in its stream word, to `meta`). They are read like any archive:
+  `wsvault read --raw bybit_spot_202612_meta.wsvault`. One row is
+  `{"r":ms received,"us":µs received,"v":"exchange","c":"rest_meta","m":{"url":address,"sha256":hash of the bytes as they came,"body":answer}}`.
+- Before anything is replaced both archives are decoded in full. For every member, rows given = rows that stay + rows
+  left out + rows moved, and the rows that stay and the rows that moved must have the SHA-256 the first reading
+  measured. If the archive of lists cannot be written, nothing changes. The archive of lists is put in place first, then
+  the archive of market rows; if a run ends between the two, both hold the lists, and the next run checks that they are
+  the same rows and finishes.
+- An archive of lists that is there already keeps its members, blocks and all, and gets the new ones after them. A
+  member of the same name with other rows stops the run, and nothing changes.
+- The member's `content` record gets `lists_out`: `{rev, moved, bytes, sha256, to}`, or `{rev, moved: 0}` for a member
+  without lists.
+- **To leave them where they are** give `--keep-lists`: the record says `kept: true` and the member is not asked again.
+- `pack` writes one archive, so it does not move lists. A member that holds any is stored with this step not done;
+  they move when that archive is packed again, or by `upgrade --content` or `clean-replies` (`--why` shows
+  `content_due: ["lists_out"]`). A member without lists is
+  recorded by `pack` at once.
+- An old Bitfinex member left whole in its old form, and a member stored with `--keep-replies`, keep their lists too.
+- An archive of market lists is itself neither read for this nor changed.
+
+Other rows the collector reads over REST (Bitso's book snapshots `rest_snap`, LBank's trades `rest_trades`) are market
+data and are not moved.
+
+### Rows to look at {#unknown-rows}
+
+A row that fits nowhere **is stored as it is** and noted, so that it can be looked at later.
+
+| Why | Meaning |
+|---|---|
+| `no_envelope` | a row of a collected file that is in neither of the collector's envelopes |
+| `envelope_not_whole` | begins as the envelope does and looks like a connection message, but does not read whole |
+| `bitfinex_channel_unknown` | an old Bitfinex row whose channel number nothing in sight names: the first hour of its connection is stored elsewhere (its member stays in the old form; given together with that hour it is written anew) |
+| `old_container_grew` | not a row but a file: an archive in an old container (WSA1, WSA2) whose rows came out larger in the present one. The old file stays; the sample lists the blocks that were written, with adapter, codec and size |
+| `bitfinex_old_form` | an old Bitfinex row that could not be written in the present form (its member stays in the old one) |
+| `looks_like_reply` | a short message that calls itself an answer, an error or a heartbeat and that the rule does not know (it stayed) |
+
+Rows of one kind collapse: with the same exchange, market, reason and make (a short hash of the message's names and
+types) only the count grows, with the first and last time seen, the file names (no folders) and three sample rows (2,000
+bytes each at most). Every sample is **a row that was stored**; a connection message that was left out is never a sample.
+Samples of `looks_like_reply` may carry an address or the number of a connection, so every digit in them is masked as 0.
+Sixty kinds are kept; rows of further kinds are only counted.
+
+```sh
+wsvault library unknown-rows            # the list
+wsvault library unknown-rows --clear    # empty it
+```
+
+The notes are kept in the catalog's folder (the one `library use` chose); without such a folder the rows are only counted.
+A pull agent sends the notes of its folder to the hub with its regular report, and the hub console shows them under
+"Rows to look at" on the storage screen. `--dry-run` notes nothing and shows them in its JSON only.
+
 ## Writing archives again without connection messages: `clean-replies` {#clean-replies}
 
 The original of collected data is the market's rows. Messages about the connection (pings, pongs, heartbeats, answers to
-a subscription, refusals, greetings, status notices) are no part of it, and the collector does not store them now. This
-command takes such rows out of archives collected earlier.
+a subscription, refusals, greetings, status notices) are no part of it, and the collector does not store them now.
+`upgrade` takes such rows out of archives collected earlier while it raises them ([above](#connection-messages)); this
+command does it without changing a level, into a place of its own. What counts as collected is decided as above.
 
 ```sh
 wsvault clean-replies bybit_spot_202612_live.part002.wsvault --dry-run
@@ -123,9 +308,13 @@ wsvault clean-replies D:\ws\gate -o E:\cleaned --report cleaned.jsonl -j 4
 - The inputs are only read. A new archive is written under `-o`, decoded in full and compared member by member before it
   gets its name; on failure nothing is left. An archive without such rows is not written again.
 - `--dry-run` only says what would go, by member and by shape. `--report` adds one line of JSON for each archive.
-- `--bitfinex-names`: Bitfinex before 2026-12-30 (rows carry only a channel number) would lose the meaning of the numbers
-  with the answers, so with this option the rows are written as the collector writes them now (`channel:symbol` in the
-  envelope's `c`) and the answers and `hb` rows go. Without it such members are left as they are.
+- Bitfinex before 2026-12-30 (rows carry only a channel number) would lose the meaning of the numbers with the answers,
+  so its rows are written as the collector writes them now (`channel:symbol` in the envelope's `c`) and the answers and
+  `hb` rows go. A later hour of the same connection takes over the names of the member before it. A member with a single row that cannot be converted is left whole as it is. `--keep-old-form` leaves all
+  such members as they are. (`--bitfinex-names`, which used to ask for the conversion, is still accepted and does nothing.)
+- A member that was read gets the catalog's `content` record (this command reads members stored with `--keep-replies`
+  too), and rows that fit nowhere are noted under
+  [Rows to look at](#unknown-rows).
 - `--drop-empty` allows leaving out a member that holds nothing but such messages; without it such an archive fails.
 - A touched member is packed with today's encoder, so a file may shrink by more than the removed rows.
 

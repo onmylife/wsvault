@@ -78,14 +78,16 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 - Ticker, funding and open interest streams are not collected, so there are no ticker or derivative records.
 - Books in other groupings (`update:<market>_1` and up) and candles are not collected.
 
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-A spot sample taken on 2026-12-31 (90,759 rows, 100.0 MB, 25 minutes) on one core. Percentages are the size against the original JSONL. Levels 3 and 4 were measured; at both the SHA-256 of the restored rows equalled the original's. The table is the spot sample; a perpetual sample of 2 hours 5 minutes taken on 2027-01-01 (132,548 rows, 59.2 MB) gave 4.2% at level 3 and 3.4% at level 4.
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Level | Size (MB) | Of original | Compress (s) | Compress memory (MB) | Full read (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|---:|
-| 3 | 5.13 | 5.1% | 14.2 | 457 | 1.7 | 365 |
-| 4 | 4.12 | 4.1% | 41.7 | 774 | 1.8 | 495 |
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| spot · 2026-12-31 | 100.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+| perpetual · 2027-01-01 | 59.2 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+<!-- /bench-auto -->
 
 ## Example
 

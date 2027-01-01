@@ -67,16 +67,18 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 - No option trade was ever received, so one is read as a `trade` record (market `option`) on the assumption that it has the shape of a perpetual trade. Fields special to options, such as strike and expiry, are not filled.
 - `BTC-PERP` is written `BTC-USDC`, after `quote_asset` (USDC) in the instrument list.
 
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-A sample taken from 2026-12-31 to 2027-01-01 (267,427 rows, 100.0 MB, 94 minutes over two runs) on one core. Percentages are the size against the original JSONL. Levels 3 and 4 were measured; at both the SHA-256 of the restored rows equalled the original's. The sample is the rows of two runs joined in the order received, so two minutes (00:30:01 to 00:31:50 UTC) are empty and the instrument-list row appears twice.
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Level | Size (MB) | Of original | Compress (s) | Compress memory (MB) | Full read (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|---:|
-| 3 | 8.68 | 8.7% | 11.4 | 362 | 1.4 | 150 |
-| 4 | 5.84 | 5.8% | 48.7 | 409 | 1.8 | 177 |
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| options · 2027-01-01 | 44.9 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+| perpetual · 2026-12-31 | 100.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+<!-- /bench-auto -->
 
-The option sample (2027-01-01, 94,970 rows, 44.9 MB, 40 minutes) came to 4.8% at level 3 and 4.0% at level 4.
+The perpetual sample joins the rows of two collections in the order they were received, so two minutes between them (00:30:01 to 00:31:50 UTC) are missing and the rows that list the instruments are there twice.
 
 ## Example
 

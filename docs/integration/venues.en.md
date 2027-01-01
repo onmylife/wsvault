@@ -1,6 +1,6 @@
 # Venues and access
 
-The 73 parsers include Kraken Futures under Kraken. A separate row describes that service. Implemented means a parser exists. Channel labels include logical parser names. Check the linked documentation before sending subscription messages.
+The 74 parsers include Kraken Futures under Kraken. A separate row describes that service. Implemented means a parser exists. Channel labels include logical parser names. Check the linked documentation before sending subscription messages.
 
 Unverified or — indicates unknown access. Public access does not grant redistribution rights. Account and contract tiers require registration or a separate agreement. Only field names are listed.
 
@@ -88,6 +88,7 @@ Unverified or — indicates unknown access. Public access does not grant redistr
 | [WazirX](../exchanges/wazirx.md) | cex_spot | implemented | trades, depth · documented | — · unverified | — · unverified |
 | [One Trading](../exchanges/onetrading.md) | cex_spot | implemented | PRICE_TICKS, ORDER_BOOK, BOOK_TICKER · documented | — · unverified | — · unverified |
 | [Aevo](../exchanges/aevo.md) | dex_perp | implemented | trades, orderbook-100ms, book-ticker · documented | — · unverified | — · unverified |
+| [Zaif](../exchanges/zaif.md) | cex_spot | implemented | stream · documented | — · unverified | — · unverified |
 
 Account tiers refer to the authenticated account only. VIP eligibility is not guaranteed by purchasing a subscription.
 
@@ -361,6 +362,7 @@ Unknown start means no universal launch date was established for all instruments
 | BingX | perp | candle_1M | rest | 2020-01-01 | — | enabled | bingx-public-rest | `https://open-api.bingx.com/openApi/swap/v3/quote/klines?symbol={symbol}&interval={interval}&startTime={start}&endTime={end}&limit=1000` |
 | BitMEX | perp | trade | day | unknown | — | planned | exchange-tos | `https://public.bitmex.com/data/trade/{ymd}.csv.gz` |
 | BitMEX | perp | bbo | day | unknown | — | planned | exchange-tos | `https://public.bitmex.com/data/quote/{ymd}.csv.gz` |
+| LBank | spot | trade | rest | 2018-03-14 | 2026-12-30 | enabled | exchange-tos | `https://api.lbkex.com/v2/trades.do?symbol={symbol}&size=600&time={start}` |
 
 ## Provenance and policy
 
@@ -450,3 +452,4 @@ Official files carry official_archive separately. WSVault marks Binance archive 
 | WazirX | ws_live | exchange-tos | review-required | L2 depth |
 | One Trading | ws_live | exchange-tos | review-required | L2 ORDER_BOOK, L2 BOOK_TICKER |
 | Aevo | ws_live | exchange-tos | review-required | L2 orderbook-100ms, L2 book-ticker |
+| Zaif | ws_live | exchange-tos | review-required | L2 stream |

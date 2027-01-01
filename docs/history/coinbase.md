@@ -22,6 +22,7 @@ wsvault catalog backfill --venue coinbase --market spot --kind candle_1h --symbo
 ## 알아 둘 점
 
 - 받을 수 있는 봉: 1분, 5분, 15분, 1시간, 일. 30분, 4시간, 주, 월봉은 없습니다.
+- `PYUSD-USD`는 어느 날짜를 물어도 거래량 0, 가격 1인 봉이 옵니다. 2000년을 물어도 같아서 상장 기간 표에는 넣지 않습니다(2027-01-01 확인).
 - wsvault는 한 번에 봉 290개 길이의 기간을 요청합니다.
 
 ## 압축 크기

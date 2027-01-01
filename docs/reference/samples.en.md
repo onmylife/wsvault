@@ -6,9 +6,10 @@ Real messages of the exchanges, one file for each exchange, market and feed vers
 - Market rows only: messages about the connection (signs of life, answers to a subscription, greetings) are left out.
 - A new recording or feed version gets a new name. On 2026-12-31 the first set (64 MiB files) was replaced by this one; `samples.json` names for each file the one it replaced.
 - [`samples.json`](https://github.com/onmylife/wsvault/releases/download/bench-samples/samples.json) has the time range, sizes and SHA-256 of every file.
+- What each file takes at every level is measured by a scheduled job and kept current: [how](benchmarks.md#how), and the table of each exchange page.
 - Public market data recorded without an account. The terms of each exchange apply to it.
 
-Not here yet: CoinEx, Coinbase Advanced Trade.
+Not here yet: Coinbase Advanced Trade. CoinEx closed on 2026-12-22, so there is nothing to take.
 
 ## Files (95) {#files}
 
@@ -84,7 +85,6 @@ Not here yet: CoinEx, Coinbase Advanced Trade.
 | [kraken](../exchanges/kraken.md) | spot |  | 2026-12-29 13:47 | 366,762 | 100 MB | [7.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/kraken_spot_20261229.100mb.jsonl.zst) |
 | [kucoin](../exchanges/kucoin.md) | perp |  | 2026-12-29 11:36 | 153,290 | 100 MB | [5.1 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/kucoin_perp_20261229.100mb.jsonl.zst) |
 | [kucoin](../exchanges/kucoin.md) | spot |  | 2026-12-29 07:30 | 67,074 | 100 MB | [3.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/kucoin_spot_20261229.100mb.jsonl.zst) |
-| [lbank](../exchanges/lbank.md) | spot | v2 | 2026-12-28 03:20 | 256,249 | 100 MB | [13.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/lbank_spot_v2_20261228.100mb.jsonl.zst) |
 | [lbank](../exchanges/lbank.md) | spot | v3 | 2026-12-30 06:26 | 166,972 | 66 MB | [13.2 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/lbank_spot_v3_20261230.short.jsonl.zst) |
 | [lighter](../exchanges/lighter.md) | perp |  | 2026-12-29 07:34 | 39,396 | 100 MB | [10.8 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/lighter_perp_20261229.100mb.jsonl.zst) |
 | [max](../exchanges/max.md) | spot |  | 2026-12-29 00:59 | 436,159 | 100 MB | [11.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/max_spot_20261229.100mb.jsonl.zst) |
@@ -109,3 +109,4 @@ Not here yet: CoinEx, Coinbase Advanced Trade.
 | [weex](../exchanges/weex.md) | perp |  | 2026-12-28 03:20 | 349,007 | 100 MB | [9.5 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/weex_perp_20261228.100mb.jsonl.zst) |
 | [whitebit](../exchanges/whitebit.md) | perp |  | 2026-12-28 01:36 | 327,451 | 100 MB | [10.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/whitebit_perp_20261228.100mb.jsonl.zst) |
 | [whitebit](../exchanges/whitebit.md) | spot |  | 2026-12-28 03:15 | 266,784 | 100 MB | [13.3 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/whitebit_spot_20261228.100mb.jsonl.zst) |
+| [zaif](../exchanges/zaif.md) | spot |  | 2027-01-01 03:41 | 22,100 | 97 MB | [0.6 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/zaif_spot_20270101.jsonl.zst) |

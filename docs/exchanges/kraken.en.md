@@ -221,60 +221,17 @@ This exchange has more than one version of its feed. The same kind of record is 
 
 Candles and past files that can be downloaded have a page of their own: [Kraken charts and history](../history/kraken.md).
 
-<!-- size-table: written by scripts/bench/venue_pages.py -->
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **spot, all channels** | 100.0 MB | 19% | 11% | 100% | 10% | 5.4% | 3.7% | 3.7% | 5.0× smaller |
-| spot, order book | 99.2 MB | 18% | 10% | 100% | 10% | 5.3% | 3.8% | 3.8% | 4.9× smaller |
-| **perpetual (unified API), all channels** | 67.1 MB | 17% | 9.7% | 100% | 9.4% | 5.6% | 3.7% | 3.6% | 4.5× smaller |
-| perpetual (unified API), order book | 60.2 MB | 15% | 8.7% | 100% | 8.9% | 5.6% | 3.5% | 3.5% | 4.4× smaller |
-| perpetual (unified API), ticker | 5.21 MB | 33% | 8.4% | 100% | 7.0% | 3.0% | 2.7% | 2.7% | 12× smaller |
-| **perpetual, all channels** | 100.0 MB | 18% | 9.8% | 100% | 9.8% | 2.9% | 2.3% | 2.3% | 7.8× smaller |
-| perpetual, order book | 90.5 MB | 16% | 9.2% | 100% | 9.3% | 2.9% | 2.2% | 2.2% | 7.2× smaller |
-| perpetual, ticker | 9.19 MB | 23% | 7.3% | 100% | 5.9% | 2.5% | 2.1% | 2.1% | 11× smaller |
-
-Time and memory for the 100.0 MB of all spot channels on one core:
-
-| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 18.6 | 0.15 | 140 | 0.06 | 293 |
-| Parquet zstd | 10.5 | 0.25 | 126 | 0.10 | 259 |
-| WSVault level 1 | 100 | 0.83 | 222 | 0.54 | 202 |
-| WSVault level 2 | 10.3 | 1.5 | 170 | 0.61 | 223 |
-| WSVault level 3 | 5.35 | 1.6 | 233 | 0.37 | 99 |
-| WSVault level 4 | 3.73 | 55.6 | 278 | 0.61 | 200 |
-| WSVault level 5 | 3.73 | 63.5 | 283 | 0.61 | 199 |
-
-Time and memory for the 67.1 MB of all perpetual (unified API) channels on one core:
-
-| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 11.3 | 0.09 | 148 | 0.04 | 254 |
-| Parquet zstd | 6.49 | 0.17 | 131 | 0.05 | 261 |
-| WSVault level 1 | 67.1 | 0.81 | 285 | 0.33 | 171 |
-| WSVault level 2 | 6.32 | 1.1 | 194 | 0.39 | 256 |
-| WSVault level 3 | 3.73 | 1.8 | 287 | 0.31 | 158 |
-| WSVault level 4 | 2.49 | 11.8 | 280 | 0.47 | 190 |
-| WSVault level 5 | 2.45 | 54.2 | 337 | 0.42 | 182 |
-
-Time and memory for the 100.0 MB of all perpetual channels on one core:
-
-| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 17.8 | 0.21 | 153 | 0.08 | 310 |
-| Parquet zstd | 9.79 | 0.34 | 147 | 0.12 | 304 |
-| WSVault level 1 | 100 | 0.88 | 224 | 0.67 | 172 |
-| WSVault level 2 | 9.79 | 1.9 | 116 | 1.00 | 254 |
-| WSVault level 3 | 2.93 | 3.4 | 271 | 0.70 | 257 |
-| WSVault level 4 | 2.27 | 18.3 | 330 | 0.67 | 220 |
-| WSVault level 5 | 2.27 | 16.2 | 333 | 0.40 | 220 |
-
-Sizes and times were measured on the first 64 MiB of the [benchmark sample](../reference/samples.md) and restated in proportion for the file as it is now. Shares and memory are as measured.
-<!-- /size-table -->
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| spot · 2026-12-29 | 100.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+| perpetual · unified · 2026-12-30 | 68.3 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+| perpetual · v1 · 2026-12-29 | 100.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+<!-- /bench-auto -->
 
 ## Examples
 

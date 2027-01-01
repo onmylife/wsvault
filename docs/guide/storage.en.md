@@ -34,20 +34,22 @@ The rules are a JSON file that says where each exchange is kept. An unknown key 
 |---|---|
 | `from` | the folder the months are taken from: not a path but its [registered name](reading.md#folders) |
 | `sub` | where in that folder `<exchange>/<market>/` begins |
-| `places` | the places. `root` is a registered folder name, `google` says it is a Google Drive for desktop folder, `keep_gb` is the space left free, `buffer` the disk where Google Drive keeps files until they are sent |
+| `places` | the places. `root` is a registered folder name, `google` says it is a Google Drive for desktop folder, `keep_gb` is the space left free, `buffer` the disk where Google Drive keeps files until they are sent. A place that uploads to Google Drive directly: [`google_api`](#google-api) |
 | `default`, `venues` | the place of each exchange, and of those not named |
 
 Register the places with `library add` first, so that `get` still finds the files. The Google Drive check reads what
 Google Drive for desktop attaches to a file on Windows.
 
-**What moves:** a part whose month already goes on in the next part, that is at level 4 and whose blocks were made by
-the current recipes. The last part of a month moves five days after the month ended.
+**What moves:** a part whose month already goes on in the next part. A part that is not at level 4 yet, or whose blocks
+were made by older recipes, moves as it is and is packed again later where it is kept (`not_packed_yet` in the result
+counts such parts). With `"wait_packed": true` in the rules only fully packed parts move. The last part of a month moves five days after the month ended.
 
 **Order:** the largest first. When one file fails the next is tried; after two failures the run stops.
 
 1. The file is copied to the new place.
 2. The bytes there are checked: a drive is read again and its SHA-256 compared; for Google Drive the MD5 that Google
-   reports is compared, waiting up to an hour.
+   reports is compared, waiting up to an hour. A [place that uploads directly](#google-api) sends without a copy and
+   compares at once.
 3. The catalog is changed to the new place first.
 4. A note `….partNNN.moved.json` (place, hashes, members) is left at the old place and the original deleted.
 
@@ -56,6 +58,75 @@ such a month with `missing part`.** Update the program that appends first.
 
 With a Hub, the place of each exchange can be set on its Storage & sync screen and followed with `--hub URL`. When the
 Hub does not answer, the rules file is used as it is.
+
+### Sending to Google Drive directly: `google_api` {#google-api}
+
+A move into a Google Drive for desktop folder first fills that app's own cache (usually on the system disk), and the
+app uploads from there at its own pace. A place with `google_api` reads the file where it lies and uploads it to
+Google Drive itself. No copy is made on this computer.
+
+```json
+"drive": { "root": "google-drive", "google_api": true, "folder": "wsvault-parts", "keep_gb": 100 }
+```
+
+| Key | Meaning |
+|---|---|
+| `google_api` | `true`: upload to Google Drive directly. Not together with `google` or `buffer`. |
+| `folder` | the folder, from the top of the Drive (`a` or `a/b`). Files go to `<exchange>/<market>/<file>` under it. It is made when missing. |
+| `root` | the registered name of the folder under which **Google Drive for desktop shows that `folder`**. Used for reading only: uploads work when it is not connected, and when it is not registered yet. |
+| `keep_gb` | the space left free in the Drive. Not looked at for a Drive without a limit. |
+| `node` | when the login is not in the environment: the name under which the Hub keeps it |
+
+**The login** is the one made in [Connecting Google Drive](#google-drive). It is not written into a file.
+
+- Three environment variables: `WSVAULT_GDRIVE_CLIENT_ID`, `WSVAULT_GDRIVE_CLIENT_SECRET`,
+  `WSVAULT_GDRIVE_REFRESH_TOKEN`. All three are needed.
+- Without them the Hub is asked. That takes `node` in the rules, `--hub URL`, and that name's token
+  (`WSVAULT_EDGE_TOKEN`).
+- The values never appear in output or in error texts.
+
+**How a file is sent and checked.**
+
+1. The name is looked up in the folder first. A file of the same size and MD5 counts as already sent and is not sent
+   again. A file of the same name with other contents is a failure for this file and **is never replaced**: a person
+   has to look at it in the Drive.
+2. The file is uploaded in pieces of 32 MiB. Its MD5 and SHA-256 are computed while it is read.
+3. After the last piece Google is asked anew for the file's MD5 and size. Only when both equal what was read is the
+   note written and the original deleted. Otherwise the original stays.
+
+- **An upload that is cut goes on.** Without an answer, or when Google is busy (5xx, 429), the request is repeated up
+  to six times, waiting 2 seconds and then twice as long each time; before anything is sent again Google is asked how
+  much it holds. When the run dies, the next run goes on with the same upload (uploads in progress are written to
+  `uploads/` in the catalog's folder; Google remembers one for a week). When the file changed in between, it is sent
+  from the start. A file appears in the Drive only when it is whole, so no half file is left there.
+- **A refusal by Google (403) ends the run.** Google Drive lets one account upload 750 GB a day
+  ([limits](https://support.google.com/a/answer/172541)). Trying again does not help against a limit or a missing
+  permission, so the files that are left are not tried and `stopped` in the result holds Google's reason. A 403 that
+  says requests come too fast is waited out as above, and ends the run when it stays. The next run goes on.
+- `--max-gb` bounds one run as before.
+
+**This login sees only what it made.** The permission is `drive.file`: folders and files made by a person, or put
+there through Google Drive for desktop, are invisible to it, by name and by id. So:
+
+- `folder` is made by this program. If you write the name of a folder that exists, the files do not go into it:
+  **a second folder of the same name appears.** Write a new name.
+- There is no way to upload into an existing folder by its id. This permission cannot open that folder.
+- Parts that went to the Drive through Google Drive for desktop earlier are not recognised this way. Their notes
+  already say they were moved, so they are not sent again.
+
+**Reading.** What was uploaded is an ordinary file of the Drive, so Google Drive for desktop shows it too.
+
+- After the first run, register the `folder` as Google Drive for desktop shows it with `library add`, and write that
+  name as `root`. From then on a move points the catalog at that path and `get` reads from it. A file that was just
+  uploaded may take a while to appear in the app; until then `get` answers that it is in the catalog but not there.
+- A part moved while `root` is not registered leaves the catalog, and its note gives the place as
+  `gdrive:/<folder>/…`. Register the folder and run `library sync`, and it is listed again.
+- Without Google Drive for desktop, download a part by its note. The file is kept only when its size, MD5 and SHA-256
+  equal the note's.
+
+```sh
+wsvault google get okx_spot_202612_live.part001.moved.json --out restored/
+```
 
 ## 2. Joining small files: `library gather`
 
@@ -150,7 +221,9 @@ wsvault google login client.json --hub "$HUB_URL" --node station
 
 It ends by printing the used and total space of the drive.
 
-- The permission is `drive.file`: only files made by this program are visible to it.
+- The permission is `drive.file`: only files and folders made by this program are visible to it.
+- `library shelve` uses the same login for [direct uploads](#google-api). A collector sends the same way: in pieces
+  that can be gone on with, and with the MD5 asked anew at the end.
 - The login is kept only in the Hub's database, encrypted. The JSON may be deleted once connected.
 - To disconnect, remove the app in the security settings of the Google account. It lapses when unused for 6 months
   ([token expiry](https://developers.google.com/identity/protocols/oauth2)).

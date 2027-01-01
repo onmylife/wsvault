@@ -22,6 +22,7 @@ wsvault catalog backfill --venue coinbase --market spot --kind candle_1h --symbo
 ## Good to know
 
 - Candles that can be downloaded: 1, 5 and 15 minutes, 1 hour, day. There are no 30-minute, 4-hour, weekly or monthly candles.
+- `PYUSD-USD` answers with candles of volume 0 and price 1 for any day, even in 2000, so it is not in the table of listing periods (seen 2027-01-01).
 - wsvault asks for a period of 290 candles at a time.
 
 ## Stored size

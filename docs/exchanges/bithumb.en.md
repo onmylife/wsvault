@@ -162,32 +162,15 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 
 Candles and past files that can be downloaded have a page of their own: [Bithumb charts and history](../history/bithumb.md).
 
-<!-- size-table: written by scripts/bench/venue_pages.py -->
-## Size and speed
+<!-- bench-auto: written by scripts/bench/auto.py -->
+## Compression size and speed {#measured}
 
-Live messages stored in each format with nothing lost, measured 2026-12-31. Percentages are the size against the original JSONL: smaller is better. The method and the other exchanges are in [benchmarks](../reference/benchmarks.md#parquet).
+One whole [benchmark sample](../reference/samples.md) stored, read again and compared with the original. Percentages are the size against the original JSONL, smaller is better; speed is MB of original rows a processor second. A scheduled job keeps this table current. `–` is a cell not measured yet, which that job fills. Only the rows a change of the program affects are measured again, so rows may name different versions. [How it is measured, and other exchanges](../reference/benchmarks.md#auto)
 
-| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all channels** | 100.0 MB | 27% | 9.8% | 100% | 9.5% | 2.3% | 2.0% | 1.9% | 14× smaller |
-| order book | 91.5 MB | 26% | 8.9% | 100% | 8.7% | 1.9% | 1.6% | 1.6% | 16× smaller |
-| trades | 5.99 MB | 22% | 13% | 100% | 12% | 4.7% | 4.1% | 4.1% | 5.3× smaller |
-| ticker | 2.50 MB | 41% | 20% | 100% | 19% | 11% | 10% | 10% | 4.1× smaller |
-
-Time and memory for the 100.0 MB of all spot channels on one core:
-
-| Format | Size (MB) | Write (s) | Write memory (MB) | Read all (s) | Read memory (MB) |
-|---|---:|---:|---:|---:|---:|
-| Parquet default (snappy) | 27.0 | 0.15 | 123 | 0.05 | 288 |
-| Parquet zstd | 9.78 | 0.19 | 123 | 0.07 | 285 |
-| WSVault level 1 | 100 | 0.74 | 213 | 0.49 | 201 |
-| WSVault level 2 | 9.48 | 2.2 | 206 | 0.51 | 223 |
-| WSVault level 3 | 2.33 | 5.2 | 401 | 0.91 | 378 |
-| WSVault level 4 | 1.97 | 17.0 | 409 | 1.4 | 380 |
-| WSVault level 5 | 1.93 | 40.7 | 415 | 1.00 | 386 |
-
-Sizes and times were measured on the first 64 MiB of the [benchmark sample](../reference/samples.md) and restated in proportion for the file as it is now. Shares and memory are as measured.
-<!-- /size-table -->
+| Data | Original | Parquet default (snappy) | Parquet zstd | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Level 4 against default Parquet | Level 4 write (MB/s) | Level 4 read (MB/s) | Measured with (build date) | Measured |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| spot · 2026-12-29 | 100.0 MB | – | – | – | – | – | – | – | – | – | – | – | – |
+<!-- /bench-auto -->
 
 ## Examples
 
