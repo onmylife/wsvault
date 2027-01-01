@@ -10,7 +10,7 @@ Real messages of the exchanges, one file for each exchange, market and feed vers
 
 Not here yet: CoinEx, Coinbase Advanced Trade.
 
-## Files (96) {#files}
+## Files (95) {#files}
 
 | Exchange | Market | Feed | Received (UTC) | Rows | Unpacked | File |
 |---|---|---|---|---:|---:|---|
@@ -45,7 +45,6 @@ Not here yet: CoinEx, Coinbase Advanced Trade.
 | [blofin](../exchanges/blofin.md) | perp |  | 2026-12-29 07:00 | 307,275 | 100 MB | [5.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/blofin_perp_20261229.100mb.jsonl.zst) |
 | [btcmarkets](../exchanges/btcmarkets.md) | spot |  | 2026-12-29 08:10 | 372,933 | 100 MB | [8.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/btcmarkets_spot_20261229.100mb.jsonl.zst) |
 | [btcturk](../exchanges/btcturk.md) | spot |  | 2026-12-29 07:52 | 41,519 | 100 MB | [1.6 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/btcturk_spot_20261229.100mb.jsonl.zst) |
-| [btse](../exchanges/btse.md) | perp |  | 2026-12-31 12:35 | 50,521 | 35 MB | [3.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/btse_perp_20261231.jsonl.zst) |
 | [btse](../exchanges/btse.md) | perp |  | 2027-01-01 02:39 | 132,548 | 59 MB | [5.1 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/btse_perp_20270101.jsonl.zst) |
 | [btse](../exchanges/btse.md) | spot |  | 2026-12-31 12:35 | 90,759 | 100 MB | [8.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/btse_spot_20261231.jsonl.zst) |
 | [bullish](../exchanges/bullish.md) | perp |  | 2026-12-31 08:46 | 10,978 | 100 MB | [1.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/bullish_perp_20261231.jsonl.zst) |
