@@ -89,6 +89,7 @@ Rows as the collector stored them, and the first record `wsvault read` gives for
 - It sends the text `PING` every 20 seconds and reconnects after 120 seconds without data.
 - From some places the exchange refuses with HTTP 451. The data cannot be collected from there.
 - `book` is the whole book and `price_change` the changed prices. A book with changes thinned out cannot be rebuilt.
+- Events that ended can still be read over REST at `gamma-api.polymarket.com/events?closed=true`, up to 100 an answer of a few MB.
 
 ## Known limits
 

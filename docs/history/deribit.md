@@ -27,6 +27,8 @@ wsvault catalog backfill --venue deribit --market perp --kind candle_1h --symbol
 - 응답에 종목 이름이 없습니다. 이름은 파일 이름으로만 알 수 있습니다.
 - 변동성 지수(DVOL)의 과거 값: `get_volatility_index_data`. BTC와 ETH가 있습니다.
 - 옵션 요약(`get_book_summary_by_currency`)은 그 순간의 값뿐입니다.
+- DVOL은 1시간 단위로도 줍니다(`resolution=3600`).
+- 만기 정산의 지난 값: `get_last_settlements_by_currency`. 한 번에 1,000개까지이고 `continuation`으로 이어 받습니다.
 
 ## 압축 크기
 

@@ -34,6 +34,9 @@ wsvault catalog backfill --venue binance --market perp --kind trade --symbol DOT
 - Listings read too fast answer 503 `Slow Down`. wsvault waits 15 s and doubles the wait each time.
 - Open interest and long/short ratios of perps are in daily files with 5-minute steps (`metrics`). REST gives only the latest 30 days.
 - The archive has no past liquidations. What is not collected live is lost.
+- The lines of a `metrics` file may be out of time order. Sort by `create_time` before taking the last value of a day.
+- `metrics` files are sometimes made anew (files of old days changed in November and December 2026). Keep the hash of what you downloaded.
+- The monthly files of daily candles lack 2022-02-26 to 28 or 2022-04-01 to 02 for 49 perpetual contracts (`SOLUSDT`, `XRPUSDT`, `LTCUSDT` and others). The REST API has them: 237 of the 242 missing days; the other five are of `LITUSDT`, which the API no longer has.
 
 ## Stored size
 

@@ -27,6 +27,8 @@ wsvault catalog backfill --venue deribit --market perp --kind candle_1h --symbol
 - The answer does not name the instrument. Only the file name does.
 - Past values of the volatility index (DVOL): `get_volatility_index_data`, for BTC and ETH.
 - The option summary (`get_book_summary_by_currency`) gives only the values of the moment.
+- DVOL also comes by the hour (`resolution=3600`).
+- Past deliveries: `get_last_settlements_by_currency`, up to 1,000 an answer, continued with `continuation`.
 
 ## Stored size
 

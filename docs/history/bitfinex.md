@@ -28,6 +28,7 @@ wsvault catalog backfill --venue bitfinex --market perp --kind candle_1h --symbo
 - 너무 자주 요청하면 429가 옵니다(2026-12-26 확인). 그래서 WSVault는 요청 사이를 2.2초 띄웁니다. 문서에는 요청 종류에 따라 1분에 10–90번으로 적혀 있습니다.
 - 응답에 종목 이름이 없습니다. 이름은 파일 이름으로만 알 수 있습니다. 무기한은 파일 이름에 `BTCF0_USTF0`처럼 적힙니다.
 - 마진 롱·숏 규모의 과거 값도 있습니다(`stats1`의 `pos.size`). `tickers?symbols=ALL`은 그 순간의 값뿐입니다.
+- 달러와 테더의 대여 금리도 봉으로 줍니다(`trade:1D:fUSD:p2`, 2일에서 30일을 합친 `trade:1D:fUSD:a30:p2:p30`). 한 번에 10,000개까지이고 값은 하루치 비율입니다.
 
 ## 압축 크기
 

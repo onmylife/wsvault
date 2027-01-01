@@ -30,6 +30,7 @@ wsvault catalog backfill --venue okx --market perp --kind orderbook --symbol DOT
 - Order books come as one file a day (400 levels, tar.gz) for spot and perps. From the file of 2026-08-05 on the format is a CSV with many columns.
 - Funding rates reach back only about 3 months. The documented limit is 10 requests per 2 s.
 - The BTC long/short ratio covers the latest 180 days.
+- Past lending rates (`finance/savings/lending-rate-history`) have one row an hour, up to 100 an answer. `before` and `after` leave out the moment you name: give one millisecond earlier, or the row at each window's edge is lost. The documented limit is 6 requests a second.
 
 ## Stored size
 

@@ -30,6 +30,7 @@ wsvault catalog backfill --venue okx --market perp --kind orderbook --symbol DOT
 - 호가창은 하루 한 파일(400단계, tar.gz)로 현물과 무기한을 받을 수 있습니다. 2026-08-05 파일부터 형식이 열이 많은 CSV로 바뀌었습니다.
 - 펀딩비는 최근 약 3개월만 줍니다. 문서에 적힌 제한은 2초에 10번입니다.
 - BTC 롱·숏 비율은 최근 180일을 줍니다.
+- 대여 금리의 지난 값(`finance/savings/lending-rate-history`)은 한 시간에 한 줄, 한 번에 100줄까지입니다. `before`와 `after`는 적은 시각 자체를 빼고 줍니다. 창을 이어 붙일 때 경계의 한 줄이 빠지지 않게 1밀리초 앞을 적으세요. 문서의 제한은 1초에 6번입니다.
 
 ## 압축 크기
 

@@ -28,6 +28,7 @@ wsvault catalog backfill --venue bitfinex --market perp --kind candle_1h --symbo
 - Asking too often brings 429 (seen 2026-12-26), so WSVault leaves 2.2 seconds between requests. The documents say 10–90 requests a minute, depending on the kind.
 - The answer does not name the symbol. Only the file name does. A perp is written there as `BTCF0_USTF0`.
 - Past sizes of margin longs and shorts are available too (`pos.size` of `stats1`). `tickers?symbols=ALL` gives only the values of the moment.
+- Lending rates of USD and USDT come as candles too (`trade:1D:fUSD:p2`, or `trade:1D:fUSD:a30:p2:p30` for 2 to 30 days together), up to 10,000 an answer. The value is a fraction for one day.
 
 ## Stored size
 
