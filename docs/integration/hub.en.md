@@ -174,7 +174,7 @@ Both agents run with the `backfill` role. A second agent on a computer where a c
 
 A file of the same name with other content is neither packed nor deleted; the agent's log says so. While the packing
 computer is off the files pile up: with `Keep free on the disk` (`--free-gb`) the job begins no new month when less is
-free, and goes on by itself once files have been taken. The details of the job show how many files wait, and their size.
+free, and goes on by itself once files have been taken. To keep more free on one computer, give its `WSVAULT_DOWNLOAD_FREE_GB` a number of GB: the larger of the two counts. The details of the job show how many files wait, and their size.
 
 ### Downloading by a phone's line {#tethering}
 
@@ -191,6 +191,11 @@ is running, open its details, tick the same box and use `Add a node`. Such a nod
 - **Public addresses are asked outside.** Only in a job with such a node, every node of that job sends a small UDP
   question to `stun.cloudflare.com` (or `stun.l.google.com` if that does not answer) every two minutes. The Hub gets a
   hash and not the address. The key of the hash is made anew each time the Hub starts and is stored nowhere.
+- **Rule out the line at home yourself.** The Hub compares public addresses only. When no other node of the job is at home,
+  the Wi-Fi at home is "another line" too and is approved. To download by the phone alone, set
+  `WSVAULT_APART_NOT_BY=<hardware address of the router at home>` on the node (`aa-bb-cc-dd-ee-ff`, several with commas).
+  Lines through that router, by Wi-Fi or cable, are then not offered. If the value cannot be read, nothing is
+  downloaded by any line. `arp -a` shows the address on the gateway's row.
 - **Every request is checked.** Right before each one, retries and the list of markets included, the node compares the
   network (adapter, own address, gateway and its hardware address) with the approved one. If it differs or cannot be
   read, nothing is sent and the download pauses. The sockets are bound to that line's address as well: if the cable is
@@ -267,7 +272,7 @@ Every order book of every symbol is a great deal of data, so the interval to kee
 
 ## Hardware identity and recovery
 
-Windows combines MachineGuid and a usable SMBIOS UUID. Linux uses machine-id and available DMI UUID. The optional Tailscale identifier is hashed separately. A stable explicit node name is recommended. To replace hardware take the old node offline, check the new fingerprint printed on the replacement machine and bind the name to it on the computers view of `Settings` after the offline timeout. Rotate the node token separately.
+Windows combines MachineGuid and a usable SMBIOS UUID. Linux uses machine-id and available DMI UUID. macOS uses the IOPlatformUUID that `/usr/sbin/ioreg` gives. It goes only into the hash and appears on no screen and in no log; if it cannot be read, the agent says why and does not start. The optional Tailscale identifier is hashed separately. A stable explicit node name is recommended. To replace hardware take the old node offline, check the new fingerprint printed on the replacement machine and bind the name to it on the computers view of `Settings` after the offline timeout. Rotate the node token separately.
 
 Windows reads GPT partition GUID and filesystem serial. Linux uses PARTUUID and filesystem UUID. NTFS serials are normalized to the Windows low 32 bits. Preserve the same root relative path and case when moving a disk. Unsupported or missing IDs are rejected. A cloned disk can duplicate both identifiers. Never connect clones concurrently. Wait at least 30 seconds after detaching an offline host. Detached locations stay listed as away under `Store`. Resolve paths only against currently mounted roots.
 
