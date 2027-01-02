@@ -222,7 +222,9 @@ where each goes when its month is over.
    With `How the nodes divide it` set to `one coin after the other`, the symbols are finished one by one in the order
    given. A coin is taken from its first trade to the last day, as many of its months side by side as `At once` says. When
    fewer are left, the next coin is begun so that the pace is used. A coin belongs to the node that began it. The screen
-   shows the finished coins, those at work with their finished months, and the order of those waiting. Write the names as
+   shows the finished coins, those at work with their finished months, and the order of those waiting. A month
+   takes its time, so the requests of the last ten seconds, the bytes a minute and the sum received are shown for each
+   node; one that began again says "getting ready" while it reads the months it had begun. Write the names as
    the exchange does (`BTC_USDT`); `wsvault catalog backfill --venue lbank --market spot --kind trade --list-symbols`
    lists all of them.
    With `How the nodes divide it` set to a month or three months at a time, the whole period is cut that way. Each node
