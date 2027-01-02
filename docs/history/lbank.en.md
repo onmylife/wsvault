@@ -39,8 +39,8 @@ wsvault catalog backfill --venue lbank --market spot --kind trade --all-symbols 
 - The months before a listing cost one request a symbol.
 
 With a Hub, [register the same work as a job](../integration/hub.md#download) under `Download`. Two nodes divide the
-symbols between them; if one is refused, all stay stopped until a person has looked. The number of requests is for all
-nodes together and starts at 190. Finished months can be [gathered on another computer](../integration/hub.md#carry).
+symbols between them; if one is refused, all stay stopped until a person has looked. The number of requests is for each
+node and starts at 190; nodes of one public address share it. Finished months can be [gathered on another computer](../integration/hub.md#carry).
 
 ## Good to know
 

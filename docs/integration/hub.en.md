@@ -210,10 +210,12 @@ where each goes when its month is over.
    ones are filled in first. Nodes and pace are under a fold. The preview says what is fetched where; the command each node
    will run opens there too.
    With several nodes the symbols are divided by name, so that no two fetch the same (`--shard`).
-   The number of requests is for the whole job. The nodes at work divide it equally, and when one is done the others take
-   more. A new node begins 12 seconds after the others have confirmed a lower pace, so the total is never passed. It can be
-   changed in the job's details while it runs; nothing is started again. Where nodes that go out by one address would together pass the limit, the
-   Hub refuses the job; parts of other registered jobs count too. A node that came to share an address after the job was made
+   The number of requests is for **each node**. Nodes that go out by one public address divide the limit of that address
+   equally; there a new node begins 12 seconds after the others have confirmed a lower pace, so the limit is never passed.
+   The number can be changed in the job's details while it runs; nothing is started again. Where a job together with other registered
+   jobs would pass the limit of an address, the Hub refuses it. An exchange may count by something else than the address:
+   lower the number if it refuses. A job that hands out its coins one after the other asks for more months side by side while the
+   allowed pace is not reached (up to four times the number set, 32 at most), and takes the next coins that much earlier. A node that came to share an address after the job was made
    waits until the other's part is over. The Hub neither stores nor shows an address and says only which nodes share one.
    The address of a node connected through a relay cannot be known, and the form says so.
    With a day (the first of a month) in `Before this day`, the time before it is cut into stretches of three months. A
@@ -224,8 +226,8 @@ where each goes when its month is over.
    fewer are left, the next coin is begun so that the pace is used. A coin belongs to the node that began it. The screen
    shows the finished coins, those at work with their finished months, and the order of those waiting. A month
    takes its time, so the requests of the last ten seconds, the bytes a minute and the sum received are shown for each
-   node. Every job shows its **speed and the time it is expected to end**; one whose coins are handed out one after the
-   other also shows how far each coin at work is, its speed and its end. The speed is the mean of the last twenty
+   node. The closed line of every job shows its **speed and the time left**. Opened, it shows when the job is expected to end,
+   the speed of each node, and how far each coin at work is, with its speed and its end. The speed is the mean of the last twenty
    minutes and is there about a minute after the start. For trades of LBank the nodes also look at eight moments of each
    coin that is waiting and estimate how many requests it needs, within the same pace; the end of the whole is told once
    fifty of them are known and gets better with each. For other data it follows from the files of a day or a month that
