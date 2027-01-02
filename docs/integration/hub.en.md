@@ -36,16 +36,16 @@ Past data an exchange publishes is [registered as a job](#download) under `Downl
 
 | Menu | What it shows and does |
 |---|---|
-| Overview | what needs you and what is late; what is held of each asset class (crypto, bonds, currencies, ...); the exchanges being collected. A click opens Find data narrowed to it |
-| Find data | period, size, place and level of what is held, from asset class to source, dataset and symbol; also market data (notices, listings, yields, trends) and rows to look at |
-| Collect | **Live**: every exchange the collector knows, on or off, for each node, with its switch. **At set times**: every [source](../guide/collector-spec.md#rest-sources) asked over REST, how often, its state and when it last came |
-| Download | the list of past data the exchanges publish, and the jobs that fetch it |
-| Store | where each exchange is kept, thresholds for direct sending, disks; the jobs that move files and pack them |
+| Overview | what needs you and what is late; how much is missing and can be had; what is held of each asset class (crypto, bonds, currencies, ...); the exchanges being collected |
+| Find data | **Held and missing**: for each exchange, market, quote currency (KRW, USDT, BTC) and kind, the coins held of those listed, first and last day, empty stretches between them, and whether they can be had. **Sizes and files**: size by year, files, packing levels. Also market data (notices, listings, yields, trends) and rows to look at |
+| Collect | **Live**: what of which coins is growing now, and every exchange the collector knows, on or off, with its switch. **Move collection**: an exchange's collection to [another computer](#move). **At set times**: every [source](../guide/collector-spec.md#rest-sources) asked over REST, how often, its state and when it last came |
+| Download | the jobs at work, what is missing and can be had, what cannot be had and why |
+| Store | **What is where**: sizes by kind, place or exchange, where each exchange is kept, disks. **Moving**: which files go from where to where. **Packing**: choose what to pack at which level, and start |
 | Work and settings | streams, connections, credentials and storage rule of an exchange; version, deployment and hardware binding of each computer; the measuring of the [benchmark samples](../reference/samples.md), which can be paused and let go on |
 
 The screens carry the name QuantBunker. The program, its commands and the file extension are still `wsvault`.
 
-Every screen has an address (`#/data?venue=coinone`) that holds its filter and range, so a bookmark or a link opens the
+Every screen has an address (`#/data?venue=coinone`) that holds its filter and sort order, so a bookmark or a link opens the
 same view. Old addresses lead to the new screens. A button that changes something on a server says what will change and
 asks first.
 
@@ -61,21 +61,54 @@ asks the Hub and opens or closes the connections of that exchange only; until th
 collector". A reason given when switching off stays on the line. Streams and connections are chosen under `Settings`.
 Live data of the time an exchange is off cannot be had later.
 
+### Moving to another computer {#move}
+
+With several collectors, an exchange can be moved from one computer to another. In `Move collection`, choose the
+exchanges and the two computers; the screen first says what can be moved and what cannot, and why, and asks. Then:
+
+1. The new computer opens the exchange too, with the streams, thinning, storage rule and key of the old one.
+2. When all its connections are open and data arrives it is ready, and both collect for the time chosen (60 seconds
+   unless changed, 30 to 600). If it stops being ready meanwhile, the time starts again.
+3. The old computer closes. If the new one reconnected in the last ten seconds, this waits a little longer.
+4. The new computer is watched for another minute.
+
+- If anything goes wrong before the old computer closes, only the new one is switched off again and nothing has changed.
+  The same when it is not ready within ten minutes.
+- If the new computer receives nothing for over 30 seconds in the minute after, the old one is switched on again and
+  the move is noted as having a gap.
+- An exchange can be taken over from a computer that is no longer connected; that is noted as a gap. When such a
+  computer returns, it gets the changed settings and closes the exchange.
+- A computer takes part in one move at a time; several exchanges are moved in turn. A move can be cancelled until the
+  old computer closes.
+- Nothing is moved to a computer that is not connected or whose disk is 85% full or more.
+- The pieces of both go into the same month file, whole. See [Overlapping rows](#overlap-rows).
+
 ### One filter {#filter}
 
-The filter at the top of `Find data` applies to every chart and table below it: asset class, source, exchange, market, kind
-of data, place, symbol or series, period and words. A choice with nothing to choose is not shown (among bonds there is no
-exchange).
+The same filter stands at the top of every screen. Type a word such as "upbit" and it offers what fits among exchanges,
+markets, quote currencies, coins and kinds of data; what you pick stays as a tag. It goes along to the other screens, and
+`Clear filter` removes it at once. A block that cannot follow a condition says so in one line (a list of files does not name
+coins).
 
-- **Class and source.** An exchange's data is crypto. Other data stands under a class only where its list carries a `label`
-  that says so; without one it is listed under its own name as "Not classified yet". A class without data is not shown.
-- **Symbol.** Offered where the Hub's catalog names symbols. Datasets that do not say whether they hold it are left out, and
-  their number is given.
-- **Period.** All, 5 years, 1 year, 90 days, 7 days or two dates. Data that reaches into the period is shown; sizes and rows
-  are of each dataset as a whole. A bar of the period chart runs from the first to the last moment and does not say whether
-  anything between is missing. For data asked at set times the days are those of receipt.
-- **The table by day** is there for exchanges only, which never close. A day inside the period of a file of many days is
-  marked `~` and not counted as missing.
+### Held and missing {#held}
+
+`Find data` opens with a table grouped into live originals, trades, order books, candles (1 minute to 1 year), derivatives
+and notices, indicators, economy. Groups fold, and a column header sorts inside each group.
+
+- **In the strip** a full cell is a month held, a low one a month partly held, a hatched one an empty month. Blank is before
+  the listing.
+- **Days missing** are days the coin traded and nothing of it is held, summed over coins. Days the exchange said it has
+  nothing for are left out.
+- **Cannot be had** comes with the reason. Days gone by of data that is only sent live cannot be had again.
+- A click on a line gives the same table by coin. Narrow it to those that miss days, tick coins and fetch: `Download` opens
+  with those coins and the missing period filled in.
+
+Notices, indicators and economic data have no known set of days, so the table says that gaps are not known.
+
+Size by year under `Sizes and files` is written as a number; the dot beside it stands on a scale where each step is ten
+times. Where a file holds several years its size is spread evenly over them, and how much is such an estimate is said
+below. Data that is not of an exchange stands under a class only where its list carries a `label`; without one it is "Not
+classified yet".
 
 Broken and unplaced rows are shown only where there are any.
 
@@ -104,11 +137,57 @@ wsvault library report --out <agent home> --brief   # reads for --minutes (10) a
 
 A folder the agent reports itself as a storage location is not counted again from the catalog.
 
+**Size by month.** The size of a file that holds several months is shared out over them: by the number of days where the
+catalog knows which days the members are of, else evenly over its period. That is a share and not a measurement, so
+`month_bytes_estimated` of the item says how many bytes were shared out. A file of one month counts as it is.
+
+### What is held and what is missing {#coverage}
+
+`wsvault library coverage` sums up, for every exchange, market, kind and quote currency, what is held, what is missing and
+what of that can be fetched. Run it as a scheduled job on the computer with the catalog; the agent sends the Hub only the
+parts that changed. A Hub that works alone makes the summary from its own catalog.
+
+```sh
+wsvault library coverage --out <agent home> --brief
+wsvault library coverage --out <agent home> --with <home of another catalog>   # its downloads and "nothing there" answers count too; only read
+```
+
+| Address | Answer |
+|---|---|
+| `GET /api/v1/catalog/coverage/sets` | one line an exchange, market, kind, quote currency and group |
+| `GET /api/v1/catalog/coverage/symbols?venue=&market=&kind=&quote=&group=` | one line a symbol of such a line |
+
+- **Group.** `history` is past data an exchange gave, `live` what was collected here, `table` the tables taken over from a
+  database. The same days can stand in more than one, so groups are not added up.
+- **Missing days** are days on which the symbol traded that are not held and for which the exchange never answered that it
+  has nothing. Those it did answer so for are listed apart as `empty`. Today is not over and is not counted; weekly,
+  monthly and yearly candles count up to the last one that has closed.
+- **Whether it can be fetched** (`fetch`, `why_not`): `no_source` the exchange gives no past data of this kind,
+  `before_source` and `after_source` outside the period it gives, `asked_empty` asked and not there, `live_only_forward`
+  the past cannot be had, it only grows from now on, `not_listed_known` the trading period is not known.
+- **Mixed files.** Live files that hold trades and order books together name their symbols once. A symbol named there counts
+  as held for every kind in the file (`shared`), and sizes are shares by rows (`bytes_estimated`). Days of which less than
+  23 hours were collected are counted in `part_days`. Files whose kinds have not been read yet stand in `unsorted`.
+- **What is not known is `null`.** A line that has only files without symbol names has `held: null`.
+
+The first run reads the tables taken over once and takes longer. Tables never change, so later runs use what was kept. The
+summary may take 3 MB a file and 64 MB in all; above that the command stops and says so, it never cuts anything off.
+
+### What is being moved {#moves}
+
+`GET /api/v1/catalog/jobs/moves` answers in four parts: `now`, the pieces on their way; `waiting`, those whose turn has not
+come (number and size by exchange, market and destination); `done`, the pieces that arrived last; and `away`, the month files
+that went to their final place once the month was over. `library coverage` makes `away` from the notes `library shelve`
+leaves: exchange, market, month, size, from where to where, when, and how the past runs went.
+
 ### Downloading past data {#download}
 
-1. Find the exchange, market and kind in the list on `Download`. Each line gives the period available, how it is fetched
-   and the request limit the exchange states.
-2. Press `New job` and set symbols, period, nodes and pace. The command each node will run and an estimate appear there.
+1. Press `Fetch` in `Missing, and can be had` on `Download`, or come from `Find data`. The exchange, market, kind, the coins
+   that miss days and their period are filled in. Everything the exchanges offer, with the request limits they state, is in
+   the folded list at the bottom.
+2. Check coins and period and press `Start the download`. Where a job may span only so many days, the latest of the missing
+   ones are filled in first. Nodes and pace are under a fold. The preview says what is fetched where; the command each node
+   will run opens there too.
    With several nodes the symbols are divided by name, so that no two fetch the same (`--shard`).
    The number of requests is for the whole job. The nodes at work divide it equally, and when one is done the others take
    more. A new node begins 12 seconds after the others have confirmed a lower pace, so the total is never passed. It can be
@@ -131,7 +210,8 @@ A folder the agent reports itself as a storage location is not counted again fro
    that left had begun and does not fetch again what was finished.
 3. The job is stored in the Hub. An agent with the `backfill` role asks for its part every 20 seconds or so, runs
    `wsvault catalog backfill` on its computer and reports every five seconds. It goes on after a restart of the Hub or
-   the node.
+   the node. Ending the agent (on Linux and macOS with `kill` or a service stop) ends the program it runs as well; a month
+   it had begun goes on at the next start.
 
 | Button | What happens |
 |---|---|
@@ -219,6 +299,13 @@ In an administrator's PowerShell: find the name with `Get-NetIPInterface`, then 
 `Set-NetIPInterface -InterfaceAlias "Ethernet 3" -InterfaceMetric 500`. Another phone or USB port can appear as a new
 card and needs the same again.
 
+If new connections still go by the phone, Windows may be keeping simultaneous connections to a minimum. USB tethering
+counts as a cable, and with a cable this feature does not use Wi-Fi for new connections. Set the group policy `Minimize
+the number of simultaneous connections to the Internet or a Windows Domain` to `0` (allow simultaneous connections), and
+switch tethering off and on. In the registry it is `fMinimizeConnections` (DWORD) `0` in
+`HKLM\SOFTWARE\Policies\Microsoft\Windows\WcmSvc\GroupPolicy`. If only the phone has IPv6, also run
+`Set-NetIPInterface -InterfaceAlias "Ethernet 3" -AddressFamily IPv6 -IgnoreDefaultRoutes Enabled`.
+
 While the computer's default line is the phone (also when there is no Wi-Fi), [gathering files](#carry) rests and the
 files wait. To gather anyway, set `WSVAULT_CARRY_BY_PHONE=1` on the packing computer.
 
@@ -234,6 +321,18 @@ place does the work one file at a time, by the same path as `wsvault upgrade`: t
 one, decoded in full and compared with the original, and only then put in its place. A file already at the level, one
 being written, and one changed within the last hour are passed over. On a place that is not connected, on a protected
 folder of originals, and where the agent is an older one that does not know this work, the button is off and says why.
+
+Several rows can be chosen at once. `POST /api/v1/catalog/jobs/compress/preview` with a selection changes nothing and answers
+how many files and bytes would be packed and where, and why the others cannot be. The same message to `jobs/compress` starts it.
+
+```json
+{"level": 4, "select": {"venue": "upbit", "market": "spot", "kind": "trade", "from": "2026-12-01", "to": "2026-12-31"}}
+```
+
+Any one of the five fields of `select` is enough. Reasons: `level` (at that level already), `no_volume` (a list of files that
+cannot be rewritten), `away` (not connected), `protected` (a folder of originals), `does_not_ask` (an agent that does not
+know this work), `queued` (waiting already), `not_listed` (small files the report does not name), `too_many` (2,000 at a
+time, the largest first).
 
 **Market data** shows summaries, not the originals. Run `wsvault sources views --out <agent's home>` on the PC that
 holds the data; the `pull` agent with that home sends them to the Hub every ten minutes, at most 900 KB a screen and
@@ -353,7 +452,7 @@ Keep the old image and approval. Supervised updates verify the download SHA-256 
 2. Check socket activity, expected book snapshots and unknown or malformed rows. Where trades are rare, 100 rows of a known shape are enough (5 where there is no parser); a venue taken with its whole list needs three whole books. Readiness defaults to `WSVAULT_READY_TIMEOUT=120` seconds. Override `WSVAULT_OVERLAP_SECONDS=30` per venue with e.g. `WSVAULT_OVERLAP_binance=45`. The longest interval in a batch wins. After a socket reconnects during the overlap, the switch waits for `WSVAULT_QUIET_SECONDS=10` seconds without another one; a venue the old process reports as not ready is not waited for.
 3. Drain and seal old L3 buffers only for successful waves. If one venue fails, the old side keeps collecting it and the handover goes on. If two fail, everything is taken back; groups already handed over return once the old side is ready. The active pointer switches after the final wave, and the new process is the only collector left. On Linux the supervisor becomes the new build too. The rules used are those of the supervisor that was running.
 
-### Overlapping rows
+### Overlapping rows {#overlap-rows}
 
 During a handover both processes receive the same rows. The storage PC keeps both pieces whole. A trade received twice is
 given once when read; order books of that time may come twice.
