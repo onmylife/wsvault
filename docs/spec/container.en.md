@@ -121,8 +121,10 @@ does not know instead of guessing.
 | 36 | tables copied out of a database |
 | 38 | rows split into fields, for any exchange |
 | 39 | answers of REST sources, the members of their list as rows |
+| 40 | rows collected from Hyperliquid (trades, contexts, candles, books): what follows from the block and earlier trades is not stored |
+| 41 | on-chain Hyperliquid fill files: what follows from earlier fills and the block is not stored (31 before) |
 
-Readers up to 0.7.1 refuse these blocks, readers up to 0.8.0-rc58 those of 39. `recipe` in the block header says by which method the block was made. It is not
+Readers up to 0.7.1 refuse these blocks, readers up to 0.8.0-rc58 those of 39, readers up to 0.8.0-rc67 those of 40 and 41 and newer blocks of 38 (versions 4 and 5). `recipe` in the block header says by which method the block was made. It is not
 used to restore; [`upgrade`](../guide/merging-and-migration.md#upgrade) goes by it to find blocks to pack again.
 
 ### Files stored as they are (codec 8) {#stored-files}

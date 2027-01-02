@@ -11,6 +11,7 @@
 | `read` | Canonical 스키마 레코드, `--raw`면 원래 행 |
 | `verify` | 버리면서 복원해 모든 SHA-256 확인 |
 | `inspect` | 아카이브나 폴더에 무엇이 있는지, 파일 끝만 읽고 알려 줌 |
+| `release` | 프로그램 빌드에 서명하고 Hub에 올림 |
 | `events`, `explain`, `diff` | 형식 개발용 진단 |
 
 **시각**(`--from`, `--to`)은 epoch 초, 밀리초, 마이크로초 또는 UTC `YYYY-MM-DD[THH:MM[:SS]][Z]`입니다.
@@ -297,6 +298,7 @@ Options:
 Usage: agent [OPTIONS]
 
 Options:
+      --settings <SETTINGS>  One agent for the whole computer: its settings file (TOML). The Hub chooses what it does; the other options are for the older way, one node for each role
       --home <HOME>          [default: .agent]
       --hub <HUB>            [default: http://127.0.0.1:8050]
       --node <NODE>
@@ -306,6 +308,30 @@ Options:
       --backfill <BACKFILL>
       --once
   -h, --help                 Print help
+```
+
+### `release`
+
+```text
+Sign a build and hand it to the Hub, from where the computers that know the public key are given it
+
+Usage: release <COMMAND>
+
+Commands:
+  key     Make a key pair: the private half goes into a new file, the public half is printed
+  sign    Sign a build; the note with the signature is written beside it (`<build>.release.json`)
+  upload  Hand a signed build to the Hub, which checks the signature for itself
+  verify  Check a build and the note beside it
+  help    Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help  Print help
+
+Examples:
+  wsvault release key ~/keys/wsvault-release
+  wsvault release sign --key ~/keys/wsvault-release --version 0.8.0 ./wsvault
+  wsvault release upload ./wsvault --hub http://127.0.0.1:8050
+  wsvault release verify ./wsvault --public <64 hex digits>
 ```
 
 ## 진단

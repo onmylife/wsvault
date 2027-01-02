@@ -11,6 +11,7 @@
 | `read` | Canonical Schema records, or the original lines with `--raw` |
 | `verify` | restore to nowhere and check every SHA-256 |
 | `inspect` | what an archive or a folder holds, from the file ends |
+| `release` | sign a build of the program and hand it to the Hub |
 | `events`, `explain`, `diff` | diagnosis, for developing the format |
 
 **Times** (`--from`, `--to`) are epoch seconds, milliseconds or microseconds, or
@@ -297,6 +298,7 @@ Options:
 Usage: agent [OPTIONS]
 
 Options:
+      --settings <SETTINGS>  One agent for the whole computer: its settings file (TOML). The Hub chooses what it does; the other options are for the older way, one node for each role
       --home <HOME>          [default: .agent]
       --hub <HUB>            [default: http://127.0.0.1:8050]
       --node <NODE>
@@ -306,6 +308,30 @@ Options:
       --backfill <BACKFILL>
       --once
   -h, --help                 Print help
+```
+
+### `release`
+
+```text
+Sign a build and hand it to the Hub, from where the computers that know the public key are given it
+
+Usage: release <COMMAND>
+
+Commands:
+  key     Make a key pair: the private half goes into a new file, the public half is printed
+  sign    Sign a build; the note with the signature is written beside it (`<build>.release.json`)
+  upload  Hand a signed build to the Hub, which checks the signature for itself
+  verify  Check a build and the note beside it
+  help    Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help  Print help
+
+Examples:
+  wsvault release key ~/keys/wsvault-release
+  wsvault release sign --key ~/keys/wsvault-release --version 0.8.0 ./wsvault
+  wsvault release upload ./wsvault --hub http://127.0.0.1:8050
+  wsvault release verify ./wsvault --public <64 hex digits>
 ```
 
 ## Diagnosis

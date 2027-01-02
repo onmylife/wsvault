@@ -457,6 +457,116 @@ Both UTC endpoints are inclusive, with 1–367 days per request. `--missing-only
 - Destination `r2` also uploads verified L3 objects. Set `WSVAULT_R2_BUCKET_URL` to the HTTPS endpoint including the bucket and provision `WSVAULT_R2_ACCESS_KEY_ID` and `WSVAULT_R2_SECRET_ACCESS_KEY`. Setting `WSVAULT_R2_DRY_RUN=1` prepares the signed request and withholds deletion approval.
 - Optional supervised updates use binaries named linux-aarch64, linux-x86_64, windows-x86_64 or windows-aarch64 under the Hub builds directory. Put independently verified SHA-256 digests on the Edge's allow list. Written one a line into the file named by `WSVAULT_APPROVED_FILE`, a new build can be approved without stopping collection; the comma-separated `WSVAULT_APPROVED_SHA256` is read only when the supervisor starts. Press `Deploy` on the computers view of `Settings`. Updates wait for disk utilization below 85%.
 
+## One agent for a computer {#one-agent}
+
+A computer is registered once, with one name, one token, one address and one installation. What it does is chosen at the Hub:
+
+| Work | Does |
+|---|---|
+| `collect` | live collection |
+| `download` | past data, as the jobs on `Download` say |
+| `store` | fetches finished files into its volumes, joins months and packs |
+
+The installed program is a small supervisor. Each work is a program of its own beneath it, so that one that fails or is switched
+disturbs no other. A work that ends by itself is started again after 5 seconds, then 10, 20 and so on up to ten minutes. While the
+Hub is away the works go on, and the setting is kept for a restart. When the supervisor ends, its works end too.
+
+Everything a computer needs is in one settings file:
+
+```toml
+node = "station"
+hub = "http://<hub>:8050"
+home = "/var/lib/wsvault"            # a whole path; <hub> and <station> are IPv4 addresses
+address = "http://<station>:8051"   # by which other computers fetch its files
+
+[keys]                               # on Linux and macOS: chmod 600
+node = "…"                           # the token the Hub knows it by
+pull = "…"                           # the secret files are fetched with
+release = "…"                        # public half of the key programs are signed with
+
+[collect]                            # leave out what this computer shall never do
+[download]
+free_gb = 50
+[store]
+volumes = ["/mnt/archive"]
+
+[env]                                # further WSVAULT_ settings, for every work
+WSVAULT_PACE = "auto"
+```
+
+`wsvault agent --settings /etc/wsvault/agent.toml` is the whole command for the service. Each section may also have a `folder`
+(otherwise `collect`, `download` and `store` within `home`) and an `env` of its own (`[store.env]`); `[download]` knows `offer` and
+`[store]` knows `gather`, for [downloaded months](#carry). Keys may also come from the environment, as before.
+
+- A new agent does nothing until the Hub switches a work on: `POST /api/v1/catalog/agents/works` with `{"node","work","on"}`.
+  A work the computer cannot do is refused with the reason, such as `no volume is given`.
+- An exchange that is moved or switched on there switches `collect` on, and a download job switches `download` on.
+- `collect` is not switched off while exchanges are on there, unless the request has `"force": true`. Switched off, a work first
+  finishes what it has in hand: the collector closes every exchange and packs, a download ends at the next page, and `store`
+  completes its files.
+- `GET /api/v1/catalog/programs` has one line for each computer with its works, why it cannot do one, and how each stands.
+
+### Changing over from one node for each role {#change-over}
+
+Nodes started with `--roles` go on as before. To bring a computer to one agent without losing anything:
+
+1. Give the new agent a name and token of its own, a new `home` and a free port, and start it beside the old nodes.
+2. Move each exchange from the old collector to it ([move](#move)). `collect` is switched on by that.
+3. Leave the old collector running until its files are fetched, then end it.
+4. End the old download program, name its folder as `folder` under `[download]`, and start the agent again. End an old storage
+   node the same way; its volumes and folder go under `[store]`. A volume changes hands 30 seconds after the old node is silent.
+5. `POST /api/v1/catalog/agents/takeover` with `{"from","to"}` for each old node. Exchange settings, storage rules, keys and begun
+   downloads go on under the new name, and the old node is no longer shown. It is refused while the old node still collects or
+   downloads, or while files of it are not stored; `/takeover/preview` says so without changing anything.
+
+## Signed builds {#release}
+
+A Hub that is broken into must not be able to run a program of its own on your computers. So a build is signed by its owner,
+and a computer takes from the Hub only what a key it was given beforehand has signed. The signature covers the version, the
+platform and the SHA-256: it is good for no other version, platform or file.
+
+1. Make the key once, on your own computer: `wsvault release key <new file>`. The private half goes into that file, and only the
+   public half (64 hex digits) is printed. Keep the file off every server and out of every repository, and keep a copy
+   somewhere safe: without it a new key has to be given to every computer by hand.
+2. Give the public half to the Hub as `WSVAULT_RELEASE_KEY` and to each computer. While a key is being replaced, name both with a comma.
+3. Sign each build: `wsvault release sign --key <file> --version 0.8.0 ./wsvault`. The platform is read from the program itself. The
+   note with the signature is written beside it as `wsvault.release.json`.
+4. Hand it over: `wsvault release upload ./wsvault --hub http://127.0.0.1:8050`. The Hub checks the signature before it reads the
+   file, and the file against the signature. It refuses a second, different file of the same version and platform. The newest
+   five of each platform are kept.
+
+`wsvault release verify ./wsvault --public <public half>` checks a build without a Hub.
+
+### Replacing the program from the Hub {#replace}
+
+The works of an [agent](#one-agent) are replaced from the Hub by a signed build. Its settings file must have the public half
+(`release` under `[keys]`).
+
+`POST /api/v1/catalog/programs/change` with `{"nodes":["station"],"version":"0.8.0"}` asks for it, and the answer names each
+computer that is refused and why: not connected, no release key there, no signed build for its platform, older than what runs,
+another change or a move under way. Then, on the computer:
+
+1. The build is downloaded and its signature and SHA-256 are checked. It must start and say the version that was signed.
+   Before each later start it is checked again.
+2. Each work finishes what it has in hand and is started as the new program, which has to reach the Hub within two minutes. This
+   may wait as long as the piece, the page or the archive in hand takes.
+3. When these have run for a minute, the collector hands its exchanges over [without a gap](#handover), at its own good time.
+   It is watched for another minute, and the change is done.
+
+If the new program ends, does not reach the Hub or is not ready for every exchange, all works go back to the one before by
+themselves, and the change is noted as undone with the reason. The same when the agent is started anew in the middle.
+
+- To go back on purpose, ask for the older version with `"back": true`. Its build must be signed too. Without it an older
+  version is refused.
+- `POST /api/v1/catalog/programs/cancel` with `{"id"}` calls a change off until the first work runs the new program.
+- `GET /api/v1/catalog/programs` shows the builds, the state of each computer and the last 50 changes.
+- The supervisor itself stays the program that was installed, and its version is given as `supervisor`. It is replaced by hand,
+  which is needed only when a build says it cannot be run as a work of this agent. An installed program that was replaced counts at
+  once, and the builds taken from the Hub before are no longer used.
+- Each build is a file of its own in `program` within the agent's `home`. A firewall rule for the agent should name the port and not
+  the program.
+- Nodes started with `--roles` are not replaced this way. A collector among them still takes approved digests, as below.
+
 ## Replacing a collector without a gap {#handover}
 
 When a collector is replaced by a new build, the new process connects and starts receiving first, and then the old one
@@ -480,8 +590,9 @@ Keep the old image and approval. Supervised updates verify the download SHA-256 
 
 ### Overlapping rows {#overlap-rows}
 
-During a handover both processes receive the same rows. The storage PC keeps both pieces whole. A trade received twice is
-given once when read; order books of that time may come twice.
+During a handover both processes receive the same rows. The storage PC keeps both pieces whole. The same record is
+given once when read; order books and tickers that differ in any value come twice. The rules are in
+[Reading data](../guide/reading.en.md#while-two-collectors-receive-at-once).
 
 ### Overlap splice of the offline catalog
 

@@ -110,6 +110,26 @@ in a bundle and the list of symbols of each block are used too. The result equal
 - **A bundle being written:** the reader waits up to 60 s for an append to end.
 - `WSVAULT_READ_NO_INDEX=1` turns the skipping off, to compare results.
 
+### While two collectors receive at once
+
+While a collector is replaced or moved to another computer, two of them receive the same exchange, and both copies are
+stored. Reading gives the same record once. This holds for `read`, `get`, Python and Node.js.
+
+- **What counts as the same:** records received by different collectors within 10 seconds, equal in every value but the
+  receive time and the place in the message. This covers trades, order books, tickers, mark prices, funding,
+  liquidations and candles.
+- **What one collector received twice** is given twice. On exchanges without trade ids, identical trades do happen.
+- **What only one of them received** is given. A gap of one collector is filled by the other.
+- **Order books sent as changes** are followed on one collector at a time. A whole book from the other starts the book
+  anew, so a few changes just before it may come again.
+- **What still comes twice:** records that differ in any value. Examples are tickers whose sending time differs per
+  connection and books sampled at another moment for each connection. Measured in January 2027 over such stretches: none
+  of OKX spot's whole books became one, and 990 of 1,614 of Bitget spot's did. On both, trades received by the two came once.
+- `read --raw` gives the stored lines of both as they are.
+
+Collectors are told apart by the names of the pieces (`_live_run-`). Files are matched when they are `.wsvault` files of
+the same exchange and market in one folder.
+
 ## 5. Tables: `table`
 
 Reads tables copied out of a database, without the database.
@@ -133,7 +153,10 @@ Notices, indicators and other data collected over REST rather than WebSocket: se
 - `get` reads one symbol at a time; only `--plan` takes several.
 - Candles are not built from trades.
 - `--source all` gives overlapping data as it is, and kinds other than trades and candles are not deduplicated.
-- While a collector is replaced two of them receive at once, and order books of that time may come twice.
+- Where two collectors received at once, order books and tickers that differ in any value
+  [come twice](#while-two-collectors-receive-at-once). Uncompressed JSONL pieces and files in different folders are not matched.
+- Past trades that an exchange sends again on a new connection are repeated by `read` if they are older than 10 seconds.
+  `get` leaves them out.
 - LBank sends the same trade over its sockets and its REST list; it is given once. Each file counts for itself,
   so `read` may repeat trades where one file follows another. `get` leaves them out.
 - Hyperliquid's on-chain fill files (`fills_*`) are registered by name only and do not show per symbol in
