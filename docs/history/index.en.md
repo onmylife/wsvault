@@ -24,6 +24,7 @@ Past data can be downloaded from 19 exchanges: candles (charts) from 18, four of
 | [Kraken](kraken.md) | spot | `1m`, `5m`, `15m`, `30m`, `1h`, `4h`, `1d`, `1w` | — | 14.7% |
 | [Hyperliquid](hyperliquid.md) | perpetual futures | `1m`, `3m`, `5m`, `15m`, `30m`, `1h`, `4h`, `1d`, `1w`, `1M` | — | 11.3% |
 
+- Korean and US stocks are collected by asking every day, not as files or downloaded candles: see [Stocks (Namuh Securities)](namuh.md).
 - The ratio is the stored size at level 4 over the size received, for the daily candles of every symbol. Only for Binance the received files are already zipped.
 - Binance 1-minute candles: 109.73 GB of zips are kept in 34.12 GB (spot 28.5%, perpetual 37.6%).
 - Daily candles shrink least and 1-minute candles most.

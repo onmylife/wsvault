@@ -80,6 +80,7 @@ plugins:
             한국: Korea
             차트와 과거 자료: Charts and history
             글로벌: Global
+            주식 (나무증권): Stocks (Namuh Securities)
             미국: United States
             레퍼런스: Reference
             데이터 소비자: Consumer guide
@@ -211,6 +212,7 @@ nav:
           - Kraken: history/kraken.md
       - 온체인 (탈중앙):
           - Hyperliquid: history/hyperliquid.md
+      - 주식 (나무증권): history/namuh.md
   - 레퍼런스:
       - 통합 허브: integration/hub.md
       - 데이터 소비자: integration/consumer-guide.md

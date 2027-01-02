@@ -151,6 +151,7 @@ wsvault sources tidy                               # pack a finished month's ans
 - After a 429, 418, 403 or 451 the host is not asked again in that run, then rests for 1, 12 and 24 hours in turn.
 - Keys are read from environment variables. A stored address holds only the variable's name, and a source without its
   key is off.
+- [Prices of stocks](../history/namuh.md) are asked for through a key service on the same computer, and only when named.
 - The market word of these bundles is `rest`. They have no canonical records; read them with `--raw`.
 - Answers are written smaller as they gather. At its end `run` packs a bundle together once more than 24 small pieces
   have piled up, and the whole month once more when it is over. Rows, members and checksums stay the same, and the old
