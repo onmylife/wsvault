@@ -399,7 +399,7 @@ Every order book of every symbol is a great deal of data, so the interval to kee
 
 Windows combines MachineGuid and a usable SMBIOS UUID. Linux uses machine-id and available DMI UUID. macOS uses the IOPlatformUUID that `/usr/sbin/ioreg` gives. It goes only into the hash and appears on no screen and in no log; if it cannot be read, the agent says why and does not start. The optional Tailscale identifier is hashed separately. A stable explicit node name is recommended. To replace hardware take the old node offline, check the new fingerprint printed on the replacement machine and bind the name to it on the computers view of `Settings` after the offline timeout. Rotate the node token separately.
 
-Windows reads GPT partition GUID and filesystem serial. Linux uses PARTUUID and filesystem UUID. NTFS serials are normalized to the Windows low 32 bits. Preserve the same root relative path and case when moving a disk. Unsupported or missing IDs are rejected. A cloned disk can duplicate both identifiers. Never connect clones concurrently. Wait at least 30 seconds after detaching an offline host. Detached locations stay listed as away under `Store`. Resolve paths only against currently mounted roots.
+Windows reads GPT partition GUID and filesystem serial. Linux uses PARTUUID and filesystem UUID. NTFS serials are normalized to the Windows low 32 bits. macOS uses the GPT partition GUID and the volume UUID that `/usr/sbin/diskutil` gives. Only APFS and Mac OS Extended volumes can be used there: of exFAT, FAT and NTFS macOS does not tell the serial number, so the drive would look like another volume than on other computers, and it is refused. Preserve the same root relative path and case when moving a disk. Unsupported or missing IDs are rejected. A cloned disk can duplicate both identifiers. Never connect clones concurrently. Wait at least 30 seconds after detaching an offline host. Detached locations stay listed as away under `Store`. Resolve paths only against currently mounted roots.
 
 ## Offline compatibility
 
@@ -470,6 +470,8 @@ A computer is registered once, with one name, one token, one address and one ins
 The installed program is a small supervisor. Each work is a program of its own beneath it, so that one that fails or is switched
 disturbs no other. A work that ends by itself is started again after 5 seconds, then 10, 20 and so on up to ten minutes. While the
 Hub is away the works go on, and the setting is kept for a restart. When the supervisor ends, its works end too.
+If it was killed and a work is left running, the next supervisor waits up to 10 seconds for it, ends it, and then starts its own. It
+ends a process only if its number, the time it began and its program file all match.
 
 Everything a computer needs is in one settings file:
 
@@ -499,7 +501,8 @@ WSVAULT_PACE = "auto"
 `[store]` knows `gather`, for [downloaded months](#carry). Keys may also come from the environment, as before.
 
 - A new agent does nothing until the Hub switches a work on: `POST /api/v1/catalog/agents/works` with `{"node","work","on"}`.
-  A work the computer cannot do is refused with the reason, such as `no volume is given`.
+  A work the computer cannot do is refused with the reason, such as `no volume is given`. `store` is not started either when a
+  volume cannot be told from others, and the reason is given: on Linux without `findmnt`, `the program findmnt is not there`.
 - An exchange that is moved or switched on there switches `collect` on, and a download job switches `download` on.
 - `collect` is not switched off while exchanges are on there, unless the request has `"force": true`. Switched off, a work first
   finishes what it has in hand: the collector closes every exchange and packs, a download ends at the next page, and `store`
