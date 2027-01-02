@@ -38,10 +38,10 @@ Past data an exchange publishes is [registered as a job](#download) under `Downl
 |---|---|
 | Overview | what needs you and what is late; how much is missing and can be had; what is held of each asset class (crypto, bonds, currencies, ...); the exchanges being collected |
 | Find data | **Held and missing**: for each exchange, market, quote currency (KRW, USDT, BTC) and kind, the coins held of those listed, first and last day, empty stretches between them, and whether they can be had. **Sizes and files**: size by year, files, packing levels. Also market data (notices, listings, yields, trends) and rows to look at |
+| Download | the jobs at work, what is missing and can be had and how it is fetched (bulk files, REST API), what cannot be had and why |
 | Collect | **Live**: what of which coins is growing now, and every exchange the collector knows, on or off, with its switch. **Move collection**: an exchange's collection to [another computer](#move). **At set times**: every [source](../guide/collector-spec.md#rest-sources) asked over REST, how often, its state and when it last came |
-| Download | the jobs at work, what is missing and can be had, what cannot be had and why |
 | Store | **What is where**: sizes by kind, place or exchange, where each exchange is kept, disks. **Moving**: which files go from where to where. **Packing**: choose what to pack at which level, and start |
-| Work and settings | streams, connections, credentials and storage rule of an exchange; version, deployment and hardware binding of each computer; the measuring of the [benchmark samples](../reference/samples.md), which can be paused and let go on |
+| Work and settings | streams, connections, credentials and storage rule of an exchange; the works and the program of [each computer](#computers), and its hardware binding; the measuring of the [benchmark samples](../reference/samples.md), which can be paused and let go on |
 
 The screens carry the name QuantBunker. The program, its commands and the file extension are still `wsvault`.
 
@@ -82,6 +82,18 @@ exchanges and the two computers; the screen first says what can be moved and wha
   old computer closes.
 - Nothing is moved to a computer that is not connected or whose disk is 85% full or more.
 - The pieces of both go into the same month file, whole. See [Overlapping rows](#overlap-rows).
+
+### A computer's works and its program {#computers}
+
+`Work and settings` → `Computers` has one row a computer, with its three works as switches: live collection, past data, and keeping
+(gathering and packing). Switching one leaves the others running. A work the computer cannot do shows the reason instead of a switch.
+Before live collection is switched off, the screen names the exchanges collected there and asks. What is missed meanwhile cannot be
+fetched later; to go on collecting, [move them](#move) first.
+
+`Replace the program` shows the version each computer runs and the newest one. Pick one or more computers and a version: the screen
+says which computer goes from which version to which, and what pauses meanwhile, and asks. A change can be cancelled until it begins.
+Going back to an older version is asked a second time. A computer that cannot be replaced from here shows the reason. Past changes
+stay in the list below.
 
 ### One filter {#filter}
 
@@ -179,6 +191,15 @@ summary may take 3 MB a file and 64 MB in all; above that the command stops and 
 come (number and size by exchange, market and destination); `done`, the pieces that arrived last; and `away`, the month files
 that went to their final place once the month was over. `library coverage` makes `away` from the notes `library shelve`
 leaves: exchange, market, month, size, from where to where, when, and how the past runs went.
+
+### Files on the move {#files-moving}
+
+The `Moving` screen has four groups: **on the way now**, **waiting**, **month over, gone to its place**, and **arrived from the
+collecting computer**. Each line says which exchange and market, which day or month, how large, from where to where, and when. For
+what waits, the time is that of the piece that waited longest; it also says when the receiving computer is away. What went to its
+place shows once the job that sends finished months away has run. Below, `Month files filling up` lists the files being filled now and
+where each goes when its month is over.
+
 
 ### Downloading past data {#download}
 
@@ -339,6 +360,11 @@ holds the data; the `pull` agent with that home sends them to the Hub every ten 
 7 MB in all. Each summary says when every source was last received, so missing data is shown with its reason. Update the
 Hub before the agent: an older Hub refuses this message. How the data is collected: [Collector
 spec](../guide/collector-spec.md#rest-sources).
+
+**Packing by conditions.** `Store` → `Packing` takes the filter at the top (exchange, market, kind) and a stretch of days. Choose
+level 4 or 5: without changing anything the screen says how many files and bytes would be packed and where, and why the others are
+left out (at that level already, not connected, a protected folder, over 2,000 at a time ...). `Start packing` asks once more. The
+table below it still takes datasets one by one.
 
 **Measuring** (Work and settings) shows what a scheduled job measured on the PC that holds the benchmark samples (`scripts/bench/auto.py` in the repository, [how](../reference/benchmarks.md#how)). The job leaves its summary in `<agent's home>/views/bench.json`, and the `pull` agent sends it like the summaries of Market data. A request made on the screen waits in the Hub until the agent of the measuring PC fetches it with its report (every ten minutes); the job measures it at its next start. Chosen samples are measured again; asking for all measures every level of every sample again, the oldest measurement first. Levels 1 to 4 of everything come before level 5, which is measured one or two samples a run, so level 5 fills in over days.
 
