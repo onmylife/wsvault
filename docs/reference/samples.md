@@ -76,7 +76,7 @@
 | [htx](../exchanges/htx.md) | 무기한 |  | 2026-12-29 08:11 | 31,101 | 100 MB | [2.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/htx_perp_20261229.100mb.jsonl.zst) |
 | [htx](../exchanges/htx.md) | 현물 |  | 2026-12-29 12:51 | 137,480 | 100 MB | [7.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/htx_spot_20261229.100mb.jsonl.zst) |
 | [hyperliquid](../exchanges/hyperliquid.md) | 무기한 |  | 2026-12-28 15:17 | 91,898 | 67 MB | [9.9 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/hyperliquid_perp_20261228.short.jsonl.zst) |
-| [hyperliquid](../exchanges/hyperliquid.md) | 현물 |  | 2026-12-23 03:50 | 168,015 | 100 MB | [12.3 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/hyperliquid_spot_20261223.100mb.jsonl.zst) |
+| [hyperliquid](../exchanges/hyperliquid.md) | 현물 |  | 2026-12-29 00:00 | 147,425 | 100 MB | [11.6 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/hyperliquid_spot_20261229.100mb.jsonl.zst) |
 | [indepres](../exchanges/indepres.md) | 현물 |  | 2026-12-29 07:40 | 353,035 | 100 MB | [7.4 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/indepres_spot_20261229.100mb.jsonl.zst) |
 | [indodax](../exchanges/indodax.md) | 현물 |  | 2026-12-29 06:59 | 21,278 | 100 MB | [2.7 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/indodax_spot_20261229.100mb.jsonl.zst) |
 | [korbit](../exchanges/korbit.md) | 현물 |  | 2026-12-29 08:09 | 56,151 | 100 MB | [3.0 MB](https://github.com/onmylife/wsvault/releases/download/bench-samples/korbit_spot_20261229.100mb.jsonl.zst) |

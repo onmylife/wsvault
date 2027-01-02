@@ -684,15 +684,15 @@
    "rows": 91898,
    "sha256": "0ea2065c3ab97e2fce56f0d56014c9c512b474ac5aa2d0d2efd85e8e97c93d6c"
   },
-  "hyperliquid_spot_20261223.100mb.jsonl.zst": {
-   "bytes": 99999872,
+  "hyperliquid_spot_20261229.100mb.jsonl.zst": {
+   "bytes": 99999590,
    "exchange": "hyperliquid",
    "feed": null,
    "levels": {},
    "market": "spot",
-   "received": "2026-12-23",
-   "rows": 168015,
-   "sha256": "651a04f8c7323f6fbaf642e39ac7403e6992ed9c20fc3236f01c90417dd353f1"
+   "received": "2026-12-29",
+   "rows": 147425,
+   "sha256": "a68d998679dd47d55620de2981b871435c5f85d45f122e54db47e3b5f2f26b34"
   },
   "indepres_spot_20261229.100mb.jsonl.zst": {
    "bytes": 99999964,
